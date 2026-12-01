@@ -12,7 +12,9 @@ public class AdjustLeaveBalanceCommandHandler : ICommandHandler<AdjustLeaveBalan
     private readonly IEmployeeService _empService;
     private readonly ILeaveTypeService _leaveTypeService;
 
-    public AdjustLeaveBalanceCommandHandler(ILeaveBalanceService service, IEmployeeService empService,
+    public AdjustLeaveBalanceCommandHandler(
+        ILeaveBalanceService service,
+        IEmployeeService empService,
         ILeaveTypeService leaveTypeService)
     {
         _service = service;
@@ -44,22 +46,39 @@ public class AdjustLeaveBalanceCommandHandler : ICommandHandler<AdjustLeaveBalan
         {
             throw new NotFoundException("LeaveType", request.LeaveTypeId);
         }
-        if (request.Id.HasValue && request.Id.Value != Guid.Empty)
+
+        int targetYear = request.Year > 0 ? request.Year : DateTime.UtcNow.Year;
+
+        var balances = await _service.GetByEmployeeIdAsync(request.EmployeeId, targetYear);
+        var existingBalance = balances.FirstOrDefault(b => b.LeaveTypeId == request.LeaveTypeId);
+
+        if (existingBalance == null)
         {
-            var leaveBalance = await _service.IsLeaveBalanceTypeExist(request.EmployeeId, request.Year, new List<Guid> { request.LeaveTypeId });
-            if (!leaveBalance)
-            {
-                throw new BadRequestException("Leave balance not exists of this type for the given employee and year.");
-            }
+            throw new NotFoundException("Leave balance does not exist for this employee, leave type, and year.");
         }
+
+        if (request.Id.HasValue && request.Id.Value != Guid.Empty && existingBalance.Id != request.Id.Value)
+        {
+            throw new NotFoundException("EmployeeLeaveBalance", request.Id.Value);
+        }
+
         if (request.TotalAllocated < 0)
         {
             throw new BadRequestException("TotalAllocated cannot be negative.");
         }
+
+        if (!request.TotalAllocated.HasValue &&
+            request.AdjustmentDays.HasValue &&
+            (existingBalance.TotalAllocated + request.AdjustmentDays.Value) < 0)
+        {
+            throw new BadRequestException("TotalAllocated cannot be negative after adjustment.");
+        }
+
         if (request.Used < 0)
         {
             throw new BadRequestException("Used days cannot be negative.");
         }
+
         return await _service.AdjustAsync(command.Request);
     }
 }

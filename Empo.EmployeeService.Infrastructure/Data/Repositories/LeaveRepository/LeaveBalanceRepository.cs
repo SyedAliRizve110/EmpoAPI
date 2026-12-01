@@ -15,11 +15,12 @@ public class LeaveBalanceRepository : ILeaveBalanceService
     {
         _dbContext = dbContext;
     }
+
     public async Task<bool> IsLeaveBalanceTypeExist(Guid employeeId, int year, List<Guid> leaveTypeIds)
     {
         var existingLeaveBalances = await _dbContext.EmployeeLeaveBalance
-               .Where(lb => lb.EmployeeId == employeeId && lb.Year == year && leaveTypeIds.Contains(lb.LeaveTypeId))
-               .ToListAsync();
+            .Where(lb => lb.EmployeeId == employeeId && lb.Year == year && leaveTypeIds.Contains(lb.LeaveTypeId))
+            .ToListAsync();
         return existingLeaveBalances.Any();
     }
 
@@ -55,17 +56,29 @@ public class LeaveBalanceRepository : ILeaveBalanceService
 
         return balances;
     }
+
     public async Task<LeaveBalanceDto> AdjustAsync(AdjustLeaveBalanceRequest request)
     {
-
-        var leaveType = await _dbContext.LeaveType.FirstOrDefaultAsync(lt => lt.Id == request.LeaveTypeId);
         int targetYear = request.Year > 0 ? request.Year : DateTime.UtcNow.Year;
 
         EmployeeLeaveBalanceEntity? balance = null;
-        balance = await _dbContext.EmployeeLeaveBalance
-            .FirstOrDefaultAsync(b => b.EmployeeId == request.EmployeeId &&
-                                      b.LeaveTypeId == request.LeaveTypeId &&
-                                      b.Year == targetYear);
+        if (request.Id.HasValue && request.Id.Value != Guid.Empty)
+        {
+            balance = await _dbContext.EmployeeLeaveBalance
+                .FirstOrDefaultAsync(b => b.Id == request.Id.Value);
+        }
+        else
+        {
+            balance = await _dbContext.EmployeeLeaveBalance
+                .FirstOrDefaultAsync(b => b.EmployeeId == request.EmployeeId &&
+                                          b.LeaveTypeId == request.LeaveTypeId &&
+                                          b.Year == targetYear);
+        }
+
+        if (balance == null)
+        {
+            return new LeaveBalanceDto();
+        }
 
         if (request.TotalAllocated.HasValue)
         {

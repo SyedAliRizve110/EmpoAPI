@@ -1,10 +1,9 @@
 using Empo.BuildingBlocks.Application.Configuration;
 using Empo.BuildingBlocks.Infrastructure.Configuration.ExceptionModel;
 using Empo.EmployeeService.Application.Employees.ServiceInterface;
+using Empo.EmployeeService.Application.Leaves.LeaveBalance;
 using Empo.EmployeeService.Application.Leaves.LeaveType;
 using Empo.EmployeeService.Application.Models;
-using MediatR;
-using Microsoft.EntityFrameworkCore;
 
 namespace Empo.EmployeeService.Application.Leaves.LeaveRequest.ApplyLeaveRequest;
 
@@ -13,11 +12,18 @@ public class ApplyLeaveRequestCommandHandler : ICommandHandler<ApplyLeaveRequest
     private readonly ILeaveRequestService _service;
     private readonly IEmployeeService _empService;
     private readonly ILeaveTypeService _leaveTypeService;
-    public ApplyLeaveRequestCommandHandler(ILeaveRequestService service, IEmployeeService empService, ILeaveTypeService leaveTypeService)
+    private readonly ILeaveBalanceService _leaveBalanceService;
+
+    public ApplyLeaveRequestCommandHandler(
+        ILeaveRequestService service,
+        IEmployeeService empService,
+        ILeaveTypeService leaveTypeService,
+        ILeaveBalanceService leaveBalanceService)
     {
         _service = service;
         _empService = empService;
         _leaveTypeService = leaveTypeService;
+        _leaveBalanceService = leaveBalanceService;
     }
 
     public async Task<LeaveRequestDto> Handle(ApplyLeaveRequestCommand command, CancellationToken cancellationToken)
@@ -40,20 +46,48 @@ public class ApplyLeaveRequestCommandHandler : ICommandHandler<ApplyLeaveRequest
         }
 
         var leaveType = await _leaveTypeService.GetAsyncById(request.LeaveTypeId);
-        if (leaveType == null) 
+        if (leaveType == null)
         {
             throw new NotFoundException("LeaveType", request.LeaveTypeId);
+        }
+
+        if (!leaveType.IsActive)
+        {
+            throw new BadRequestException("Selected leave type is inactive.");
         }
 
         if (request.StartDate.Date > request.EndDate.Date)
         {
             throw new BadRequestException("StartDate cannot be after EndDate.");
         }
+
         decimal numberOfDays = request.NumberOfDays ?? (decimal)((request.EndDate.Date - request.StartDate.Date).TotalDays + 1);
         if (numberOfDays <= 0)
         {
             throw new BadRequestException("NumberOfDays must be greater than zero.");
         }
+
+        var hasOverlap = await _service.HasOverlappingLeaveRequestAsync(command.EmployeeId, request.StartDate, request.EndDate);
+        if (hasOverlap)
+        {
+            throw new ConflictException("An overlapping pending or approved leave request already exists for the selected dates.");
+        }
+
+        var balances = await _leaveBalanceService.GetByEmployeeIdAsync(command.EmployeeId, request.StartDate.Year);
+        var balance = balances.FirstOrDefault(b => b.LeaveTypeId == request.LeaveTypeId);
+
+        if (balance == null)
+        {
+            if (leaveType.IsPaid)
+            {
+                throw new BadRequestException($"No leave balance allocated for '{leaveType.Name}' in year {request.StartDate.Year}.");
+            }
+        }
+        else if (balance.Available < numberOfDays)
+        {
+            throw new BadRequestException($"Insufficient leave balance. Available: {balance.Available}, Requested: {numberOfDays}.");
+        }
+
         return await _service.ApplyAsync(command.Request, command.EmployeeId);
     }
 }

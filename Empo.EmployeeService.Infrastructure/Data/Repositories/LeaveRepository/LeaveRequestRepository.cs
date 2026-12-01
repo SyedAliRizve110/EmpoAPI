@@ -127,6 +127,18 @@ public class LeaveRequestRepository : ILeaveRequestService
         return await _dbContext.LeaveRequest.AnyAsync(lr => lr.Id == leaveId && lr.Status == LeaveRequestStatus.Pending);
     }
 
+    public async Task<bool> HasOverlappingLeaveRequestAsync(Guid employeeId, DateTime startDate, DateTime endDate)
+    {
+        var start = startDate.Date;
+        var end = endDate.Date;
+
+        return await _dbContext.LeaveRequest.AnyAsync(lr =>
+            lr.EmployeeId == employeeId &&
+            (lr.Status == LeaveRequestStatus.Pending || lr.Status == LeaveRequestStatus.Approved) &&
+            lr.StartDate.Date <= end &&
+            lr.EndDate.Date >= start);
+    }
+
     public async Task<LeaveRequestDto> ApproveAsync(Guid leaveId)
     {
         var leaveRequest = await _dbContext.LeaveRequest
