@@ -512,9 +512,6 @@ namespace Empo.EmployeeService.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<decimal>("CarriedForward")
-                        .HasColumnType("numeric");
-
                     b.Property<Guid>("CreatedBy")
                         .HasColumnType("uuid");
 
@@ -655,9 +652,6 @@ namespace Empo.EmployeeService.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<bool>("CarryForwardAllowed")
-                        .HasColumnType("boolean");
-
                     b.Property<Guid>("CreatedBy")
                         .HasColumnType("uuid");
 
@@ -676,18 +670,12 @@ namespace Empo.EmployeeService.Infrastructure.Migrations
                     b.Property<bool>("IsPaid")
                         .HasColumnType("boolean");
 
-                    b.Property<int>("MaxCarryForwardDays")
-                        .HasColumnType("integer");
-
                     b.Property<Guid>("ModifiedBy")
                         .HasColumnType("uuid");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text");
-
-                    b.Property<bool>("RequiresApproval")
-                        .HasColumnType("boolean");
 
                     b.HasKey("Id");
 
@@ -1192,7 +1180,7 @@ namespace Empo.EmployeeService.Infrastructure.Migrations
             modelBuilder.Entity("Empo.EmployeeService.Infrastructure.Data.Entities.Leave.EmployeeLeaveBalanceEntity", b =>
                 {
                     b.HasOne("Empo.EmployeeService.Infrastructure.Data.Entities.Employee.EmployeeEntity", "Employee")
-                        .WithMany()
+                        .WithMany("LeaveBalance")
                         .HasForeignKey("EmployeeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -1335,6 +1323,8 @@ namespace Empo.EmployeeService.Infrastructure.Migrations
 
                     b.Navigation("EmployeeBank")
                         .IsRequired();
+
+                    b.Navigation("LeaveBalance");
 
                     b.Navigation("Phone")
                         .IsRequired();

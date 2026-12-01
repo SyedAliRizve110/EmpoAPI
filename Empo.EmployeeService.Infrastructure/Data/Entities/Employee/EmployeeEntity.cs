@@ -5,6 +5,7 @@ using Empo.EmployeeService.Infrastructure.Data.Entities.CommonEntity;
 using Empo.EmployeeService.Infrastructure.Data.Entities.Department;
 using Empo.EmployeeService.Infrastructure.Data.Entities.Designation;
 using Empo.EmployeeService.Infrastructure.Data.Entities.Education;
+using Empo.EmployeeService.Infrastructure.Data.Entities.Leave;
 using Empo.EmployeeService.Infrastructure.Data.Entities.WorkHistory;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -48,4 +49,5 @@ public class EmployeeEntity : EntityBase
     public EmployeeBankEntity EmployeeBank { get; set; }
     public ICollection<EmployeeWorkHistoryEntity>? WorkHistory { get; set; }
     public ICollection<EmployeeEducationEntity>? Education { get; set; }
+    public ICollection<EmployeeLeaveBalanceEntity> LeaveBalance { get; set; }
 }

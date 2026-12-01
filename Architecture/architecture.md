@@ -151,6 +151,7 @@ EmpoAPI/
 │   │   ├── EmployeeController.cs
 │   │   ├── EmployeeEducationController.cs
 │   │   ├── LeaveBalanceController.cs
+│   │   ├── LeaveRequestController.cs
 │   │   ├── LeaveTypeController.cs
 │   │   ├── PermissionController.cs
 │   │   ├── RoleController.cs
@@ -191,6 +192,10 @@ EmpoAPI/
 │   ├── EmployeeBank/
 │   ├── EmployeeEducation/
 │   ├── EmployeeWorkHistory/
+│   ├── Leaves/
+│   │   ├── LeaveBalance/                         ← AddLeaveBalance/, AdjustLeaveBalance/, GetLeaveBalance/, LeaveBalanceModel.cs, ILeaveBalanceService.cs
+│   │   ├── LeaveRequest/                         ← ApplyLeaveRequest/, GetUpcomingLeaveRequests/, GetLeaveRequestHistory/, GetManagerLeaveRequests/, ApproveLeaveRequest/, RejectLeaveRequest/, CancelLeaveRequest/, LeaveRequestModel.cs, ILeaveRequestService.cs
+│   │   └── LeaveType/                            ← CreateLeaveType/, GetLeaveType/, ListLeaveType/, UpdateLeaveType/, ILeaveTypeService.cs
 │   └── Employees/
 │       ├── CreateEmployee/
 │       ├── GetEmployeeDetails/
@@ -289,6 +294,7 @@ EmpoAPI/
 | Query Handler | `{Verb}{Entity}QueryHandler` or `{Entity}ListQueryHandler` | `BranchListQueryHandler` |
 | Controller | `{Entity}Controller` | `BranchController` |
 | Repository | `{Entity}Repository` | `BranchRepository` |
+| Repository existence / state check | `Is{Entity}Exist[Async]` / `Is{Entity}{Condition}` | `IsEmployeeExist`, `IsLeaveRequestExistAsync`, `IsLeaveBalanceTypeExist` |
 | Service Interface | `I{Entity}Service` | `IBranchService` |
 | AutoMapper Profile | `{Service}Mapper` | `EmployeeMapper` |
 | DbContext | `{Service}Context` | `EmployeeContext`, `MediaContext` |
@@ -303,7 +309,7 @@ EmpoAPI/
 | `Controllers/` | One controller per aggregate/entity |
 | `Authorization/` | `Permissions.cs` (or `MediaPermissions.cs`) with string constants |
 | `{Feature}/{Action}/` | One folder per CQRS operation (e.g., `Branch/CreateBranch/`) |
-| `{Feature}/ServiceInterface/` | Service interface for the feature (implemented in Infrastructure) |
+| `{Feature}/ServiceInterface/` *(or directly in `{Feature}/`)* | Service interface for the feature (implemented in Infrastructure) |
 | `Data/Entities/{Entity}/` | Entity classes grouped by aggregate |
 | `Data/Repositories/` | Repository implementations |
 | `Data/Services/` | Infrastructure services (JWT, password hasher, user context) |
@@ -459,6 +465,51 @@ public class BranchListResponse
 }
 ```
 
+### Handler Validation & Cross-Service Checks (Core Rule)
+
+All **business rules, input checks, existence checks, and exception throwing** belong in the **CommandHandler / QueryHandler** (Application layer) — **never in Repositories**.
+
+- **Handlers** may inject multiple service interfaces (`IEmployeeService`, `ILeaveTypeService`, etc.) to validate preconditions before mutating data.
+- **Repositories** stay purely focused on EF Core data access (queries, `Is...Exist` predicate checks, adds, updates, `SaveChangesAsync`).
+
+**Handler Example** (`ApplyLeaveRequestCommandHandler.cs`):
+```csharp
+public class ApplyLeaveRequestCommandHandler : ICommandHandler<ApplyLeaveRequestCommand, LeaveRequestDto>
+{
+    private readonly ILeaveRequestService _service;
+    private readonly IEmployeeService _empService;
+    private readonly ILeaveTypeService _leaveTypeService;
+
+    public ApplyLeaveRequestCommandHandler(
+        ILeaveRequestService service,
+        IEmployeeService empService,
+        ILeaveTypeService leaveTypeService)
+    {
+        _service = service;
+        _empService = empService;
+        _leaveTypeService = leaveTypeService;
+    }
+
+    public async Task<LeaveRequestDto> Handle(ApplyLeaveRequestCommand command, CancellationToken cancellationToken)
+    {
+        var request = command.Request;
+        if (command.EmployeeId == Guid.Empty)
+            throw new BadRequestException("EmployeeId is required.");
+
+        if (!await _empService.IsEmployeeExist(command.EmployeeId))
+            throw new NotFoundException("Employee", command.EmployeeId);
+
+        if (await _leaveTypeService.GetAsyncById(request.LeaveTypeId) == null)
+            throw new NotFoundException("LeaveType", request.LeaveTypeId);
+
+        if (request.StartDate.Date > request.EndDate.Date)
+            throw new BadRequestException("StartDate cannot be after EndDate.");
+
+        return await _service.ApplyAsync(command.Request, command.EmployeeId);
+    }
+}
+```
+
 ---
 
 ## 6. How to Add a New Feature End-to-End
@@ -467,16 +518,16 @@ This is the step-by-step checklist for adding a new CRUD feature (e.g., "LeaveTy
 
 ### Step 1: Create the Entity (Infrastructure)
 
-**File**: `Infrastructure/Data/Entities/LeaveType/LeaveTypeEntity.cs`
+**File**: `Infrastructure/Data/Entities/Leave/LeaveTypeEntity.cs`
 
 ```csharp
-namespace Empo.EmployeeService.Infrastructure.Data.Entities.LeaveType;
+namespace Empo.EmployeeService.Infrastructure.Data.Entities.Leave;
 
 public class LeaveTypeEntity : EntityBase
 {
     public string Name { get; set; }
-    public string Description { get; set; }
-    public int DefaultDays { get; set; }
+    public int DefaultDaysPerYear { get; set; }
+    public bool IsPaid { get; set; }
     public bool IsActive { get; set; } = true;
 }
 ```
@@ -494,70 +545,80 @@ public DbSet<LeaveTypeEntity> LeaveType { get; set; }
 
 ### Step 3: Create the Service Interface (Application)
 
-**File**: `Application/LeaveType/ServiceInterface/ILeaveTypeService.cs`
+**File**: `Application/Leaves/LeaveType/ILeaveTypeService.cs` *(or `{Feature}/ServiceInterface/I{Feature}Service.cs`)*
 
 ```csharp
-namespace Empo.EmployeeService.Application.LeaveType.ServiceInterface;
+namespace Empo.EmployeeService.Application.Leaves.LeaveType;
 
 public interface ILeaveTypeService
 {
-    Task<Guid> CreateLeaveTypeAsync(CreateLeaveTypeRequest request);
-    Task<LeaveTypeModel> GetLeaveTypeDetails(Guid id);
-    Task<LeaveTypeListResponse> LeaveTypeListAsync(LeaveTypeListRequest request);
-    Task<Guid> UpdateLeaveTypeAsync(UpdateLeaveTypeRequest request);
+    Task<LeaveTypeDto> AddAsync(CreateLeaveTypeRequest request);
+    Task<LeaveTypeRequestModel> GetAsyncById(Guid leaveTypeId);
+    Task<GetLeaveTypeListResponse> ListAsync(GetLeaveTypeListRequest request);
+    Task<LeaveTypeDto> UpdateAsync(LeaveTypeRequestModel request);
+    Task<bool> IsLeaveTypeExistAsync(Guid leaveTypeId);   // predicate helper for handler validation
 }
 ```
 
 ### Step 4: Create CQRS Files (Application)
 
-For each operation, create a folder under `Application/LeaveType/`:
+For each operation, create a folder under `Application/Leaves/LeaveType/`:
 
 ```
-Application/LeaveType/
+Application/Leaves/LeaveType/
 ├── CreateLeaveType/
 │   ├── CreateLeaveTypeRequest.cs       ← input model with [Required] etc.
 │   ├── CreateLeaveTypeCommand.cs       ← extends CommandBase<LeaveTypeDto>
-│   └── CreateLeaveTypeCommandHandler.cs ← implements ICommandHandler<...>
+│   └── CreateLeaveTypeCommandHandler.cs ← validation + exceptions + calls _service
 ├── GetLeaveType/
-│   ├── GetLeaveTypeQuery.cs            ← implements IQuery<LeaveTypeModel>
+│   ├── GetLeaveTypeQuery.cs            ← implements IQuery<LeaveTypeRequestModel>
 │   └── GetLeaveTypeQueryHandler.cs
 ├── ListLeaveType/
-│   ├── LeaveTypeListRequest.cs         ← extends ModelFilterBase
-│   ├── LeaveTypeListResponse.cs
-│   ├── LeaveTypeListQuery.cs           ← implements IQuery<LeaveTypeListResponse>
-│   └── LeaveTypeListQueryHandler.cs
+│   ├── GetLeaveTypeListRequest.cs      ← extends ModelFilterBase
+│   ├── GetLeaveTypeListResponse.cs
+│   ├── GetLeaveTypeListQuery.cs        ← implements IQuery<GetLeaveTypeListResponse>
+│   └── GetLeaveTypeListQueryHandler.cs
 ├── UpdateLeaveType/
-│   ├── UpdateLeaveTypeRequest.cs
 │   ├── UpdateLeaveTypeCommand.cs
 │   └── UpdateLeaveTypeCommandHandler.cs
-└── ServiceInterface/
-    └── ILeaveTypeService.cs
+└── ILeaveTypeService.cs
 ```
+
+> Put validation and `throw new NotFoundException(...)` / `BadRequestException(...)` inside the **CommandHandler / QueryHandler**, not in the Repository.
 
 ### Step 5: Implement the Repository (Infrastructure)
 
-**File**: `Infrastructure/Data/Repositories/LeaveTypeRepository.cs`
+**File**: `Infrastructure/Data/Repositories/LeaveRepository/LeaveTypeRepository.cs`
+
+Repositories handle **pure data access only** — do **not** throw business or validation exceptions here. Expose `Is...Exist` / lookup methods so handlers can validate preconditions.
 
 ```csharp
 public class LeaveTypeRepository : ILeaveTypeService
 {
-    private readonly EmployeeContext _context;
-    private readonly IMapper _mapper;
+    private readonly DbSet<LeaveTypeEntity> _dbSet;
+    protected EmployeeContext _dbContext { get; }
+    private IMapper _mapper { get; }
 
-    public LeaveTypeRepository(EmployeeContext context, IMapper mapper)
+    public LeaveTypeRepository(EmployeeContext dbContext, IMapper mapper)
     {
-        _context = context;
+        _dbContext = dbContext;
+        _dbSet = dbContext.Set<LeaveTypeEntity>();
         _mapper = mapper;
     }
 
-    public async Task<Guid> CreateLeaveTypeAsync(CreateLeaveTypeRequest request)
+    public async Task<bool> IsLeaveTypeExistAsync(Guid leaveTypeId)
+    {
+        return await _dbContext.LeaveType.AnyAsync(x => x.Id == leaveTypeId);
+    }
+
+    public async Task<LeaveTypeDto> AddAsync(CreateLeaveTypeRequest request)
     {
         var entity = _mapper.Map<LeaveTypeEntity>(request);
-        await _context.LeaveType.AddAsync(entity);
-        await _context.SaveChangesAsync();
-        return entity.Id;
+        await _dbSet.AddAsync(entity);
+        await _dbContext.SaveChangesAsync();
+        return new LeaveTypeDto { Id = entity.Id };
     }
-    // ... other methods
+    // ... other data-access methods (no exception throwing here)
 }
 ```
 
@@ -567,9 +628,8 @@ In `Data/Mappers/{Service}Mapper.cs`, add a region:
 
 ```csharp
 #region LeaveType
-CreateMap<LeaveTypeEntity, LeaveTypeModel>().ReverseMap();
+CreateMap<LeaveTypeEntity, LeaveTypeRequestModel>().ReverseMap();
 CreateMap<CreateLeaveTypeRequest, LeaveTypeEntity>().ReverseMap();
-CreateMap<UpdateLeaveTypeRequest, LeaveTypeEntity>().ReverseMap();
 #endregion
 ```
 
@@ -622,20 +682,20 @@ public class LeaveTypeController : ControllerBase
     [Route("{id}")]
     [HttpGet]
     [HasPermission(Permissions.LeaveTypeGet)]
-    [ProducesResponseType(typeof(LeaveTypeModel), (int)HttpStatusCode.OK)]
+    [ProducesResponseType(typeof(LeaveTypeRequestModel), (int)HttpStatusCode.OK)]
     public async Task<IActionResult> GetLeaveType([FromRoute] Guid id)
     {
-        var details = await _mediator.Send(GetLeaveTypeQuery.Get(id));
+        var details = await _mediator.Send(GetLeaveTypeQuery.Create(id));
         return Ok(details);
     }
 
     [Route("list")]
     [HttpPost]
     [HasPermission(Permissions.LeaveTypeGet)]
-    [ProducesResponseType(typeof(LeaveTypeListResponse), (int)HttpStatusCode.OK)]
-    public async Task<IActionResult> LeaveTypeList([FromBody] LeaveTypeListRequest request)
+    [ProducesResponseType(typeof(GetLeaveTypeListResponse), (int)HttpStatusCode.OK)]
+    public async Task<IActionResult> LeaveTypeList([FromBody] GetLeaveTypeListRequest request)
     {
-        var list = await _mediator.Send(LeaveTypeListQuery.Get(request));
+        var list = await _mediator.Send(GetLeaveTypeListQuery.Create(request));
         return Ok(list);
     }
 }
@@ -920,11 +980,39 @@ Exception
       └── NotFoundException         → 404 Not Found
 ```
 
-Each subclass sets the `StatusCode` and `ErrorCode` in its constructor. Example usage in a repository:
+Each subclass sets the `StatusCode` and `ErrorCode` in its constructor.
+
+### Where to Throw Exceptions (Application Layer Rule)
+
+> **Strict Rule**: **Never throw validation or business exceptions inside a Repository (`Infrastructure`).** All validation, existence checks, state-transition checks, and exception throwing **must** live in the **`CommandHandler` / `QueryHandler` (`Application`)**.
+
+**How the layers split this responsibility**:
+1. **Repository (`Infrastructure`)**: Pure data access only — queries, writes, `SaveChangesAsync()`, and lightweight boolean/lookup helpers like `IsEmployeeExist(id)`, `IsLeaveRequestExistAsync(id)`, `IsLeaveRequesCancelable(id)`, `IsLeaveBalanceTypeExist(...)`. **No `throw new ...` in repositories.**
+2. **CommandHandler / QueryHandler (`Application`)**: Injects the required `I*Service` interfaces, validates input & business rules via those check helpers, and throws an `AppException` subclass (`NotFoundException`, `BadRequestException`, `AlreadyExistsException`, etc.) before calling the repository write/read method.
+3. **Always prefer `AppException` subclasses** (`BadRequestException`, `NotFoundException`, etc.) over raw `throw new Exception(...)` so `GlobalExceptionMiddleware` maps the error to the proper `4xx` HTTP status code instead of `500`.
+
+**Example usage in a CommandHandler / QueryHandler**:
 
 ```csharp
-var entity = await _context.Branch.FindAsync(id)
-    ?? throw new NotFoundException("Branch not found");
+public async Task<LeaveRequestDto> Handle(CancelLeaveRequestCommand command, CancellationToken cancellationToken)
+{
+    if (!await _service.IsLeaveRequesCancelable(command.LeaveId))
+    {
+        throw new BadRequestException("Leave request cannot be cancelled");
+    }
+
+    return await _service.CancelAsync(command.LeaveId);
+}
+
+public async Task<List<LeaveBalanceModel>> Handle(GetLeaveBalanceQuery query, CancellationToken cancellationToken)
+{
+    if (!await _empService.IsEmployeeExist(query.EmployeeId))
+    {
+        throw new NotFoundException("Employee", query.EmployeeId);
+    }
+
+    return await _service.GetByEmployeeIdAsync(query.EmployeeId, query.Year);
+}
 ```
 
 ### GlobalExceptionMiddleware
@@ -1048,17 +1136,20 @@ UseSwagger
 | Pattern | Example | HTTP Method |
 |---------|---------|-------------|
 | Create | `POST api/branch` | POST |
-| Update | `PUT api/branch` | PUT |
+| Update | `PUT api/branch` or `PUT api/leave-balance/adjust` | PUT |
+| Partial state change / Action | `PATCH api/leave-request/{leaveId}/approve`, `reject`, `cancel` | PATCH |
 | Get by ID | `GET api/branch/{branchId}` | GET |
+| Resource-scoped Get / History | `GET api/leave-request/{employeeId}/upcoming`, `{employeeId}/history`, `manager/{managerId}` | GET |
 | List (filtered) | `POST api/branch/list` | POST (body has filter/paging) |
 | Sub-resource list | `POST api/branch/employee-list` | POST |
-| Action | `POST api/branch/assign-employee` | POST |
+| Action | `POST api/branch/assign-employee`, `POST api/leave-request/{employeeId}/apply` | POST |
 | Auth | `POST api/auth/login` | POST |
 
 **Rules**:
 - Route prefix: `api/{entity-name}` (lowercase, kebab-case for multi-word)
 - Class-level: `[Route("api/branch")]` + `[ApiController]` + `[Authorize]`
-- Method-level: `[Route("")]` for root, `[Route("{id}")]` for by-ID, `[Route("list")]` for lists
+- Method-level: `[Route("")]` for root, `[Route("{id}")]` for by-ID, `[Route("list")]` for lists, `[Route("{id}/{action}")]` for resource-specific GET/POST/PATCH actions
+- State transitions (approve, reject, cancel) use **PATCH**
 - List endpoints use **POST** (request body contains filter + pagination)
 - All controllers return `Ok(result)` — the standard response shape
 - `[ProducesResponseType]` on every action
@@ -1154,9 +1245,11 @@ To add a new microservice (e.g., `NotificationService`):
 | Add a new entity | Create `{Name}Entity : EntityBase` in `Infrastructure/Data/Entities/{Name}/` |
 | Add a create endpoint | Create `CreateX/` folder with Request, Command, CommandHandler in Application |
 | Add a list endpoint | Create `ListX/` folder with Request, Response, Query, QueryHandler in Application |
-| Add a repository | Implement the service interface in `Infrastructure/Data/Repositories/` |
+| Add a state-change endpoint | Use `[HttpPatch]` (e.g. `{id}/approve`) + Command/CommandHandler |
+| Validate & throw exceptions | Validate in **CommandHandler / QueryHandler** and throw `AppException` (`NotFoundException`, `BadRequestException`) — **never** in Repositories |
+| Check entity/state before write | Add `IsXExist[Async]` / `IsXCondition` method on the service interface & repository, call it from the Handler |
+| Add a repository | Implement the service interface in `Infrastructure/Data/Repositories/` (pure EF data access, no exceptions) |
 | Register DI | Add `services.AddScoped<IXService, XRepository>()` in `DependencyInjection.cs` |
 | Add a permission | Add `public const string XAction = "X.Action"` in `Permissions.cs` |
-| Throw a business error | `throw new NotFoundException("X not found")` — middleware handles the rest |
 | Add AutoMapper mapping | Add `CreateMap<XEntity, XModel>().ReverseMap()` in the service's Mapper Profile |
 | Access current user | Inject `IUserContextService`, call `GetUserId()`, `GetEmployeeId()`, `GetEmail()` |

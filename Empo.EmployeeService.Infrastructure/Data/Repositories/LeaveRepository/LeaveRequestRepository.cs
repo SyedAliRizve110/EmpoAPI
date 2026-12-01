@@ -1,0 +1,206 @@
+using Empo.BuildingBlocks.Infrastructure.Configuration.ExceptionModel;
+using Empo.BuildingBlocks.Infrastructure.Configuration.UserConfiguration;
+using Empo.EmployeeService.Application.Enums;
+using Empo.EmployeeService.Application.Leaves.LeaveRequest;
+using Empo.EmployeeService.Application.Leaves.LeaveRequest.ApplyLeaveRequest;
+using Empo.EmployeeService.Application.Models;
+using Empo.EmployeeService.Infrastructure.Data.Entities.Leave;
+using Microsoft.EntityFrameworkCore;
+using System.Linq.Expressions;
+
+namespace Empo.EmployeeService.Infrastructure.Data.Repositories.LeaveRepository;
+
+public class LeaveRequestRepository : ILeaveRequestService
+{
+    private readonly EmployeeContext _dbContext;
+    private readonly IUserContextService _userContextService;
+
+    private static readonly Expression<Func<LeaveRequestEntity, LeaveRequestModel>> ProjectToModel = lr => new LeaveRequestModel
+    {
+        Id = lr.Id,
+        EmployeeId = lr.EmployeeId,
+        EmployeeName = lr.Employee != null ? (lr.Employee.FirstName + " " + lr.Employee.LastName).Trim() : string.Empty,
+        EmployeeEmail = lr.Employee != null ? lr.Employee.Email : string.Empty,
+        LeaveTypeId = lr.LeaveTypeId,
+        LeaveTypeName = lr.LeaveType != null ? lr.LeaveType.Name : string.Empty,
+        StartDate = lr.StartDate,
+        EndDate = lr.EndDate,
+        NumberOfDays = lr.NumberOfDays,
+        Reason = lr.Reason,
+        Status = lr.Status,
+        AppliedAt = lr.AppliedAt,
+        ApprovedByUserId = lr.ApprovedByUserId,
+        ApprovedDate = lr.ApprovedDate,
+        RejectionReason = lr.RejectionReason,
+        DepartmentName = lr.Employee != null && lr.Employee.Department != null ? lr.Employee.Department.Name : null,
+        BranchName = lr.Employee != null && lr.Employee.Branch != null ? lr.Employee.Branch.Name : null
+    };
+
+    public LeaveRequestRepository(EmployeeContext dbContext, IUserContextService userContextService)
+    {
+        _dbContext = dbContext;
+        _userContextService = userContextService;
+    }
+
+    public async Task<LeaveRequestDto> ApplyAsync(ApplyLeaveRequestRequest request, Guid employeeId)
+    {
+
+        decimal numberOfDays = request.NumberOfDays ?? (decimal)((request.EndDate.Date - request.StartDate.Date).TotalDays + 1);
+
+        var entity = new LeaveRequestEntity
+        {
+            EmployeeId = employeeId,
+            LeaveTypeId = request.LeaveTypeId,
+            StartDate = request.StartDate,
+            EndDate = request.EndDate,
+            NumberOfDays = numberOfDays,
+            Reason = request.Reason,
+            Status = LeaveRequestStatus.Pending,
+            AppliedAt = DateTime.UtcNow
+        };
+
+        await _dbContext.LeaveRequest.AddAsync(entity);
+        await _dbContext.SaveChangesAsync();
+
+        return new LeaveRequestDto { Id = entity.Id };
+    }
+
+    public async Task<List<LeaveRequestModel>> GetUpcomingByEmployeeIdAsync(Guid employeeId)
+    {
+        var today = DateTime.UtcNow.Date;
+
+        var requests = await _dbContext.LeaveRequest
+            .Include(lr => lr.LeaveType)
+            .Include(lr => lr.Employee)
+                .ThenInclude(e => e.Department)
+            .Include(lr => lr.Employee)
+                .ThenInclude(e => e.Branch)
+            .Where(lr => lr.EmployeeId == employeeId && lr.StartDate.Date >= today)
+            .OrderBy(lr => lr.StartDate)
+            .Select(ProjectToModel)
+            .AsNoTracking()
+            .ToListAsync();
+
+        return requests;
+    }
+
+    public async Task<List<LeaveRequestModel>> GetHistoryByEmployeeIdAsync(Guid employeeId, int? year = null)
+    {
+
+        int targetYear = year ?? DateTime.UtcNow.Year;
+
+        var requests = await _dbContext.LeaveRequest
+            .Include(lr => lr.LeaveType)
+            .Include(lr => lr.Employee)
+                .ThenInclude(e => e.Department)
+            .Include(lr => lr.Employee)
+                .ThenInclude(e => e.Branch)
+            .Where(lr => lr.EmployeeId == employeeId && (lr.StartDate.Year == targetYear || lr.AppliedAt.Year == targetYear))
+            .OrderByDescending(lr => lr.AppliedAt)
+            .Select(ProjectToModel)
+            .AsNoTracking()
+            .ToListAsync();
+
+        return requests;
+    }
+
+    public async Task<List<LeaveRequestModel>> GetByManagerIdAsync(Guid managerId)
+    {
+        var requests = await _dbContext.LeaveRequest
+            .Include(lr => lr.LeaveType)
+            .Include(lr => lr.Employee)
+                .ThenInclude(e => e.Department)
+            .Include(lr => lr.Employee)
+                .ThenInclude(e => e.Branch)
+            .Where(lr => (lr.Employee.Department != null && lr.Employee.Department.ManagerId == managerId) ||
+                         (lr.Employee.Branch != null && lr.Employee.Branch.ManagerId == managerId))
+            .OrderByDescending(lr => lr.AppliedAt)
+            .Select(ProjectToModel)
+            .AsNoTracking()
+            .ToListAsync();
+
+        return requests;
+    }
+
+    public async Task<bool> IsLeaveRequestExistAsync(Guid leaveId)
+    {
+        return await _dbContext.LeaveRequest.AnyAsync(lr => lr.Id == leaveId && lr.Status == LeaveRequestStatus.Pending);
+    }
+
+    public async Task<LeaveRequestDto> ApproveAsync(Guid leaveId)
+    {
+        var leaveRequest = await _dbContext.LeaveRequest
+            .Include(lr => lr.LeaveType)
+            .FirstOrDefaultAsync(lr => lr.Id == leaveId);
+
+        leaveRequest.Status = LeaveRequestStatus.Approved;
+        leaveRequest.ApprovedByUserId = _userContextService.GetUserId();
+        leaveRequest.ApprovedDate = DateTime.UtcNow;
+
+        // Update leave balance Used days for this employee, leave type, and year
+        int leaveYear = leaveRequest.StartDate.Year;
+        var balance = await _dbContext.EmployeeLeaveBalance
+            .FirstOrDefaultAsync(b => b.EmployeeId == leaveRequest.EmployeeId &&
+                                      b.LeaveTypeId == leaveRequest.LeaveTypeId &&
+                                      b.Year == leaveYear);
+
+        if (balance != null)
+        {
+            balance.Used += leaveRequest.NumberOfDays;
+        }
+
+        await _dbContext.SaveChangesAsync();
+        return new LeaveRequestDto { Id = leaveRequest.Id };
+    }
+
+    public async Task<LeaveRequestDto> RejectAsync(Guid leaveId, string? rejectionReason)
+    {
+        var leaveRequest = await _dbContext.LeaveRequest.FirstOrDefaultAsync(lr => lr.Id == leaveId);
+
+        leaveRequest.Status = LeaveRequestStatus.Rejected;
+        leaveRequest.RejectionReason = rejectionReason;
+        leaveRequest.ApprovedByUserId = _userContextService.GetUserId();
+        leaveRequest.ApprovedDate = DateTime.UtcNow;
+
+        await _dbContext.SaveChangesAsync();
+        return new LeaveRequestDto { Id = leaveRequest.Id };
+    }
+
+    public async Task<bool> IsLeaveRequesCancelable(Guid leaveId)
+    {
+        var leaveReq = await _dbContext.LeaveRequest.FirstOrDefaultAsync(lr => lr.Id == leaveId);
+        if(leaveReq == null)
+        {
+            return false;
+        }
+        if (leaveReq.Status == LeaveRequestStatus.Cancelled || leaveReq.Status == LeaveRequestStatus.Rejected)
+        {
+            return false;
+        }
+        return true;
+    }
+    public async Task<LeaveRequestDto> CancelAsync(Guid leaveId)
+    {
+        var leaveRequest = await _dbContext.LeaveRequest.FirstOrDefaultAsync(lr => lr.Id == leaveId);
+
+        // If previously approved, revert the used leave balance
+        if (leaveRequest.Status == LeaveRequestStatus.Approved)
+        {
+            int leaveYear = leaveRequest.StartDate.Year;
+            var balance = await _dbContext.EmployeeLeaveBalance
+                .FirstOrDefaultAsync(b => b.EmployeeId == leaveRequest.EmployeeId &&
+                                          b.LeaveTypeId == leaveRequest.LeaveTypeId &&
+                                          b.Year == leaveYear);
+
+            if (balance != null)
+            {
+                balance.Used = Math.Max(0, balance.Used - leaveRequest.NumberOfDays);
+            }
+        }
+
+        leaveRequest.Status = LeaveRequestStatus.Cancelled;
+
+        await _dbContext.SaveChangesAsync();
+        return new LeaveRequestDto { Id = leaveRequest.Id };
+    }
+}

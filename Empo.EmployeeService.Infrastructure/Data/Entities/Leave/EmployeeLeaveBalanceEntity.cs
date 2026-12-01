@@ -9,8 +9,7 @@ public class EmployeeLeaveBalanceEntity : EntityBase
     public int Year { get; set; }
     public decimal TotalAllocated { get; set; }
     public decimal Used { get; set; }
-    public decimal CarriedForward { get; set; }
-    public decimal Available => TotalAllocated + CarriedForward - Used;
+    public decimal Available => TotalAllocated - Used;
 
     [ForeignKey(nameof(EmployeeId))]
     public Guid EmployeeId { get; set; }

@@ -1,5 +1,5 @@
-using Empo.BuildingBlocks.Infrastructure.Configuration.ExceptionModel;
 using Empo.EmployeeService.Application.Leaves.LeaveBalance;
+using Empo.EmployeeService.Application.Leaves.LeaveBalance.AddLeaveBalance;
 using Empo.EmployeeService.Application.Leaves.LeaveBalance.AdjustLeaveBalance;
 using Empo.EmployeeService.Application.Models;
 using Empo.EmployeeService.Infrastructure.Data.Entities.Leave;
@@ -14,6 +14,13 @@ public class LeaveBalanceRepository : ILeaveBalanceService
     public LeaveBalanceRepository(EmployeeContext dbContext)
     {
         _dbContext = dbContext;
+    }
+    public async Task<bool> IsLeaveBalanceTypeExist(Guid employeeId, int year, List<Guid> leaveTypeIds)
+    {
+        var existingLeaveBalances = await _dbContext.EmployeeLeaveBalance
+               .Where(lb => lb.EmployeeId == employeeId && lb.Year == year && leaveTypeIds.Contains(lb.LeaveTypeId))
+               .ToListAsync();
+        return existingLeaveBalances.Any();
     }
 
     public async Task<List<LeaveBalanceModel>> GetByEmployeeIdAsync(Guid employeeId, int? year = null)
@@ -41,109 +48,59 @@ public class LeaveBalanceRepository : ILeaveBalanceService
                 Year = b.Year,
                 TotalAllocated = b.TotalAllocated,
                 Used = b.Used,
-                CarriedForward = b.CarriedForward,
-                Available = b.TotalAllocated + b.CarriedForward - b.Used
+                Available = b.TotalAllocated - b.Used
             })
             .AsNoTracking()
             .ToListAsync();
 
         return balances;
     }
-
     public async Task<LeaveBalanceDto> AdjustAsync(AdjustLeaveBalanceRequest request)
     {
-        if (request.EmployeeId == Guid.Empty)
-        {
-            throw new BadRequestException("EmployeeId is required.");
-        }
-
-        if (request.LeaveTypeId == Guid.Empty)
-        {
-            throw new BadRequestException("LeaveTypeId is required.");
-        }
-
-        var employeeExists = await _dbContext.Employee.AnyAsync(e => e.Id == request.EmployeeId);
-        if (!employeeExists)
-        {
-            throw new NotFoundException("Employee", request.EmployeeId);
-        }
 
         var leaveType = await _dbContext.LeaveType.FirstOrDefaultAsync(lt => lt.Id == request.LeaveTypeId);
-        if (leaveType == null)
-        {
-            throw new NotFoundException("LeaveType", request.LeaveTypeId);
-        }
-
         int targetYear = request.Year > 0 ? request.Year : DateTime.UtcNow.Year;
 
         EmployeeLeaveBalanceEntity? balance = null;
-        if (request.Id.HasValue && request.Id.Value != Guid.Empty)
-        {
-            balance = await _dbContext.EmployeeLeaveBalance
-                .FirstOrDefaultAsync(b => b.Id == request.Id.Value);
+        balance = await _dbContext.EmployeeLeaveBalance
+            .FirstOrDefaultAsync(b => b.EmployeeId == request.EmployeeId &&
+                                      b.LeaveTypeId == request.LeaveTypeId &&
+                                      b.Year == targetYear);
 
-            if (balance == null)
-            {
-                throw new NotFoundException("EmployeeLeaveBalance", request.Id.Value);
-            }
-        }
-        else
+        if (request.TotalAllocated.HasValue)
         {
-            balance = await _dbContext.EmployeeLeaveBalance
-                .FirstOrDefaultAsync(b => b.EmployeeId == request.EmployeeId &&
-                                          b.LeaveTypeId == request.LeaveTypeId &&
-                                          b.Year == targetYear);
+            balance.TotalAllocated = request.TotalAllocated.Value;
+        }
+        else if (request.AdjustmentDays.HasValue)
+        {
+            balance.TotalAllocated += request.AdjustmentDays.Value;
         }
 
-        if (balance == null)
+        if (request.Used.HasValue)
         {
-            balance = new EmployeeLeaveBalanceEntity
-            {
-                EmployeeId = request.EmployeeId,
-                LeaveTypeId = request.LeaveTypeId,
-                Year = targetYear,
-                TotalAllocated = request.TotalAllocated ?? (request.AdjustmentDays ?? leaveType.DefaultDaysPerYear),
-                Used = request.Used ?? 0,
-                CarriedForward = request.CarriedForward ?? 0
-            };
-            await _dbContext.EmployeeLeaveBalance.AddAsync(balance);
-        }
-        else
-        {
-            if (request.TotalAllocated.HasValue)
-            {
-                balance.TotalAllocated = request.TotalAllocated.Value;
-            }
-            else if (request.AdjustmentDays.HasValue)
-            {
-                balance.TotalAllocated += request.AdjustmentDays.Value;
-            }
-
-            if (request.Used.HasValue)
-            {
-                balance.Used = request.Used.Value;
-            }
-
-            if (request.CarriedForward.HasValue)
-            {
-                balance.CarriedForward = request.CarriedForward.Value;
-            }
-        }
-
-        if (balance.TotalAllocated < 0)
-        {
-            throw new BadRequestException("TotalAllocated cannot be negative.");
-        }
-        if (balance.Used < 0)
-        {
-            throw new BadRequestException("Used days cannot be negative.");
-        }
-        if (balance.CarriedForward < 0)
-        {
-            throw new BadRequestException("CarriedForward days cannot be negative.");
+            balance.Used = request.Used.Value;
         }
 
         await _dbContext.SaveChangesAsync();
         return new LeaveBalanceDto { Id = balance.Id };
+    }
+
+    public async Task<bool> AddLeaveBalance(AddLeaveBalanceRequest request)
+    {
+        var balances = request.LeaveBalances.Select(x =>
+            new EmployeeLeaveBalanceEntity
+            {
+                EmployeeId = request.EmployeeId,
+                LeaveTypeId = x.LeaveTypeId,
+                Year = request.Year,
+                TotalAllocated = x.TotalAllocated,
+                Used = 0
+            }).ToList();
+
+        await _dbContext.EmployeeLeaveBalance.AddRangeAsync(balances);
+
+        await _dbContext.SaveChangesAsync();
+
+        return true;
     }
 }

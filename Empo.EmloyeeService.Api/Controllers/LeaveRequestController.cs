@@ -1,0 +1,99 @@
+using Empo.EmloyeeService.Api.Authorization;
+using Empo.EmployeeService.Application.Leaves.LeaveRequest;
+using Empo.EmployeeService.Application.Leaves.LeaveRequest.ApplyLeaveRequest;
+using Empo.EmployeeService.Application.Leaves.LeaveRequest.ApproveLeaveRequest;
+using Empo.EmployeeService.Application.Leaves.LeaveRequest.CancelLeaveRequest;
+using Empo.EmployeeService.Application.Leaves.LeaveRequest.GetLeaveRequestHistory;
+using Empo.EmployeeService.Application.Leaves.LeaveRequest.GetManagerLeaveRequests;
+using Empo.EmployeeService.Application.Leaves.LeaveRequest.GetUpcomingLeaveRequests;
+using Empo.EmployeeService.Application.Leaves.LeaveRequest.RejectLeaveRequest;
+using Empo.EmployeeService.Application.Models;
+using MediatR;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using System.Net;
+
+namespace Empo.EmloyeeService.Api.Controllers;
+
+[Route("api/leave-request")]
+[ApiController]
+[Authorize]
+public class LeaveRequestController : ControllerBase
+{
+    private readonly IMediator _mediator;
+
+    public LeaveRequestController(IMediator mediator)
+    {
+        _mediator = mediator;
+    }
+
+    [Route("{employeeId}/apply")]
+    [HttpPost]
+    [HasPermission(Permissions.LeaveRequestApply)]
+    [ProducesResponseType(typeof(LeaveRequestDto), (int)HttpStatusCode.Created)]
+    public async Task<IActionResult> ApplyLeaveRequestAsync([FromRoute] Guid employeeId, [FromBody] ApplyLeaveRequestRequest request)
+    {
+        var dto = await _mediator.Send(ApplyLeaveRequestCommand.Create(employeeId, request));
+        return Ok(dto);
+    }
+
+    [Route("{employeeId}/upcoming")]
+    [HttpGet]
+    [HasPermission(Permissions.LeaveRequestGet)]
+    [ProducesResponseType(typeof(List<LeaveRequestModel>), (int)HttpStatusCode.OK)]
+    public async Task<IActionResult> GetUpcomingLeaveRequestsAsync([FromRoute] Guid employeeId)
+    {
+        var requests = await _mediator.Send(GetUpcomingLeaveRequestsQuery.Create(employeeId));
+        return Ok(requests);
+    }
+
+    [Route("{employeeId}/history")]
+    [HttpGet]
+    [HasPermission(Permissions.LeaveRequestHistory)]
+    [ProducesResponseType(typeof(List<LeaveRequestModel>), (int)HttpStatusCode.OK)]
+    public async Task<IActionResult> GetLeaveRequestHistoryAsync([FromRoute] Guid employeeId, [FromQuery] int? year)
+    {
+        var history = await _mediator.Send(GetLeaveRequestHistoryQuery.Create(employeeId, year));
+        return Ok(history);
+    }
+
+    [Route("manager/{managerId}")]
+    [HttpGet]
+    [HasPermission(Permissions.LeaveRequestManager)]
+    [ProducesResponseType(typeof(List<LeaveRequestModel>), (int)HttpStatusCode.OK)]
+    public async Task<IActionResult> GetManagerLeaveRequestsAsync([FromRoute] Guid managerId)
+    {
+        var requests = await _mediator.Send(GetManagerLeaveRequestsQuery.Create(managerId));
+        return Ok(requests);
+    }
+
+    [Route("{leaveId}/approve")]
+    [HttpPatch]
+    [HasPermission(Permissions.LeaveRequestApprove)]
+    [ProducesResponseType(typeof(LeaveRequestDto), (int)HttpStatusCode.OK)]
+    public async Task<IActionResult> ApproveLeaveRequestAsync([FromRoute] Guid leaveId)
+    {
+        var dto = await _mediator.Send(ApproveLeaveRequestCommand.Create(leaveId));
+        return Ok(dto);
+    }
+
+    [Route("{leaveId}/reject")]
+    [HttpPatch]
+    [HasPermission(Permissions.LeaveRequestReject)]
+    [ProducesResponseType(typeof(LeaveRequestDto), (int)HttpStatusCode.OK)]
+    public async Task<IActionResult> RejectLeaveRequestAsync([FromRoute] Guid leaveId, [FromBody] RejectLeaveRequestRequest? request)
+    {
+        var dto = await _mediator.Send(RejectLeaveRequestCommand.Create(leaveId, request));
+        return Ok(dto);
+    }
+
+    [Route("{leaveId}/cancel")]
+    [HttpPatch]
+    [HasPermission(Permissions.LeaveRequestCancel)]
+    [ProducesResponseType(typeof(LeaveRequestDto), (int)HttpStatusCode.OK)]
+    public async Task<IActionResult> CancelLeaveRequestAsync([FromRoute] Guid leaveId)
+    {
+        var dto = await _mediator.Send(CancelLeaveRequestCommand.Create(leaveId));
+        return Ok(dto);
+    }
+}

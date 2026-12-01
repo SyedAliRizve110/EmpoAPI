@@ -11,4 +11,5 @@ public interface IEmployeeService
     Task<Guid> UpdateEmployee(EmployeeModel request);
     Task<EmployeeModel> GetEmployeeDetails(Guid employeeId);
     Task<GetEmployeeListResponse> EmployeeListAsync(GetEmployeeListRequest request);
+    Task<bool> IsEmployeeExist(Guid employeeId);
 }

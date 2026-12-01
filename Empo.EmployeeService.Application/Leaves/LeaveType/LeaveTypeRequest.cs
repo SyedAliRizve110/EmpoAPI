@@ -7,9 +7,6 @@ public class CreateLeaveTypeRequest
     public string Name { get; set; }
     public int DefaultDaysPerYear { get; set; }
     public bool IsPaid { get; set; }
-    public bool RequiresApproval { get; set; } = true;
-    public bool CarryForwardAllowed { get; set; }
-    public int MaxCarryForwardDays { get; set; }
     public bool IsActive { get; set; } = true;
 }
 public class LeaveTypeRequestModel
@@ -18,9 +15,6 @@ public class LeaveTypeRequestModel
     public string Name { get; set; }
     public int DefaultDaysPerYear { get; set; }
     public bool IsPaid { get; set; }
-    public bool RequiresApproval { get; set; } = true;
-    public bool CarryForwardAllowed { get; set; }
-    public int MaxCarryForwardDays { get; set; }
     public bool IsActive { get; set; } = true;
 }
 

@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using Empo.EmployeeService.Application.Attendence;
 using Empo.EmployeeService.Application.AuthService;
 using Empo.EmployeeService.Application.AuthService.Permission.CreatePermission;
@@ -27,6 +27,8 @@ using Empo.EmployeeService.Application.EmployeeWorkHistory;
 using Empo.EmployeeService.Application.EmployeeWorkHistory.CreateEmployeeWorkHistory;
 using Empo.EmployeeService.Application.EmployeeWorkHistory.UpdateEmployeeWorkHistory;
 using Empo.EmployeeService.Application.Leaves.LeaveBalance;
+using Empo.EmployeeService.Application.Leaves.LeaveRequest;
+using Empo.EmployeeService.Application.Leaves.LeaveRequest.ApplyLeaveRequest;
 using Empo.EmployeeService.Application.Leaves.LeaveType;
 using Empo.EmployeeService.Infrastructure.Data.Entities.Branch;
 using Empo.EmployeeService.Infrastructure.Data.Entities.CommonEntity;
@@ -127,6 +129,17 @@ public class EmployeeMapper : Profile
             .ForMember(dest => dest.LeaveTypeName, opt => opt.MapFrom(src => src.LeaveType != null ? src.LeaveType.Name : string.Empty))
             .ForMember(dest => dest.EmployeeName, opt => opt.MapFrom(src => src.Employee != null ? (src.Employee.FirstName + " " + src.Employee.LastName).Trim() : string.Empty))
             .ReverseMap();
+        #endregion
+
+        #region LeaveRequest
+        CreateMap<LeaveRequestEntity, LeaveRequestModel>()
+            .ForMember(dest => dest.LeaveTypeName, opt => opt.MapFrom(src => src.LeaveType != null ? src.LeaveType.Name : string.Empty))
+            .ForMember(dest => dest.EmployeeName, opt => opt.MapFrom(src => src.Employee != null ? (src.Employee.FirstName + " " + src.Employee.LastName).Trim() : string.Empty))
+            .ForMember(dest => dest.EmployeeEmail, opt => opt.MapFrom(src => src.Employee != null ? src.Employee.Email : string.Empty))
+            .ForMember(dest => dest.DepartmentName, opt => opt.MapFrom(src => src.Employee != null && src.Employee.Department != null ? src.Employee.Department.Name : null))
+            .ForMember(dest => dest.BranchName, opt => opt.MapFrom(src => src.Employee != null && src.Employee.Branch != null ? src.Employee.Branch.Name : null))
+            .ReverseMap();
+        CreateMap<ApplyLeaveRequestRequest, LeaveRequestEntity>().ReverseMap();
         #endregion
 
         #endregion

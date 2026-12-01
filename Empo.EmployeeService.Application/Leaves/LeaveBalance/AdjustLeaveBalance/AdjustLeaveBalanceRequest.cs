@@ -18,8 +18,6 @@ public class AdjustLeaveBalanceRequest
 
     public decimal? Used { get; set; }
 
-    public decimal? CarriedForward { get; set; }
-
     public decimal? AdjustmentDays { get; set; }
 
     public string? Reason { get; set; }

@@ -1,5 +1,6 @@
 using Empo.EmloyeeService.Api.Authorization;
 using Empo.EmployeeService.Application.Leaves.LeaveBalance;
+using Empo.EmployeeService.Application.Leaves.LeaveBalance.AddLeaveBalance;
 using Empo.EmployeeService.Application.Leaves.LeaveBalance.AdjustLeaveBalance;
 using Empo.EmployeeService.Application.Leaves.LeaveBalance.GetLeaveBalance;
 using Empo.EmployeeService.Application.Models;
@@ -33,6 +34,15 @@ public class LeaveBalanceController : ControllerBase
     }
 
     [Route("")]
+    [HttpPost]
+    [HasPermission(Permissions.LeaveBalancAdd)]
+    [ProducesResponseType(typeof(bool), (int)HttpStatusCode.OK)]
+    public async Task<IActionResult> AddLeaveBalanceAsync([FromBody] AddLeaveBalanceRequest request)
+    {
+        var dto = await _mediator.Send(AddLeaveBalanceCommand.Create(request));
+        return Ok(dto);
+    }
+
     [Route("adjust")]
     [HttpPut]
     [HasPermission(Permissions.LeaveBalanceAdjust)]

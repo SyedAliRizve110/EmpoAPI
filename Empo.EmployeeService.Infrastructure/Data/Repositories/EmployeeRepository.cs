@@ -22,6 +22,11 @@ public class EmployeeRepository : IEmployeeService
         _mapper = mapper;
     }
 
+    public async Task<bool> IsEmployeeExist(Guid employeeId)
+    {
+        var employeeExists = await _dbContext.Employee.AnyAsync(e => e.Id == employeeId);
+        return employeeExists;
+    }
     public async Task<Guid> AddEmployee(CreateEmployeeRequestModel request)
     {
         var employeeEntity = _mapper.Map<EmployeeEntity>(request);

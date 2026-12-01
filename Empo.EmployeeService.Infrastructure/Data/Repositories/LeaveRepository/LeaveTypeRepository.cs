@@ -8,12 +8,14 @@ namespace Empo.EmployeeService.Infrastructure.Data.Repositories.LeaveRepository;
 
 public class LeaveTypeRepository : ILeaveTypeService
 {
-    private DbSet<LeaveTypeEntity> _dbSet;
-    protected EmployeeContext _dbContext { get; set; }
+    private readonly DbSet<LeaveTypeEntity> _dbSet;
+    protected EmployeeContext _dbContext { get; }
     private IMapper _mapper { get; }
+
     public LeaveTypeRepository(EmployeeContext dbContext, IMapper mapper)
     {
         _dbContext = dbContext;
+        _dbSet = dbContext.Set<LeaveTypeEntity>();
         _mapper = mapper;
     }
     public async Task<LeaveTypeDto> AddAsync(CreateLeaveTypeRequest request)
@@ -45,9 +47,6 @@ public class LeaveTypeRepository : ILeaveTypeService
                          Name = d.Name,
                          DefaultDaysPerYear = d.DefaultDaysPerYear,
                          IsPaid = d.IsPaid,
-                         CarryForwardAllowed = d.CarryForwardAllowed,
-                         MaxCarryForwardDays = d.MaxCarryForwardDays,
-                         RequiresApproval = d.RequiresApproval,
                          IsActive = d.IsActive,
                      }).AsNoTracking().ToListAsync();
 
