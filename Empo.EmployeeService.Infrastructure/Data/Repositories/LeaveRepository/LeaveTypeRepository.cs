@@ -61,9 +61,8 @@ public class LeaveTypeRepository : ILeaveTypeService
     public async Task<LeaveTypeDto> UpdateAsync(LeaveTypeRequestModel request)
     {
         var entity = await _dbContext.LeaveType.FirstOrDefaultAsync(e => e.Id == request.Id);
-        var _request = _mapper.Map<LeaveTypeEntity>(request);
-        _dbSet.Update(entity);
+        _mapper.Map(request, entity!);
         await _dbContext.SaveChangesAsync();
-        return new LeaveTypeDto { Id = entity.Id };
+        return new LeaveTypeDto { Id = entity!.Id };
     }
 }

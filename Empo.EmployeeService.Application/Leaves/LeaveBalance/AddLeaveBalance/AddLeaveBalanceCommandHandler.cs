@@ -43,7 +43,7 @@ public class AddLeaveBalanceCommandHandler : ICommandHandler<AddLeaveBalanceComm
 
         if (duplicateLeaveTypes.Any())
         {
-            throw new Exception("Duplicate leave types found in the request.");
+            throw new BadRequestException("Duplicate leave types found in the request.");
         }
 
         // Validate leave type already exist for the employee and year

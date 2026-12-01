@@ -47,7 +47,7 @@ public class LeaveTypeController : ControllerBase
     [Route("{id}")]
     [HttpGet]
     [HasPermission(Permissions.LeaveTypeGet)]
-    [ProducesResponseType(typeof(LeaveTypeDto), (int)HttpStatusCode.OK)]
+    [ProducesResponseType(typeof(LeaveTypeRequestModel), (int)HttpStatusCode.OK)]
     public async Task<IActionResult> GetLeaveType([FromRoute] Guid id)
     {
         var dto = await _mediator.Send(GetLeaveTypeQuery.Create(id));
