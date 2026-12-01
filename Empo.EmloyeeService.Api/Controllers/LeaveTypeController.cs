@@ -1,4 +1,4 @@
-﻿using Empo.EmloyeeService.Api.Authorization;
+using Empo.EmloyeeService.Api.Authorization;
 using Empo.EmployeeService.Application.Leaves.LeaveType;
 using Empo.EmployeeService.Application.Leaves.LeaveType.CreateLeaveType;
 using Empo.EmployeeService.Application.Leaves.LeaveType.GetLeaveType;
