@@ -44,7 +44,7 @@ namespace Empo.MediaService.Api
             {
                 options.AddPolicy("MyCustomPolicy", policy =>
                 {
-                    policy.WithOrigins("http://localhost:4200")
+                    policy.WithOrigins("http://localhost:4200", "http://localhost:5173")
                       .AllowAnyHeader()
                       .AllowAnyMethod();
                 });
