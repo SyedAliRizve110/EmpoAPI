@@ -1,7 +1,9 @@
+using Empo.BuildingBlocks.Application.SharedModels;
 using Empo.BuildingBlocks.Infrastructure.Configuration.UserConfiguration;
 using Empo.EmployeeService.Application.Enums;
 using Empo.EmployeeService.Application.Leaves.LeaveRequest;
 using Empo.EmployeeService.Application.Leaves.LeaveRequest.ApplyLeaveRequest;
+using Empo.EmployeeService.Application.Leaves.LeaveRequest.ListLeaveRequests;
 using Empo.EmployeeService.Application.Models;
 using Empo.EmployeeService.Infrastructure.Data.Entities.Leave;
 using Microsoft.EntityFrameworkCore;
@@ -170,6 +172,94 @@ public class LeaveRequestRepository : ILeaveRequestService
             .ToListAsync();
 
         return requests;
+    }
+
+    public async Task<LeaveRequestListResponse> ListAsync(LeaveRequestListRequest request)
+    {
+        var query = _dbContext.LeaveRequest
+            .Include(lr => lr.LeaveType)
+            .Include(lr => lr.Employee)
+                .ThenInclude(e => e.Department)
+            .Include(lr => lr.Employee)
+                .ThenInclude(e => e.Branch)
+            .AsNoTracking()
+            .AsQueryable();
+
+        if (request.Status.HasValue)
+        {
+            query = query.Where(lr => lr.Status == request.Status.Value);
+        }
+
+        if (request.EmployeeId.HasValue && request.EmployeeId.Value != Guid.Empty)
+        {
+            query = query.Where(lr => lr.EmployeeId == request.EmployeeId.Value);
+        }
+
+        if (request.DepartmentId.HasValue && request.DepartmentId.Value != Guid.Empty)
+        {
+            query = query.Where(lr => lr.Employee.DepartmentId == request.DepartmentId.Value);
+        }
+
+        if (request.BranchId.HasValue && request.BranchId.Value != Guid.Empty)
+        {
+            query = query.Where(lr => lr.Employee.BranchId == request.BranchId.Value);
+        }
+
+        if (request.LeaveTypeId.HasValue && request.LeaveTypeId.Value != Guid.Empty)
+        {
+            query = query.Where(lr => lr.LeaveTypeId == request.LeaveTypeId.Value);
+        }
+
+        if (request.Year.HasValue)
+        {
+            query = query.Where(lr => lr.StartDate.Year == request.Year.Value || lr.AppliedAt.Year == request.Year.Value);
+        }
+
+        if (request.FromDate.HasValue)
+        {
+            var from = request.FromDate.Value.Date;
+            query = query.Where(lr => lr.EndDate.Date >= from);
+        }
+
+        if (request.ToDate.HasValue)
+        {
+            var to = request.ToDate.Value.Date;
+            query = query.Where(lr => lr.StartDate.Date <= to);
+        }
+
+        if (!string.IsNullOrWhiteSpace(request.Search))
+        {
+            var likeSearch = $"%{request.Search.Trim()}%";
+            query = query.Where(lr =>
+                EF.Functions.Like(lr.Employee.FirstName, likeSearch) ||
+                EF.Functions.Like(lr.Employee.LastName, likeSearch) ||
+                EF.Functions.Like(lr.Employee.Email, likeSearch) ||
+                EF.Functions.Like(lr.LeaveType.Name, likeSearch) ||
+                (lr.Reason != null && EF.Functions.Like(lr.Reason, likeSearch)));
+        }
+
+        var totalRecords = await query.CountAsync();
+
+        bool isAsc = request.SortDirection == SortDirection.Asc;
+        var orderedQuery = (request.SortBy?.Trim().ToLowerInvariant()) switch
+        {
+            "startdate" => isAsc ? query.OrderBy(lr => lr.StartDate) : query.OrderByDescending(lr => lr.StartDate),
+            "status" => isAsc ? query.OrderBy(lr => lr.Status) : query.OrderByDescending(lr => lr.Status),
+            "numberofdays" => isAsc ? query.OrderBy(lr => lr.NumberOfDays) : query.OrderByDescending(lr => lr.NumberOfDays),
+            _ => isAsc ? query.OrderBy(lr => lr.AppliedAt) : query.OrderByDescending(lr => lr.AppliedAt)
+        };
+
+        var collection = await orderedQuery
+            .Skip((request.PageNumber - 1) * request.PageSize)
+            .Take(request.PageSize)
+            .Select(ProjectToModel)
+            .ToListAsync();
+
+        return new LeaveRequestListResponse
+        {
+            Collection = collection,
+            TotalRecords = totalRecords
+        };
     }
 
     public async Task<bool> IsLeaveRequestExistAsync(Guid leaveId)

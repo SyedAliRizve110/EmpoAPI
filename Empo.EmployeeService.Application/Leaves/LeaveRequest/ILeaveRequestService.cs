@@ -1,4 +1,5 @@
 using Empo.EmployeeService.Application.Leaves.LeaveRequest.ApplyLeaveRequest;
+using Empo.EmployeeService.Application.Leaves.LeaveRequest.ListLeaveRequests;
 using Empo.EmployeeService.Application.Models;
 
 namespace Empo.EmployeeService.Application.Leaves.LeaveRequest;
@@ -10,6 +11,7 @@ public interface ILeaveRequestService
     Task<List<LeaveRequestModel>> GetUpcomingByEmployeeIdAsync(Guid employeeId);
     Task<List<LeaveRequestModel>> GetHistoryByEmployeeIdAsync(Guid employeeId, int? year = null);
     Task<List<LeaveRequestModel>> GetByManagerIdAsync(Guid managerId);
+    Task<LeaveRequestListResponse> ListAsync(LeaveRequestListRequest request);
     Task<LeaveRequestDto> ApproveAsync(Guid leaveId);
     Task<LeaveRequestDto> RejectAsync(Guid leaveId, string? rejectionReason);
     Task<LeaveRequestDto> CancelAsync(Guid leaveId);

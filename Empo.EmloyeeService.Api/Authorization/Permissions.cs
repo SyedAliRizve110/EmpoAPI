@@ -105,6 +105,8 @@ public static class Permissions
     public const string LeaveBalanceGet = "LeaveBalance.Get";
     public const string LeaveBalancAdd = "LeaveBalance.Add";
     public const string LeaveBalanceAdjust = "LeaveBalance.Adjust";
+    public const string LeaveBalanceInitialize = "LeaveBalance.Initialize";
+    public const string LeaveBalanceList = "LeaveBalance.List";
     #endregion
 
     #region LeaveRequest
@@ -112,6 +114,7 @@ public static class Permissions
     public const string LeaveRequestGet = "LeaveRequest.Get";
     public const string LeaveRequestHistory = "LeaveRequest.History";
     public const string LeaveRequestManager = "LeaveRequest.Manager";
+    public const string LeaveRequestList = "LeaveRequest.List";
     public const string LeaveRequestApprove = "LeaveRequest.Approve";
     public const string LeaveRequestReject = "LeaveRequest.Reject";
     public const string LeaveRequestCancel = "LeaveRequest.Cancel";

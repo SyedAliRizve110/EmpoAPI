@@ -7,6 +7,7 @@ using Empo.EmployeeService.Application.Leaves.LeaveRequest.CancelLeaveRequest;
 using Empo.EmployeeService.Application.Leaves.LeaveRequest.GetLeaveRequestHistory;
 using Empo.EmployeeService.Application.Leaves.LeaveRequest.GetManagerLeaveRequests;
 using Empo.EmployeeService.Application.Leaves.LeaveRequest.GetUpcomingLeaveRequests;
+using Empo.EmployeeService.Application.Leaves.LeaveRequest.ListLeaveRequests;
 using Empo.EmployeeService.Application.Leaves.LeaveRequest.RejectLeaveRequest;
 using Empo.EmployeeService.Application.Models;
 using MediatR;
@@ -80,6 +81,16 @@ public class LeaveRequestController : ControllerBase
     {
         var requests = await _mediator.Send(GetManagerLeaveRequestsQuery.Create(managerId));
         return Ok(requests);
+    }
+
+    [Route("list")]
+    [HttpPost]
+    [HasPermission(Permissions.LeaveRequestList)]
+    [ProducesResponseType(typeof(LeaveRequestListResponse), (int)HttpStatusCode.OK)]
+    public async Task<IActionResult> GetLeaveRequestListAsync([FromBody] LeaveRequestListRequest request)
+    {
+        var result = await _mediator.Send(LeaveRequestListQuery.Create(request));
+        return Ok(result);
     }
 
     [Route("{leaveId}/approve")]
