@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using Empo.EmployeeService.Application.AuthService;
 using Empo.EmployeeService.Application.AuthService.Intrfaces;
 using Empo.EmployeeService.Infrastructure.Data.Entities.User;
@@ -16,6 +16,31 @@ public class UserRepository : IUserService
         _dbContext = context;
         _mapper = mapper;
     }
+    public async Task<bool> IsUserExistByEmployeeIdAsync(Guid employeeId)
+    {
+        return await _dbContext.User.AnyAsync(u => u.EmployeeId == employeeId);
+    }
+
+    public async Task<Guid> CreateUserAsync(UserModel user)
+    {
+        var userEntity = new UserEntity
+        {
+            EmployeeId = user.EmployeeId,
+            RoleId = user.RoleId,
+            UserName = user.UserName,
+            Email = user.Email,
+            PasswordHash = user.PasswordHash,
+            PhoneNumber = user.PhoneNumber,
+            EmailConfirmed = user.EmailConfirmed,
+            PhoneNumberConfirmed = user.PhoneNumberConfirmed,
+            IsActive = user.IsActive
+        };
+
+        await _dbContext.User.AddAsync(userEntity);
+        await _dbContext.SaveChangesAsync();
+        return userEntity.Id;
+    }
+
     public async Task AddRefreshTokwnAsync(RefreshTokenModel _refreshToken)
     {
         var refreshToken = _mapper.Map<RefreshTokenEntity>(_refreshToken);

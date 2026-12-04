@@ -90,7 +90,7 @@ public class JwtService : IJwtService
 
     public DateTime GetAccessTokenExpiry()
     {
-        return DateTime.UtcNow.AddHours(10);
+        return DateTime.UtcNow.AddMinutes(30);
     }
 
 }

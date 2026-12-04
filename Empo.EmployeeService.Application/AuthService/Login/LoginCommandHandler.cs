@@ -72,7 +72,7 @@ public class LoginCommandHandler : ICommandHandler<LoginCommand, LoginResponse>
         {
             UserId = user.Id,
             Token = refreshToken,
-            ExpiresAt = accessTokenExpiry.AddMinutes(30)
+            ExpiresAt = DateTime.UtcNow.AddDays(7)
         };
         await _service.AddRefreshTokwnAsync(refreshRokenModel);
 

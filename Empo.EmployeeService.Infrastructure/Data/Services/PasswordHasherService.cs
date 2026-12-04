@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using Empo.EmployeeService.Application.AuthService;
 using Empo.EmployeeService.Application.Interface;
 using Empo.EmployeeService.Infrastructure.Data.Entities.User;
@@ -18,6 +18,11 @@ public class PasswordHasherService : IPasswordHasherService
         _mapper = mapper;
         _dbContext = dbContext;
         _hasher = new PasswordHasher<UserEntity>();
+    }
+
+    public string HashPassword(string password)
+    {
+        return _hasher.HashPassword(null!, password);
     }
 
     public async Task<string> HashPassword(string emailId, string password)
