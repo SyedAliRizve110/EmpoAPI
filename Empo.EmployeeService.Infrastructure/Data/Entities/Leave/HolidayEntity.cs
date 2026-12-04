@@ -10,7 +10,4 @@ public class HolidayEntity : EntityBase
     public DateOnly Date { get; set; }
     public bool IsOptional { get; set; }
 
-    [ForeignKey(nameof(BranchId))]
-    public Guid? BranchId { get; set; }
-    public BranchEntity? Branch { get; set; }
 }

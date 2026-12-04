@@ -61,10 +61,16 @@ public class ApplyLeaveRequestCommandHandler : ICommandHandler<ApplyLeaveRequest
             throw new BadRequestException("StartDate cannot be after EndDate.");
         }
 
-        decimal numberOfDays = request.NumberOfDays ?? (decimal)((request.EndDate.Date - request.StartDate.Date).TotalDays + 1);
+        if (request.IsHalfDay && request.StartDate.Date != request.EndDate.Date)
+        {
+            throw new BadRequestException("Half-day leave can only be applied for a single day.");
+        }
+
+        var calculation = await _service.CalculateWorkingDaysAsync(command.EmployeeId, request.StartDate, request.EndDate, request.IsHalfDay);
+        decimal numberOfDays = calculation.WorkingDays;
         if (numberOfDays <= 0)
         {
-            throw new BadRequestException("NumberOfDays must be greater than zero.");
+            throw new BadRequestException("Selected date range contains no working days (only weekends or holidays).");
         }
 
         var hasOverlap = await _service.HasOverlappingLeaveRequestAsync(command.EmployeeId, request.StartDate, request.EndDate);
@@ -88,6 +94,6 @@ public class ApplyLeaveRequestCommandHandler : ICommandHandler<ApplyLeaveRequest
             throw new BadRequestException($"Insufficient leave balance. Available: {balance.Available}, Requested: {numberOfDays}.");
         }
 
-        return await _service.ApplyAsync(command.Request, command.EmployeeId);
+        return await _service.ApplyAsync(command.Request, command.EmployeeId, numberOfDays);
     }
 }

@@ -5,7 +5,8 @@ namespace Empo.EmployeeService.Application.Leaves.LeaveRequest;
 
 public interface ILeaveRequestService
 {
-    Task<LeaveRequestDto> ApplyAsync(ApplyLeaveRequestRequest request, Guid employeeId);
+    Task<LeaveRequestDto> ApplyAsync(ApplyLeaveRequestRequest request, Guid employeeId, decimal numberOfDays);
+    Task<LeaveDaysCalculationModel> CalculateWorkingDaysAsync(Guid employeeId, DateTime startDate, DateTime endDate, bool isHalfDay = false);
     Task<List<LeaveRequestModel>> GetUpcomingByEmployeeIdAsync(Guid employeeId);
     Task<List<LeaveRequestModel>> GetHistoryByEmployeeIdAsync(Guid employeeId, int? year = null);
     Task<List<LeaveRequestModel>> GetByManagerIdAsync(Guid managerId);

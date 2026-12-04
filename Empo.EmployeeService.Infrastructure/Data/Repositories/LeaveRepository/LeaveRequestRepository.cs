@@ -1,4 +1,3 @@
-using Empo.BuildingBlocks.Infrastructure.Configuration.ExceptionModel;
 using Empo.BuildingBlocks.Infrastructure.Configuration.UserConfiguration;
 using Empo.EmployeeService.Application.Enums;
 using Empo.EmployeeService.Application.Leaves.LeaveRequest;
@@ -42,11 +41,8 @@ public class LeaveRequestRepository : ILeaveRequestService
         _userContextService = userContextService;
     }
 
-    public async Task<LeaveRequestDto> ApplyAsync(ApplyLeaveRequestRequest request, Guid employeeId)
+    public async Task<LeaveRequestDto> ApplyAsync(ApplyLeaveRequestRequest request, Guid employeeId, decimal numberOfDays)
     {
-
-        decimal numberOfDays = request.NumberOfDays ?? (decimal)((request.EndDate.Date - request.StartDate.Date).TotalDays + 1);
-
         var entity = new LeaveRequestEntity
         {
             EmployeeId = employeeId,
@@ -63,6 +59,61 @@ public class LeaveRequestRepository : ILeaveRequestService
         await _dbContext.SaveChangesAsync();
 
         return new LeaveRequestDto { Id = entity.Id };
+    }
+
+    public async Task<LeaveDaysCalculationModel> CalculateWorkingDaysAsync(Guid employeeId, DateTime startDate, DateTime endDate, bool isHalfDay = false)
+    {
+        var start = startDate.Date;
+        var end = endDate.Date;
+
+        var startDateOnly = DateOnly.FromDateTime(start);
+        var endDateOnly = DateOnly.FromDateTime(end);
+
+        var holidayDates = await _dbContext.Holiday
+            .Where(h => !h.IsOptional &&
+                        h.Date >= startDateOnly &&
+                        h.Date <= endDateOnly)
+            .Select(h => h.Date)
+            .Distinct()
+            .ToListAsync();
+
+        var holidaySet = holidayDates.ToHashSet();
+
+        int calendarDays = 0;
+        int weekendDays = 0;
+        int holidayDays = 0;
+        decimal workingDays = 0;
+
+        for (var date = start; date <= end; date = date.AddDays(1))
+        {
+            calendarDays++;
+
+            if (date.DayOfWeek == DayOfWeek.Saturday || date.DayOfWeek == DayOfWeek.Sunday)
+            {
+                weekendDays++;
+            }
+            else if (holidaySet.Contains(DateOnly.FromDateTime(date)))
+            {
+                holidayDays++;
+            }
+            else
+            {
+                workingDays++;
+            }
+        }
+
+        if (isHalfDay && start == end && workingDays == 1)
+        {
+            workingDays = 0.5m;
+        }
+
+        return new LeaveDaysCalculationModel
+        {
+            CalendarDays = calendarDays,
+            WeekendDays = weekendDays,
+            HolidayDays = holidayDays,
+            WorkingDays = workingDays
+        };
     }
 
     public async Task<List<LeaveRequestModel>> GetUpcomingByEmployeeIdAsync(Guid employeeId)
@@ -181,7 +232,7 @@ public class LeaveRequestRepository : ILeaveRequestService
     public async Task<bool> IsLeaveRequesCancelable(Guid leaveId)
     {
         var leaveReq = await _dbContext.LeaveRequest.FirstOrDefaultAsync(lr => lr.Id == leaveId);
-        if(leaveReq == null)
+        if (leaveReq == null)
         {
             return false;
         }

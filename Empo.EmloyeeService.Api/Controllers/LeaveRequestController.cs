@@ -2,6 +2,7 @@ using Empo.EmloyeeService.Api.Authorization;
 using Empo.EmployeeService.Application.Leaves.LeaveRequest;
 using Empo.EmployeeService.Application.Leaves.LeaveRequest.ApplyLeaveRequest;
 using Empo.EmployeeService.Application.Leaves.LeaveRequest.ApproveLeaveRequest;
+using Empo.EmployeeService.Application.Leaves.LeaveRequest.CalculateLeaveDays;
 using Empo.EmployeeService.Application.Leaves.LeaveRequest.CancelLeaveRequest;
 using Empo.EmployeeService.Application.Leaves.LeaveRequest.GetLeaveRequestHistory;
 using Empo.EmployeeService.Application.Leaves.LeaveRequest.GetManagerLeaveRequests;
@@ -35,6 +36,20 @@ public class LeaveRequestController : ControllerBase
     {
         var dto = await _mediator.Send(ApplyLeaveRequestCommand.Create(employeeId, request));
         return Ok(dto);
+    }
+
+    [Route("calculate-days")]
+    [HttpGet]
+    [HasPermission(Permissions.LeaveRequestApply)]
+    [ProducesResponseType(typeof(LeaveDaysCalculationModel), (int)HttpStatusCode.OK)]
+    public async Task<IActionResult> CalculateLeaveDaysAsync(
+        [FromQuery] Guid employeeId,
+        [FromQuery] DateTime startDate,
+        [FromQuery] DateTime endDate,
+        [FromQuery] bool isHalfDay = false)
+    {
+        var result = await _mediator.Send(CalculateLeaveDaysQuery.Create(employeeId, startDate, endDate, isHalfDay));
+        return Ok(result);
     }
 
     [Route("{employeeId}/upcoming")]

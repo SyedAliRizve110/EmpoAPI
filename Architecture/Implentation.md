@@ -28,7 +28,7 @@
 
 | Phase | Target Controller | New Endpoints | Purpose |
 |---|---|---|---|
-| **Phase 1** | `HolidayController` *(new)* | `POST api/holiday`, `PUT api/holiday`, `DELETE api/holiday/{id}`, `POST api/holiday/list` | Manage company & branch holidays (entity & DbSet already exist) |
+| **Phase 1** | `HolidayController` *(new)* | `POST api/holiday`, `PUT api/holiday`, `DELETE api/holiday/{id}`, `POST api/holiday/list` | Manage company holidays (entity & DbSet already exist) |
 | **Phase 2** | `LeaveTypeController` | `GET api/leave-type/active`, `PATCH api/leave-type/{id}/status` | Dropdown list of active leave types & soft enable/disable |
 | **Phase 3** | `LeaveBalanceController` | `POST api/leave-balance/initialize`, `POST api/leave-balance/list` | Bulk yearly balance initialization & HR/Admin balance overview |
 | **Phase 4** | `LeaveRequestController` | `GET api/leave-request/{leaveId:guid}`, `PUT api/leave-request/{leaveId:guid}`, `POST api/leave-request/list`, `GET api/leave-request/on-leave-today` | Single request details, editing pending requests, HR global filter list, daily on-leave roster |
@@ -37,7 +37,7 @@
 
 ## Phase 1: Holiday Management API (`HolidayController`)
 
-> **Existing Foundation**: `HolidayEntity` (`Name`, `Date`, `IsOptional`, `BranchId`) and `EmployeeContext.Holiday` already exist — **no EF migration is required**.
+> **Existing Foundation**: `HolidayEntity` (`Name`, `Date`, `IsOptional`) and `EmployeeContext.Holiday` already exist — **no EF migration is required**.
 
 ### Endpoints
 
@@ -52,27 +52,27 @@
 
 #### 1. Application (`Empo.EmployeeService.Application`)
 - `Models/HolidayDto.cs` (`public Guid Id { get; set; }`)
-- `Leaves/Holiday/HolidayModel.cs` (`Id`, `Name`, `Date` (`DateOnly`), `IsOptional`, `BranchId`, `BranchName`)
+- `Leaves/Holiday/HolidayModel.cs` (`Id`, `Name`, `Date` (`DateOnly`), `IsOptional`)
 - `Leaves/Holiday/IHolidayService.cs`:
   - `Task<HolidayDto> AddAsync(CreateHolidayRequest request);`
   - `Task<HolidayDto> UpdateAsync(UpdateHolidayRequest request);`
   - `Task<bool> DeleteAsync(Guid id);`
   - `Task<HolidayListResponse> ListAsync(HolidayListRequest request);`
   - `Task<bool> IsHolidayExistAsync(Guid id);`
-  - `Task<bool> IsHolidayDuplicateAsync(string name, DateOnly date, Guid? branchId, Guid? excludeId = null);`
+  - `Task<bool> IsHolidayDuplicateAsync(string name, DateOnly date, Guid? excludeId = null);`
 - `Leaves/Holiday/CreateHoliday/`:
-  - `CreateHolidayRequest.cs` (`[Required] Name`, `[Required] DateOnly Date`, `bool IsOptional`, `Guid? BranchId`)
+  - `CreateHolidayRequest.cs` (`[Required] Name`, `[Required] DateOnly Date`, `bool IsOptional`)
   - `CreateHolidayCommand.cs` (`CommandBase<HolidayDto>`)
   - `CreateHolidayCommandHandler.cs`
 - `Leaves/Holiday/UpdateHoliday/`:
-  - `UpdateHolidayRequest.cs` (`[Required] Id`, `[Required] Name`, `[Required] DateOnly Date`, `bool IsOptional`, `Guid? BranchId`)
+  - `UpdateHolidayRequest.cs` (`[Required] Id`, `[Required] Name`, `[Required] DateOnly Date`, `bool IsOptional`)
   - `UpdateHolidayCommand.cs` (`CommandBase<HolidayDto>`)
   - `UpdateHolidayCommandHandler.cs`
 - `Leaves/Holiday/DeleteHoliday/`:
   - `DeleteHolidayCommand.cs` (`CommandBase<bool>`)
   - `DeleteHolidayCommandHandler.cs`
 - `Leaves/Holiday/ListHoliday/`:
-  - `HolidayListRequest.cs` (extends `ModelFilterBase`; adds `int? Year`, `Guid? BranchId`, `bool? IsOptional`, `string? Search`)
+  - `HolidayListRequest.cs` (extends `ModelFilterBase`; adds `int? Year`, `bool? IsOptional`, `string? Search`)
   - `HolidayListResponse.cs` (`List<HolidayModel> Collection`, `int TotalRecords`)
   - `HolidayListQuery.cs` (`IQuery<HolidayListResponse>`)
   - `HolidayListQueryHandler.cs`
@@ -87,8 +87,8 @@
 - `Controllers/HolidayController.cs` (`[Route("api/holiday")]`)
 
 ### Handler Validations
-- **Create**: Reject empty `Name` (`BadRequestException`); if `BranchId.HasValue`, verify `_branchService.IsBranchExist(BranchId.Value)` (`NotFoundException`); check `IsHolidayDuplicateAsync` (`AlreadyExistsException`).
-- **Update**: Verify `IsHolidayExistAsync(request.Id)` (`NotFoundException`); verify `BranchId` if provided (`NotFoundException`); check duplicate excluding `request.Id` (`AlreadyExistsException`).
+- **Create**: Reject empty `Name` (`BadRequestException`); check `IsHolidayDuplicateAsync` (`AlreadyExistsException`).
+- **Update**: Verify `IsHolidayExistAsync(request.Id)` (`NotFoundException`); check duplicate excluding `request.Id` (`AlreadyExistsException`).
 - **Delete**: Verify `IsHolidayExistAsync(command.Id)` (`NotFoundException`).
 
 ---

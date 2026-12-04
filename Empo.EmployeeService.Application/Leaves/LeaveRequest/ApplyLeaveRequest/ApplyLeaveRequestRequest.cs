@@ -15,5 +15,7 @@ public class ApplyLeaveRequestRequest
 
     public decimal? NumberOfDays { get; set; }
 
+    public bool IsHalfDay { get; set; } = false;
+
     public string? Reason { get; set; }
 }
