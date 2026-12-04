@@ -65,4 +65,34 @@ public class LeaveTypeRepository : ILeaveTypeService
         await _dbContext.SaveChangesAsync();
         return new LeaveTypeDto { Id = entity!.Id };
     }
+
+    public async Task<bool> IsLeaveTypeExistAsync(Guid id)
+    {
+        return await _dbContext.LeaveType.AnyAsync(e => e.Id == id);
+    }
+
+    public async Task<List<LeaveTypeRequestModel>> GetActiveAsync()
+    {
+        return await _dbContext.LeaveType
+            .AsNoTracking()
+            .Where(d => d.IsActive)
+            .OrderBy(d => d.Name)
+            .Select(d => new LeaveTypeRequestModel
+            {
+                Id = d.Id,
+                Name = d.Name,
+                DefaultDaysPerYear = d.DefaultDaysPerYear,
+                IsPaid = d.IsPaid,
+                IsActive = d.IsActive
+            })
+            .ToListAsync();
+    }
+
+    public async Task<LeaveTypeDto> UpdateStatusAsync(Guid id, bool isActive)
+    {
+        var entity = await _dbContext.LeaveType.FirstOrDefaultAsync(e => e.Id == id);
+        entity!.IsActive = isActive;
+        await _dbContext.SaveChangesAsync();
+        return new LeaveTypeDto { Id = entity.Id };
+    }
 }
