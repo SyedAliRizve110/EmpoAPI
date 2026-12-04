@@ -116,4 +116,11 @@ public static class Permissions
     public const string LeaveRequestReject = "LeaveRequest.Reject";
     public const string LeaveRequestCancel = "LeaveRequest.Cancel";
     #endregion
+
+    #region Holiday
+    public const string HolidayCreate = "Holiday.Create";
+    public const string HolidayUpdate = "Holiday.Update";
+    public const string HolidayDelete = "Holiday.Delete";
+    public const string HolidayList = "Holiday.List";
+    #endregion
 }

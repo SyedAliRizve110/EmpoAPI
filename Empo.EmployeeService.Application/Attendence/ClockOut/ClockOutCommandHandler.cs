@@ -1,9 +1,7 @@
-﻿using Empo.BuildingBlocks.Application.Configuration;
+using Empo.BuildingBlocks.Application.Configuration;
 using Empo.BuildingBlocks.Infrastructure.Configuration.ExceptionModel;
-using Empo.EmployeeService.Application.Attendence.ClockIn;
 using Empo.EmployeeService.Application.Attendence.ServiceInterface;
 using Empo.EmployeeService.Application.Models;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
 
 namespace Empo.EmployeeService.Application.Attendence.ClockOut;
 
@@ -45,7 +43,7 @@ public class ClockOutCommandHandler : ICommandHandler<ClockOutCommand, EmployeeD
         model.Status = Enums.AttendanceSessionStatus.InActive;
         model.ClockOutTime = TimeOnly.FromDateTime(DateTime.UtcNow);
 
-        var totalhours = CalculateWorkingHours(model.ClockInTime,model.ClockOutTime);
+        var totalhours = CalculateWorkingHours(model.ClockInTime, model.ClockOutTime);
 
         model.WorkedHours = totalhours;
         return model;

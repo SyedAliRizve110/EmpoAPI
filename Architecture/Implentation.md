@@ -37,7 +37,7 @@
 
 ## Phase 1: Holiday Management API (`HolidayController`)
 
-> **Existing Foundation**: `HolidayEntity` (`Name`, `Date`, `IsOptional`) and `EmployeeContext.Holiday` already exist — **no EF migration is required**.
+> **Existing Foundation**: `HolidayEntity` (`Name`, `Date`) and `EmployeeContext.Holiday` already exist — **no EF migration is required**.
 
 ### Endpoints
 
@@ -52,7 +52,7 @@
 
 #### 1. Application (`Empo.EmployeeService.Application`)
 - `Models/HolidayDto.cs` (`public Guid Id { get; set; }`)
-- `Leaves/Holiday/HolidayModel.cs` (`Id`, `Name`, `Date` (`DateOnly`), `IsOptional`)
+- `Leaves/Holiday/HolidayModel.cs` (`Id`, `Name`, `Date` (`DateOnly`))
 - `Leaves/Holiday/IHolidayService.cs`:
   - `Task<HolidayDto> AddAsync(CreateHolidayRequest request);`
   - `Task<HolidayDto> UpdateAsync(UpdateHolidayRequest request);`
@@ -61,18 +61,18 @@
   - `Task<bool> IsHolidayExistAsync(Guid id);`
   - `Task<bool> IsHolidayDuplicateAsync(string name, DateOnly date, Guid? excludeId = null);`
 - `Leaves/Holiday/CreateHoliday/`:
-  - `CreateHolidayRequest.cs` (`[Required] Name`, `[Required] DateOnly Date`, `bool IsOptional`)
+  - `CreateHolidayRequest.cs` (`[Required] Name`, `[Required] DateOnly Date`)
   - `CreateHolidayCommand.cs` (`CommandBase<HolidayDto>`)
   - `CreateHolidayCommandHandler.cs`
 - `Leaves/Holiday/UpdateHoliday/`:
-  - `UpdateHolidayRequest.cs` (`[Required] Id`, `[Required] Name`, `[Required] DateOnly Date`, `bool IsOptional`)
+  - `UpdateHolidayRequest.cs` (`[Required] Id`, `[Required] Name`, `[Required] DateOnly Date`)
   - `UpdateHolidayCommand.cs` (`CommandBase<HolidayDto>`)
   - `UpdateHolidayCommandHandler.cs`
 - `Leaves/Holiday/DeleteHoliday/`:
   - `DeleteHolidayCommand.cs` (`CommandBase<bool>`)
   - `DeleteHolidayCommandHandler.cs`
 - `Leaves/Holiday/ListHoliday/`:
-  - `HolidayListRequest.cs` (extends `ModelFilterBase`; adds `int? Year`, `bool? IsOptional`, `string? Search`)
+  - `HolidayListRequest.cs` (extends `ModelFilterBase`; adds `int? Year`, `string? Search`)
   - `HolidayListResponse.cs` (`List<HolidayModel> Collection`, `int TotalRecords`)
   - `HolidayListQuery.cs` (`IQuery<HolidayListResponse>`)
   - `HolidayListQueryHandler.cs`

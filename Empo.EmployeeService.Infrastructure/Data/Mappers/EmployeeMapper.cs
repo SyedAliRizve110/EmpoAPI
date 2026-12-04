@@ -26,6 +26,9 @@ using Empo.EmployeeService.Application.Employees.EmployeesModel;
 using Empo.EmployeeService.Application.EmployeeWorkHistory;
 using Empo.EmployeeService.Application.EmployeeWorkHistory.CreateEmployeeWorkHistory;
 using Empo.EmployeeService.Application.EmployeeWorkHistory.UpdateEmployeeWorkHistory;
+using Empo.EmployeeService.Application.Leaves.Holiday;
+using Empo.EmployeeService.Application.Leaves.Holiday.CreateHoliday;
+using Empo.EmployeeService.Application.Leaves.Holiday.UpdateHoliday;
 using Empo.EmployeeService.Application.Leaves.LeaveBalance;
 using Empo.EmployeeService.Application.Leaves.LeaveRequest;
 using Empo.EmployeeService.Application.Leaves.LeaveRequest.ApplyLeaveRequest;
@@ -118,6 +121,12 @@ public class EmployeeMapper : Profile
         #endregion
 
         #region Leave
+
+        #region Holiday
+        CreateMap<HolidayEntity, HolidayModel>().ReverseMap();
+        CreateMap<CreateHolidayItemRequest, HolidayEntity>().ReverseMap();
+        CreateMap<UpdateHolidayRequest, HolidayEntity>().ReverseMap();
+        #endregion
 
         #region LeaveType
         CreateMap<LeaveTypeEntity, LeaveTypeRequestModel>().ReverseMap();

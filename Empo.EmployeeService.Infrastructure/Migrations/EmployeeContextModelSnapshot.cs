@@ -554,9 +554,6 @@ namespace Empo.EmployeeService.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<Guid?>("BranchId")
-                        .HasColumnType("uuid");
-
                     b.Property<Guid>("CreatedBy")
                         .HasColumnType("uuid");
 
@@ -569,9 +566,6 @@ namespace Empo.EmployeeService.Infrastructure.Migrations
                     b.Property<DateTime>("DateModifieed")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<bool>("IsOptional")
-                        .HasColumnType("boolean");
-
                     b.Property<Guid>("ModifiedBy")
                         .HasColumnType("uuid");
 
@@ -580,8 +574,6 @@ namespace Empo.EmployeeService.Infrastructure.Migrations
                         .HasColumnType("text");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("BranchId");
 
                     b.ToTable("Holiday", "employee");
                 });
@@ -1194,15 +1186,6 @@ namespace Empo.EmployeeService.Infrastructure.Migrations
                     b.Navigation("Employee");
 
                     b.Navigation("LeaveType");
-                });
-
-            modelBuilder.Entity("Empo.EmployeeService.Infrastructure.Data.Entities.Leave.HolidayEntity", b =>
-                {
-                    b.HasOne("Empo.EmployeeService.Infrastructure.Data.Entities.Branch.BranchEntity", "Branch")
-                        .WithMany()
-                        .HasForeignKey("BranchId");
-
-                    b.Navigation("Branch");
                 });
 
             modelBuilder.Entity("Empo.EmployeeService.Infrastructure.Data.Entities.Leave.LeaveRequestEntity", b =>

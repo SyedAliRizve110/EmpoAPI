@@ -1,4 +1,4 @@
-﻿using Empo.BuildingBlocks.Application.Configuration;
+using Empo.BuildingBlocks.Application.Configuration;
 using Empo.BuildingBlocks.Infrastructure.Configuration.ExceptionModel;
 using Empo.EmployeeService.Application.Attendence.ServiceInterface;
 using Empo.EmployeeService.Application.Models;

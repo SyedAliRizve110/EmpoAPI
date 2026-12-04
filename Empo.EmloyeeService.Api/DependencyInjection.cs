@@ -1,4 +1,3 @@
-using Empo.BuildingBlocks.Infrastructure.Configuration.Auth;
 using Empo.BuildingBlocks.Infrastructure.Configuration.UserConfiguration;
 using Empo.EmployeeService.Api.Jwt;
 using Empo.EmployeeService.Application.Attendence.ServiceInterface;
@@ -11,6 +10,7 @@ using Empo.EmployeeService.Application.EmployeeEducation;
 using Empo.EmployeeService.Application.Employees.ServiceInterface;
 using Empo.EmployeeService.Application.EmployeeWorkHistory;
 using Empo.EmployeeService.Application.Interface;
+using Empo.EmployeeService.Application.Leaves.Holiday;
 using Empo.EmployeeService.Application.Leaves.LeaveBalance;
 using Empo.EmployeeService.Application.Leaves.LeaveRequest;
 using Empo.EmployeeService.Application.Leaves.LeaveType;
@@ -54,6 +54,7 @@ public static class DependencyInjection
         services.AddScoped<ILeaveTypeService, LeaveTypeRepository>();
         services.AddScoped<ILeaveBalanceService, LeaveBalanceRepository>();
         services.AddScoped<ILeaveRequestService, LeaveRequestRepository>();
+        services.AddScoped<IHolidayService, HolidayRepository>();
         return services;
     }
 }

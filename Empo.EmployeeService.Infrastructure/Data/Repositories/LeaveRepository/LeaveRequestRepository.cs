@@ -70,8 +70,7 @@ public class LeaveRequestRepository : ILeaveRequestService
         var endDateOnly = DateOnly.FromDateTime(end);
 
         var holidayDates = await _dbContext.Holiday
-            .Where(h => !h.IsOptional &&
-                        h.Date >= startDateOnly &&
+            .Where(h => h.Date >= startDateOnly &&
                         h.Date <= endDateOnly)
             .Select(h => h.Date)
             .Distinct()
