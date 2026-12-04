@@ -14,6 +14,12 @@ public class ClockInCommandHandler : ICommandHandler<ClockInCommand, EmployeeDto
     }
     public async Task<EmployeeDto> Handle(ClockInCommand command, CancellationToken cancellationToken)
     {
+        var today = DateTime.Today;
+        if (today.DayOfWeek == DayOfWeek.Saturday || today.DayOfWeek == DayOfWeek.Sunday)
+        {
+            throw new BadRequestException("Clock-in is only allowed on weekdays (Monday to Friday).");
+        }
+
         var request = command._request;
         var ifOpenSession = await _service.CheckAnyOpenSession(request.EmployeeId);
         if (!ifOpenSession)

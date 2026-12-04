@@ -17,6 +17,12 @@ public class ClockOutCommandHandler : ICommandHandler<ClockOutCommand, EmployeeD
 
     public async Task<EmployeeDto> Handle(ClockOutCommand command, CancellationToken cancellationToken)
     {
+        var today = DateTime.Today;
+        if (today.DayOfWeek == DayOfWeek.Saturday || today.DayOfWeek == DayOfWeek.Sunday)
+        {
+            throw new BadRequestException("Clock-out is only allowed on weekdays (Monday to Friday).");
+        }
+
         var request = command._request;
         var sessoion = await _service.GetOpenSession(request.EmployeeId);
         if (sessoion == null)
