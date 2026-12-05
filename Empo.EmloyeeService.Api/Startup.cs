@@ -1,14 +1,11 @@
-using Empo.BuildingBlocks.Infrastructure.Configuration.Auth;
 using Empo.EmployeeService.Api;
+using Empo.EmployeeService.Application.Notification.Models;
 using Empo.EmployeeService.Infrastructure;
 using Empo.EmployeeService.Infrastructure.Data.Mappers;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Serilog;
 using Serilog.Formatting.Compact;
-using System.Text;
 using ILogger = Serilog.ILogger;
 
 namespace Empo.EmloyeeService.Api
@@ -83,6 +80,9 @@ namespace Empo.EmloyeeService.Api
                     }
                 });
             });
+
+            //notification service configuration
+            services.Configure<NotificationOptions>(_config.GetSection(NotificationOptions.SectionName));
 
             // ── Shared JWT validation from BuildingBlocks ─────────────────────────
             services.AddSharedJwtAuth(_config);

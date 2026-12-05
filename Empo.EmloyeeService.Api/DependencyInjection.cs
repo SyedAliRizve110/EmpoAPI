@@ -14,6 +14,8 @@ using Empo.EmployeeService.Application.Leaves.Holiday;
 using Empo.EmployeeService.Application.Leaves.LeaveBalance;
 using Empo.EmployeeService.Application.Leaves.LeaveRequest;
 using Empo.EmployeeService.Application.Leaves.LeaveType;
+using Empo.EmployeeService.Application.Notification;
+using Empo.EmployeeService.Infrastructure.Data.EmailTemplate;
 using Empo.EmployeeService.Infrastructure.Data.Entities.User;
 using Empo.EmployeeService.Infrastructure.Data.Repositories;
 using Empo.EmployeeService.Infrastructure.Data.Repositories.AuthRepository;
@@ -38,6 +40,8 @@ public static class DependencyInjection
         services.AddScoped<IPasswordHasherService, PasswordHasherService>();
         services.AddScoped<IJwtService, JwtService>();
         services.AddScoped<IUserContextService, UserContextService>();
+        services.AddScoped<IEmailTemplateService, EmailTemplateService>();
+        services.AddHttpClient<INotificationService, NotificationService>();
 
         // repo
         services.AddScoped<IEmployeeService, EmployeeRepository>();

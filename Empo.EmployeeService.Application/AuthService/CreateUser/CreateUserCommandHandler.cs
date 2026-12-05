@@ -5,6 +5,10 @@ using Empo.BuildingBlocks.Infrastructure.Data;
 using Empo.EmployeeService.Application.AuthService.Intrfaces;
 using Empo.EmployeeService.Application.Employees.ServiceInterface;
 using Empo.EmployeeService.Application.Interface;
+using Empo.EmployeeService.Application.Notification;
+using Empo.EmployeeService.Application.Notification.Models;
+using MediatR;
+using Microsoft.Extensions.Logging;
 
 namespace Empo.EmployeeService.Application.AuthService.CreateUser;
 
@@ -14,17 +18,26 @@ public class CreateUserCommandHandler : ICommandHandler<CreateUserCommand, Guid>
     private readonly IRoleService _roleService;
     private readonly IEmployeeService _employeeService;
     private readonly IPasswordHasherService _passwordHasher;
+    private readonly IEmailTemplateService _emailTemplateService;
+    private readonly IMediator _mediator;
+    private readonly ILogger<CreateUserCommandHandler> _logger;
 
     public CreateUserCommandHandler(
         IUserService userService,
         IRoleService roleService,
         IEmployeeService employeeService,
-        IPasswordHasherService passwordHasher)
+        IPasswordHasherService passwordHasher,
+        IEmailTemplateService emailTemplateService,
+        IMediator mediator,
+        ILogger<CreateUserCommandHandler> logger)
     {
         _userService = userService;
         _roleService = roleService;
         _employeeService = employeeService;
         _passwordHasher = passwordHasher;
+        _emailTemplateService = emailTemplateService;
+        _mediator = mediator;
+        _logger = logger;
     }
 
     public async Task<Guid> Handle(CreateUserCommand command, CancellationToken cancellationToken)
@@ -85,8 +98,44 @@ public class CreateUserCommandHandler : ICommandHandler<CreateUserCommand, Guid>
 
         var userId = await _userService.CreateUserAsync(userModel);
 
-        // TODO: Integrate notification service to send temporaryPassword to userModel.Email and userModel.PhoneNumber
+        await SendCredentialsNotificationAsync(userModel, temporaryPassword, cancellationToken);
 
         return userId;
+    }
+
+    private async Task SendCredentialsNotificationAsync(UserModel userModel, string temporaryPassword,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            var emailBody = await _emailTemplateService.BuildWelcomeCredentialsEmailAsync(
+                userModel.UserName,
+                userModel.Email,
+                temporaryPassword,
+                cancellationToken);
+
+            var notificationRequest = new SendNotificationRequest
+            {
+                SendEmail = true,
+                SendSms = true,
+                emailMessage = new EmailMessageModel
+                {
+                    To = userModel.Email,
+                    Subject = "Welcome to JustFlow — Your Login Credentials",
+                    Content = emailBody
+                },
+                smsMessage = new SmsMessageModel
+                {
+                    RecipientPhoneNumber = userModel.PhoneNumber ?? string.Empty,
+                    Text = $"Welcome to JustFlow!\nEmail: {userModel.Email}\nPassword: {temporaryPassword}"
+                }
+            };
+
+            await _mediator.Send(SendNotificationCommand.Create(notificationRequest), cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "User {Email} was created, but sending credentials notification failed.", userModel.Email);
+        }
     }
 }
