@@ -1,4 +1,5 @@
 using AutoMapper;
+using Empo.BuildingBlocks.Infrastructure.Data;
 using Empo.EmployeeService.Application.AuthService;
 using Empo.EmployeeService.Application.AuthService.Intrfaces;
 using Empo.EmployeeService.Infrastructure.Data.Entities.User;
@@ -41,10 +42,53 @@ public class UserRepository : IUserService
         return userEntity.Id;
     }
 
+    public async Task<bool> DeleteUserAsync(Guid userId)
+    {
+        var tokens = await _dbContext.RefreshToken
+            .Where(rt => rt.UserId == userId)
+            .ToListAsync();
+        if (tokens.Count > 0)
+        {
+            _dbContext.RefreshToken.RemoveRange(tokens);
+        }
+
+        var user = await _dbContext.User.FirstOrDefaultAsync(u => u.Id == userId);
+        if (user == null)
+        {
+            return false;
+        }
+
+        var employeeId = user.EmployeeId;
+        _dbContext.User.Remove(user);
+
+        // Temporary test-only cleanup: also remove the linked employee so the same email can be reused.
+        if (employeeId.HasValue && employeeId.Value != Constants.AdminEmployeeId)
+        {
+            var employee = await _dbContext.Employee.FirstOrDefaultAsync(e => e.Id == employeeId.Value);
+            if (employee != null)
+            {
+                _dbContext.Employee.Remove(employee);
+            }
+        }
+
+        await _dbContext.SaveChangesAsync();
+        return true;
+    }
+
     public async Task AddRefreshTokwnAsync(RefreshTokenModel _refreshToken)
     {
         var refreshToken = _mapper.Map<RefreshTokenEntity>(_refreshToken);
         await _dbContext.RefreshToken.AddAsync(refreshToken);
+    }
+
+    public async Task<UserModel?> GetByIdAsync(Guid userId)
+    {
+        var user = await _dbContext.User
+            .Include(x => x.Employee)
+            .Include(x => x.Role)
+            .AsNoTracking()
+            .FirstOrDefaultAsync(x => x.Id == userId);
+        return _mapper.Map<UserModel?>(user);
     }
 
     public async Task<UserModel?> GetByEmailAsync(string email)

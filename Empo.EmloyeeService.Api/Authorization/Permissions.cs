@@ -126,4 +126,8 @@ public static class Permissions
     public const string HolidayDelete = "Holiday.Delete";
     public const string HolidayList = "Holiday.List";
     #endregion
+
+    #region User
+    public const string UserDelete = "User.Delete";
+    #endregion
 }
