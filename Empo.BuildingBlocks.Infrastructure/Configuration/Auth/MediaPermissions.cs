@@ -1,6 +1,6 @@
-namespace Empo.MediaService.Api.Authorization;
+namespace Empo.BuildingBlocks.Infrastructure.Configuration.Auth;
 
-public static class MediaPermissions
+public class MediaPermissions
 {
     #region Media Post
     public const string PostCreate = "Post.Create";

@@ -11,6 +11,7 @@
   <ItemGroup>
 	<PackageReference Include="AutoMapper" Version="17.0.0" />
 	<PackageReference Include="AutoPost.Mail.Providers.Resend" Version="1.1.0" />
+	<PackageReference Include="CloudinaryDotNet" Version="1.29.3" />
 	<PackageReference Include="Consul" Version="1.7.14.7" />
 	<PackageReference Include="FluentValidation" Version="11.11.0" />
 	<PackageReference Include="MediatR" Version="14.2.0" />

@@ -1,7 +1,9 @@
+using Empo.BuildingBlocks.Infrastructure.Configuration.Auth;
+
 namespace Empo.EmloyeeService.Api.Authorization;
 
 // Central list of every permission string in the system.
-public static class Permissions
+public class Permissions : MediaPermissions
 {
     #region Employee
     public const string EmployeeCreate = "Employee.Create";
@@ -78,22 +80,6 @@ public static class Permissions
     public const string EmployeeEducationCreate = "EmployeeEducation.Create";
     public const string EmployeeEducationUpdate = "EmployeeEducation.Update";
     public const string EmployeeEducationGet = "EmployeeEducation.Get";
-    #endregion
-
-    #region Media Post
-    public const string PostCreate = "Post.Create";
-    public const string PostView = "Post.View";
-    public const string PostModerate = "Post.Moderate";
-    public const string PostLike = "Post.Like";
-    public const string PostComment = "Post.Comment";
-    public const string PostDelete = "Post.Delete";
-    #endregion
-
-    #region Document
-    public const string EmployeeDocumentManageAny = "Document.Manage";
-    public const string EmployeeDocumentUpload = "Document.Upload";
-    public const string EmployeeDocumentGet = "Document.Get";
-    public const string EmployeeDocumentDelete = "Document.Delete";
     #endregion
 
     #region LeavType

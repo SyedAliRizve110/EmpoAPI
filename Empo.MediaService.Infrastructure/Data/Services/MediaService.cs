@@ -61,11 +61,6 @@ public class MediaService : IMediaService
         var hasText = !string.IsNullOrWhiteSpace(request.Text);
         var hasMedia = request.MediaFiles is { Count: > 0 };
 
-        if (!hasText && !hasMedia)
-        {
-            throw new MediaNotFoundException("Post must contain text or media.");
-        }
-
         var post = new PostEntity
         {
             Id = Guid.NewGuid(),
@@ -132,10 +127,10 @@ public class MediaService : IMediaService
             throw new BadHttpRequestException("upload file is empty");
 
         if (file.Length > MaxFileSizeBytes)
-            throw new BadRequestException($"File '{file.FileName}' exceeds the 50 MB limit.");
+            throw new MediaSizeException($"File '{file.FileName}' exceeds the 50 MB limit.");
         var isAllowed = AllowedImageTypes.Contains(file.ContentType) || AllowedVideoTypes.Contains(file.ContentType);
         if (!isAllowed)
-            throw new BadRequestException($"File type '{file.ContentType}' is not allowed.");
+            throw new MediaTypeException($"File type '{file.ContentType}' is not allowed.");
     }
 
     public async Task DeletePostAsync(Guid postId, Guid currentUserId, bool isModerator)

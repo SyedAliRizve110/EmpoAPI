@@ -1,4 +1,5 @@
-﻿using Empo.BuildingBlocks.Infrastructure.Configuration.UserConfiguration;
+using CloudinaryDotNet;
+using Empo.BuildingBlocks.Infrastructure.Configuration.UserConfiguration;
 using Empo.EmployeeService.Infrastructure.Data.Services;
 using Empo.MediaService.Application.EmployeeDocument;
 using Empo.MediaService.Application.Media;
@@ -15,8 +16,20 @@ namespace Empo.MediaService.Api
         {
             //services
             services.AddScoped<IUserContextService, UserContextService>();
-            services.AddScoped<IFileStorageService, LocalFileStorageService>();
+            services.AddHttpClient<IFileStorageService, CloudinaryFileStorageService>();
             services.AddScoped<IMediaService, Infrastructure.Data.Services.MediaService>();
+            services.AddSingleton(sp =>
+            {
+                var config = configuration.GetSection("Cloudinary");
+                var account = new Account(
+                    config["CloudName"],
+                    config["ApiKey"],
+                    config["ApiSecret"]
+                );
+                var cloudinary = new Cloudinary(account);
+                cloudinary.Api.Secure = true; // Enforce HTTPS
+                return cloudinary;
+            });
 
             //repo
             services.AddScoped<IEmployeeDocumentService, DocumentService>();

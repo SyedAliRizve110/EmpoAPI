@@ -1,5 +1,4 @@
 using Empo.BuildingBlocks.Infrastructure.Configuration.Auth;
-using Empo.MediaService.Api.Authorization;
 using Empo.MediaService.Application.Media.AddComment;
 using Empo.MediaService.Application.Media.CreatePost;
 using Empo.MediaService.Application.Media.DeletePost;

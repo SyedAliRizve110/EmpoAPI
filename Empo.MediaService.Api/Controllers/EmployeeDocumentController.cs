@@ -1,6 +1,5 @@
-﻿using Empo.BuildingBlocks.Infrastructure.Configuration.Auth;
+using Empo.BuildingBlocks.Infrastructure.Configuration.Auth;
 using Empo.BuildingBlocks.Infrastructure.Configuration.ExceptionModel;
-using Empo.MediaService.Api.Authorization;
 using Empo.MediaService.Application.EmployeeDocument.DeleteDocument;
 using Empo.MediaService.Application.EmployeeDocument.DownloadDocument;
 using Empo.MediaService.Application.EmployeeDocument.GetDocument;
