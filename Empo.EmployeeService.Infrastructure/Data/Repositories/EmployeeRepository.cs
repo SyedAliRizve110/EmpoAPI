@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using Empo.EmployeeService.Application.CommonRequestModel;
 using Empo.EmployeeService.Application.Employees.CreateEmployee;
 using Empo.EmployeeService.Application.Employees.EmployeesModel;
@@ -38,13 +38,15 @@ public class EmployeeRepository : IEmployeeService
 
     public async Task<Guid> UpdateEmployee(EmployeeModel request)
     {
-        var employeeEntity = await _dbContext.Employee.FirstOrDefaultAsync(e => e.Id == request.Id);
-        var _request = _mapper.Map<EmployeeEntity>(request);
-        _request.Attendance = null;
-        var updatedEntity = await UpdateData(employeeEntity, _request);
-        _dbSet.Update(updatedEntity);
+        var employeeEntity = await _dbContext.Employee
+            .Include(e => e.Address)
+            .Include(e => e.Phone)
+            .FirstOrDefaultAsync(e => e.Id == request.Id);
+
+        _mapper.Map(request, employeeEntity!);
+
         await _dbContext.SaveChangesAsync();
-        return employeeEntity.Id;
+        return employeeEntity!.Id;
     }
     public async Task<bool> IsEmployeeEmailExistsAsync(string email)
     {
