@@ -318,6 +318,18 @@ public class LeaveRequestRepository : ILeaveRequestService
         return new LeaveRequestDto { Id = leaveRequest.Id };
     }
 
+    public async Task<LeaveApprovalContext?> GetApprovalContextAsync(Guid leaveId)
+    {
+        return await _dbContext.LeaveRequest
+            .Where(lr => lr.Id == leaveId)
+            .Select(lr => new LeaveApprovalContext(
+                lr.EmployeeId,
+                lr.Employee.Department != null ? lr.Employee.Department.ManagerId : null,
+                lr.Employee.Branch != null ? lr.Employee.Branch.ManagerId : null,
+                lr.Status == LeaveRequestStatus.Pending))
+            .FirstOrDefaultAsync();
+    }
+
     public async Task<Guid?> GetEmployeeIdByLeaveIdAsync(Guid leaveId)
     {
         return await _dbContext.LeaveRequest
