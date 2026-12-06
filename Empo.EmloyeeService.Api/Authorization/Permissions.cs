@@ -3,7 +3,7 @@ using Empo.BuildingBlocks.Infrastructure.Configuration.Auth;
 namespace Empo.EmloyeeService.Api.Authorization;
 
 // Central list of every permission string in the system.
-public class Permissions : MediaPermissions
+public class Permissions : EmployeePermissions
 {
     #region Employee
     public const string EmployeeCreate = "Employee.Create";

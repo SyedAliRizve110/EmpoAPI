@@ -1,4 +1,4 @@
-﻿namespace Empo.BuildingBlocks.Infrastructure.Configuration.UserConfiguration;
+namespace Empo.BuildingBlocks.Infrastructure.Configuration.UserConfiguration;
 
 public interface IUserContextService
 {
@@ -6,4 +6,5 @@ public interface IUserContextService
     Guid? GetEmployeeId();
     string GetEmail();
     string? GetRole();
+    bool HasPermission(string permission);
 }

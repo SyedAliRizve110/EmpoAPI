@@ -49,4 +49,10 @@ public class UserContextService : IUserContextService
         return _httpContextAccessor.HttpContext?.User?
             .FindFirst(ClaimTypes.Role)?.Value;
     }
+
+    public bool HasPermission(string permission)
+    {
+        return _httpContextAccessor.HttpContext?.User?
+            .Claims.Any(c => c.Type == "permission" && c.Value == permission) == true;
+    }
 }

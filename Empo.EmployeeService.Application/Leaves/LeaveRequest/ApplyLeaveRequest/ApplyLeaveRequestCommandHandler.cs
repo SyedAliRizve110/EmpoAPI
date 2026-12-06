@@ -1,5 +1,8 @@
 using Empo.BuildingBlocks.Application.Configuration;
+using Empo.BuildingBlocks.Infrastructure.Configuration.Auth;
 using Empo.BuildingBlocks.Infrastructure.Configuration.ExceptionModel;
+using Empo.BuildingBlocks.Infrastructure.Configuration.UserConfiguration;
+using Empo.EmployeeService.Application.Common;
 using Empo.EmployeeService.Application.Employees.ServiceInterface;
 using Empo.EmployeeService.Application.Leaves.LeaveBalance;
 using Empo.EmployeeService.Application.Leaves.LeaveType;
@@ -13,17 +16,20 @@ public class ApplyLeaveRequestCommandHandler : ICommandHandler<ApplyLeaveRequest
     private readonly IEmployeeService _empService;
     private readonly ILeaveTypeService _leaveTypeService;
     private readonly ILeaveBalanceService _leaveBalanceService;
+    private readonly IUserContextService _userContext;
 
     public ApplyLeaveRequestCommandHandler(
         ILeaveRequestService service,
         IEmployeeService empService,
         ILeaveTypeService leaveTypeService,
-        ILeaveBalanceService leaveBalanceService)
+        ILeaveBalanceService leaveBalanceService,
+        IUserContextService userContext)
     {
         _service = service;
         _empService = empService;
         _leaveTypeService = leaveTypeService;
         _leaveBalanceService = leaveBalanceService;
+        _userContext = userContext;
     }
 
     public async Task<LeaveRequestDto> Handle(ApplyLeaveRequestCommand command, CancellationToken cancellationToken)
@@ -33,6 +39,8 @@ public class ApplyLeaveRequestCommandHandler : ICommandHandler<ApplyLeaveRequest
         {
             throw new BadRequestException("EmployeeId is required.");
         }
+
+        OwnershipGuard.EnsureSelfOrPermission(_userContext, command.EmployeeId, EmployeePermissions.LeaveRequestManageAny);
 
         if (request.LeaveTypeId == Guid.Empty)
         {

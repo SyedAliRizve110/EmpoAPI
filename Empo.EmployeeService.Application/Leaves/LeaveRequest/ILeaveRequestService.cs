@@ -16,6 +16,7 @@ public interface ILeaveRequestService
     Task<LeaveRequestDto> RejectAsync(Guid leaveId, string? rejectionReason);
     Task<LeaveRequestDto> CancelAsync(Guid leaveId);
     Task<bool> IsLeaveRequestExistAsync(Guid leaveId);
+    Task<Guid?> GetEmployeeIdByLeaveIdAsync(Guid leaveId);
     Task<bool> IsLeaveRequesCancelable(Guid leaveId);
     Task<bool> HasOverlappingLeaveRequestAsync(Guid employeeId, DateTime startDate, DateTime endDate);
 }

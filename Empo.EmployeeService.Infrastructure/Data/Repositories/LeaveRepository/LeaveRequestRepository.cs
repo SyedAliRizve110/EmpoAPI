@@ -318,6 +318,14 @@ public class LeaveRequestRepository : ILeaveRequestService
         return new LeaveRequestDto { Id = leaveRequest.Id };
     }
 
+    public async Task<Guid?> GetEmployeeIdByLeaveIdAsync(Guid leaveId)
+    {
+        return await _dbContext.LeaveRequest
+            .Where(lr => lr.Id == leaveId)
+            .Select(lr => (Guid?)lr.EmployeeId)
+            .FirstOrDefaultAsync();
+    }
+
     public async Task<bool> IsLeaveRequesCancelable(Guid leaveId)
     {
         var leaveReq = await _dbContext.LeaveRequest.FirstOrDefaultAsync(lr => lr.Id == leaveId);
