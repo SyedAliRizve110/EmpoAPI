@@ -1,8 +1,10 @@
-﻿using Empo.EmloyeeService.Api.Authorization;
+using Empo.EmloyeeService.Api.Authorization;
+using Empo.EmployeeService.Application.Attendence;
 using Empo.EmployeeService.Application.Attendence.ActiveEmployeesList;
 using Empo.EmployeeService.Application.Attendence.AttendenceList;
 using Empo.EmployeeService.Application.Attendence.ClockIn;
 using Empo.EmployeeService.Application.Attendence.ClockOut;
+using Empo.EmployeeService.Application.Attendence.GetTodayAttendance;
 using Empo.EmployeeService.Application.Models;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -42,6 +44,16 @@ public class AttendenceController : Controller
     {
         var dto = await _mediator.Send(ClockOutCommand.Create(request));
         return Ok();
+    }
+
+    [Route("{employeeId:guid}/today")]
+    [HttpGet]
+    [HasPermission(Permissions.AttendenceClockIn)]
+    [ProducesResponseType(typeof(EmployeeAttendanceModel), (int)HttpStatusCode.OK)]
+    public async Task<IActionResult> GetTodayAttendanceAsync([FromRoute] Guid employeeId)
+    {
+        var session = await _mediator.Send(GetTodayAttendanceQuery.Create(employeeId));
+        return Ok(session);
     }
 
     [Route("list")]

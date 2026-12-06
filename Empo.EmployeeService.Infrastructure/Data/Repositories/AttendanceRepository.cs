@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using Empo.BuildingBlocks.Application.SharedModels;
 using Empo.EmployeeService.Application.Attendence;
 using Empo.EmployeeService.Application.Attendence.ActiveEmployeesList;
@@ -49,6 +49,19 @@ public class AttendanceRepository : IAttendanceService
         ).AsNoTracking().FirstOrDefaultAsync();
         var session = _mapper.Map<EmployeeAttendanceModel>(sessionEntity);
         return session;
+    }
+
+    public async Task<EmployeeAttendanceModel?> GetTodaySessionAsync(Guid employeeId)
+    {
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var sessionEntity = await _dbContext.Attendence
+            .AsNoTracking()
+            .Where(x => x.EmployeeId == employeeId && x.Date == today)
+            .OrderBy(x => x.Status)
+            .ThenByDescending(x => x.ClockInTime)
+            .FirstOrDefaultAsync();
+
+        return sessionEntity == null ? null : _mapper.Map<EmployeeAttendanceModel>(sessionEntity);
     }
 
     public async Task<Guid> ClockOut(EmployeeAttendanceModel model)
