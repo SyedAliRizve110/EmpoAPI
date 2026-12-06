@@ -45,6 +45,7 @@ public static class DependencyInjection
 
         // repo
         services.AddScoped<IEmployeeService, EmployeeRepository>();
+        services.AddScoped<IPasswordResetOtpService, PasswordResetOtpRepository>();
         services.AddScoped<IAttendanceService, AttendanceRepository>();
         services.AddScoped<IDepartmentService, DepartmentRepository>();
         services.AddScoped<IDesignationService, DesignationRepository>();

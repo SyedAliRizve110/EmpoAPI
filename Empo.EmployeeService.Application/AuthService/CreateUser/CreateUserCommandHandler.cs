@@ -58,7 +58,8 @@ public class CreateUserCommandHandler : ICommandHandler<CreateUserCommand, Guid>
             throw new BadRequestException("Email is required.");
         }
 
-        if (!await _employeeService.IsEmployeeExist(request.EmployeeId))
+        var employee = await _employeeService.GetEmployeeDetails(request.EmployeeId);
+        if (employee == null)
         {
             throw new NotFoundException("Employee", request.EmployeeId);
         }
@@ -98,18 +99,22 @@ public class CreateUserCommandHandler : ICommandHandler<CreateUserCommand, Guid>
 
         var userId = await _userService.CreateUserAsync(userModel);
 
-        await SendCredentialsNotificationAsync(userModel, temporaryPassword, cancellationToken);
+        var displayName = $"{employee.FirstName} {employee.LastName}".Trim();
+        if (string.IsNullOrWhiteSpace(displayName))
+            displayName = userModel.UserName;
+
+        await SendCredentialsNotificationAsync(userModel, displayName, temporaryPassword, cancellationToken);
 
         return userId;
     }
 
-    private async Task SendCredentialsNotificationAsync(UserModel userModel, string temporaryPassword,
+    private async Task SendCredentialsNotificationAsync(UserModel userModel, string displayName, string temporaryPassword,
         CancellationToken cancellationToken)
     {
         try
         {
             var emailBody = await _emailTemplateService.BuildWelcomeCredentialsEmailAsync(
-                userModel.UserName,
+                displayName,
                 userModel.Email,
                 temporaryPassword,
                 cancellationToken);

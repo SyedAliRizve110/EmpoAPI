@@ -5,11 +5,17 @@ namespace Empo.EmployeeService.Infrastructure.Data.EmailTemplate;
 
 public sealed class EmailTemplateService : IEmailTemplateService
 {
-    private static readonly string TemplatePath = Path.Combine(
+    private static readonly string WelcomeTemplatePath = Path.Combine(
         AppContext.BaseDirectory,
         "Data",
         "EmailTemplate",
         "WelcomeUserEmail.html");
+
+    private static readonly string OtpTemplatePath = Path.Combine(
+        AppContext.BaseDirectory,
+        "Data",
+        "EmailTemplate",
+        "PasswordResetOtpEmail.html");
 
     public async Task<string> BuildWelcomeCredentialsEmailAsync(
         string userName,
@@ -17,12 +23,27 @@ public sealed class EmailTemplateService : IEmailTemplateService
         string temporaryPassword,
         CancellationToken cancellationToken = default)
     {
-        var template = await File.ReadAllTextAsync(TemplatePath, cancellationToken);
+        var template = await File.ReadAllTextAsync(WelcomeTemplatePath, cancellationToken);
 
         return template
             .Replace("{{UserName}}", WebUtility.HtmlEncode(userName), StringComparison.Ordinal)
             .Replace("{{Email}}", WebUtility.HtmlEncode(email), StringComparison.Ordinal)
             .Replace("{{TemporaryPassword}}", WebUtility.HtmlEncode(temporaryPassword), StringComparison.Ordinal)
+            .Replace("{{Year}}", DateTime.UtcNow.Year.ToString(), StringComparison.Ordinal);
+    }
+
+    public async Task<string> BuildPasswordResetOtpEmailAsync(
+        string userName,
+        string otp,
+        int expiryMinutes,
+        CancellationToken cancellationToken = default)
+    {
+        var template = await File.ReadAllTextAsync(OtpTemplatePath, cancellationToken);
+
+        return template
+            .Replace("{{UserName}}", WebUtility.HtmlEncode(userName), StringComparison.Ordinal)
+            .Replace("{{Otp}}", WebUtility.HtmlEncode(otp), StringComparison.Ordinal)
+            .Replace("{{ExpiryMinutes}}", expiryMinutes.ToString(), StringComparison.Ordinal)
             .Replace("{{Year}}", DateTime.UtcNow.Year.ToString(), StringComparison.Ordinal);
     }
 }

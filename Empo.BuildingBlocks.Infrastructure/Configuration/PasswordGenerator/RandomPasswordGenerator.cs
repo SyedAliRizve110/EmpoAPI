@@ -6,7 +6,7 @@ public static class RandomPasswordGenerator
 {
     public static Task<string> RandomPassword(int size = 0)
     {
-        string _char = "!@#$%&*";
+        string _char = "!@&*";
         int num = System.Security.Cryptography.RandomNumberGenerator.GetInt32(0, _char.Length);
         var specialChar = _char[num];
         StringBuilder builder = new StringBuilder();

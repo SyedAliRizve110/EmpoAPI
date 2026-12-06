@@ -32,8 +32,8 @@ public class ChangePasswordCommandHandler : ICommandHandler<ChangePasswordComman
         if (request == null || string.IsNullOrWhiteSpace(request.CurrentPassword) || string.IsNullOrWhiteSpace(request.NewPassword))
             throw new BadRequestException("Current password and new password are required.");
 
-        if (request.NewPassword.Length < 6)
-            throw new BadRequestException("New password must be at least 6 characters long.");
+        if (request.NewPassword.Length < 8)
+            throw new BadRequestException("New password must be at least 8 characters long.");
 
         if (request.CurrentPassword == request.NewPassword)
             throw new BadRequestException("New password must be different from current password.");

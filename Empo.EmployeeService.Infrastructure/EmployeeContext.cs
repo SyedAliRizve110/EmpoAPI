@@ -1,4 +1,4 @@
-﻿using Empo.BuildingBlocks.Infrastructure.Configuration.UserConfiguration;
+using Empo.BuildingBlocks.Infrastructure.Configuration.UserConfiguration;
 using Empo.BuildingBlocks.Infrastructure.Data;
 using Empo.EmployeeService.Infrastructure.Data;
 using Empo.EmployeeService.Infrastructure.Data.Entities.Branch;
@@ -41,6 +41,7 @@ public class EmployeeContext : DbContext
 
     public DbSet<UserEntity> User { get; set; }
     public DbSet<RefreshTokenEntity> RefreshToken { get; set; }
+    public DbSet<PasswordResetOtpEntity> PasswordResetOtp { get; set; }
 
     //Role and Permission
     public DbSet<RoleEntity> Role { get; set; }

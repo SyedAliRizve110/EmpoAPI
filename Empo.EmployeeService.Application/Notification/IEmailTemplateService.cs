@@ -7,4 +7,10 @@ public interface IEmailTemplateService
         string email,
         string temporaryPassword,
         CancellationToken cancellationToken = default);
+
+    Task<string> BuildPasswordResetOtpEmailAsync(
+        string userName,
+        string otp,
+        int expiryMinutes,
+        CancellationToken cancellationToken = default);
 }
