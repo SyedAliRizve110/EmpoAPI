@@ -1,5 +1,7 @@
-﻿using Empo.EmployeeService.Application.AuthService.ForgotPassword;
+using Empo.EmployeeService.Application.AuthService.ForgotPassword;
 using Empo.EmployeeService.Application.AuthService.Login;
+using Empo.EmployeeService.Application.AuthService.Logout;
+using Empo.EmployeeService.Application.AuthService.RefreshToken;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -9,7 +11,6 @@ namespace Empo.EmloyeeService.Api.Controllers;
 
 [ApiController]
 [Route("api/auth")]
-[AllowAnonymous]
 public class AuthController : Controller
 {
     private readonly IMediator _mediator;
@@ -17,19 +18,40 @@ public class AuthController : Controller
     {
         _mediator = mediator;
     }
+
     [Route("login")]
     [HttpPost]
-    [ProducesResponseType(typeof(LoginResponse), (int)HttpStatusCode.Created)]
+    [AllowAnonymous]
+    [ProducesResponseType(typeof(LoginResponse), (int)HttpStatusCode.OK)]
     public async Task<IActionResult> Login([FromBody] LoginRequest model)
     {
         var response = await _mediator.Send(LoginCommand.Create(model));
         return Ok(response);
     }
 
+    [Route("refresh-token")]
+    [HttpPost]
+    [AllowAnonymous]
+    [ProducesResponseType(typeof(LoginResponse), (int)HttpStatusCode.OK)]
+    public async Task<IActionResult> RefreshToken([FromBody] RefreshTokenRequest model)
+    {
+        var response = await _mediator.Send(RefreshTokenCommand.Create(model));
+        return Ok(response);
+    }
+
+    [Route("logout")]
+    [HttpPost]
+    [Authorize]
+    public async Task<IActionResult> Logout([FromBody] LogoutRequest? model = null)
+    {
+        await _mediator.Send(LogoutCommand.Create(model));
+        return NoContent();
+    }
+
     [Route("forgot-password")]
     [HttpPatch]
-    [ProducesResponseType(typeof(LoginResponse), (int)HttpStatusCode.Created)]
-
+    [AllowAnonymous]
+    [ProducesResponseType(typeof(LoginResponse), (int)HttpStatusCode.OK)]
     public async Task<IActionResult> UpdatePassword([FromBody] ForgotPasswordRequest model)
     {
         var response = await _mediator.Send(ForgotPasswordCommand.Create(model));

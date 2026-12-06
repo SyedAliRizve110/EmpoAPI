@@ -8,6 +8,9 @@ public interface IUserService
     Task<Guid> CreateUserAsync(UserModel user);
     Task<bool> DeleteUserAsync(Guid userId);
     Task AddRefreshTokwnAsync(RefreshTokenModel refreshTokn);
+    Task<RefreshTokenModel?> GetRefreshTokenAsync(string token);
+    Task RemoveRefreshTokenAsync(Guid tokenId);
+    Task RevokeRefreshTokensAsync(Guid userId, string? refreshToken = null);
     Task SaveChangesAsync();
     Task<bool> UpdatePasswordAsync(string email, string HashedPassword);
 }

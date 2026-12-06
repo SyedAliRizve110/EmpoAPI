@@ -81,6 +81,41 @@ public class UserRepository : IUserService
         await _dbContext.RefreshToken.AddAsync(refreshToken);
     }
 
+    public async Task<RefreshTokenModel?> GetRefreshTokenAsync(string token)
+    {
+        var entity = await _dbContext.RefreshToken
+            .Include(rt => rt.User)
+                .ThenInclude(u => u.Role)
+            .AsNoTracking()
+            .FirstOrDefaultAsync(rt => rt.Token == token);
+        return _mapper.Map<RefreshTokenModel?>(entity);
+    }
+
+    public async Task RemoveRefreshTokenAsync(Guid tokenId)
+    {
+        var entity = await _dbContext.RefreshToken.FirstOrDefaultAsync(rt => rt.Id == tokenId);
+        if (entity != null)
+        {
+            _dbContext.RefreshToken.Remove(entity);
+        }
+    }
+
+    public async Task RevokeRefreshTokensAsync(Guid userId, string? refreshToken = null)
+    {
+        var query = _dbContext.RefreshToken.Where(rt => rt.UserId == userId);
+        if (!string.IsNullOrWhiteSpace(refreshToken))
+        {
+            query = query.Where(rt => rt.Token == refreshToken);
+        }
+
+        var tokens = await query.ToListAsync();
+        if (tokens.Count > 0)
+        {
+            _dbContext.RefreshToken.RemoveRange(tokens);
+            await _dbContext.SaveChangesAsync();
+        }
+    }
+
     public async Task<UserModel?> GetByIdAsync(Guid userId)
     {
         var user = await _dbContext.User
