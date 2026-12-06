@@ -29,22 +29,22 @@ public static class OwnershipGuard
 
     public static void EnsureCanApproveOrReject(
         IUserContextService userContext,
-        LeaveApprovalContext? context,
+        LeaveApprovalDetails? details,
         Guid leaveId)
     {
-        if (context == null || !context.IsPending)
+        if (details == null || !details.IsPending)
             throw new BadRequestException($"Leave request with ID {leaveId} does not exist or is not pending.");
 
         var currentEmployeeId = userContext.GetEmployeeId();
-        if (currentEmployeeId.HasValue && context.EmployeeId == currentEmployeeId.Value)
+        if (currentEmployeeId.HasValue && details.EmployeeId == currentEmployeeId.Value)
             throw new ForbiddenException("You cannot approve or reject your own leave request.");
 
         if (userContext.HasPermission(EmployeePermissions.LeaveRequestManageAny))
             return;
 
         var isManager = currentEmployeeId.HasValue &&
-            (context.DepartmentManagerId == currentEmployeeId.Value ||
-             context.BranchManagerId == currentEmployeeId.Value);
+            (details.DepartmentManagerId == currentEmployeeId.Value ||
+             details.BranchManagerId == currentEmployeeId.Value);
 
         if (!isManager)
             throw new ForbiddenException("You can only approve or reject leave requests for employees in your department or branch.");

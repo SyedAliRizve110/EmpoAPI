@@ -318,15 +318,28 @@ public class LeaveRequestRepository : ILeaveRequestService
         return new LeaveRequestDto { Id = leaveRequest.Id };
     }
 
-    public async Task<LeaveApprovalContext?> GetApprovalContextAsync(Guid leaveId)
+    public async Task<LeaveApprovalDetails?> GetApprovalDetailsAsync(Guid leaveId)
     {
         return await _dbContext.LeaveRequest
             .Where(lr => lr.Id == leaveId)
-            .Select(lr => new LeaveApprovalContext(
+            .Select(lr => new LeaveApprovalDetails(
                 lr.EmployeeId,
                 lr.Employee.Department != null ? lr.Employee.Department.ManagerId : null,
                 lr.Employee.Branch != null ? lr.Employee.Branch.ManagerId : null,
-                lr.Status == LeaveRequestStatus.Pending))
+                lr.Status == LeaveRequestStatus.Pending,
+                lr.LeaveTypeId,
+                lr.LeaveType != null ? lr.LeaveType.Name : string.Empty,
+                lr.LeaveType != null && lr.LeaveType.IsPaid,
+                lr.StartDate.Year,
+                lr.NumberOfDays))
+            .FirstOrDefaultAsync();
+    }
+
+    public async Task<LeaveCancelDetails?> GetCancelDetailsAsync(Guid leaveId)
+    {
+        return await _dbContext.LeaveRequest
+            .Where(lr => lr.Id == leaveId)
+            .Select(lr => new LeaveCancelDetails(lr.EmployeeId, lr.Status, lr.StartDate))
             .FirstOrDefaultAsync();
     }
 

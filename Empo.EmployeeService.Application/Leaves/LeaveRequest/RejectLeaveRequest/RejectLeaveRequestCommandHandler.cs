@@ -18,8 +18,8 @@ public class RejectLeaveRequestCommandHandler : ICommandHandler<RejectLeaveReque
 
     public async Task<LeaveRequestDto> Handle(RejectLeaveRequestCommand command, CancellationToken cancellationToken)
     {
-        var context = await _service.GetApprovalContextAsync(command.LeaveId);
-        OwnershipGuard.EnsureCanApproveOrReject(_userContext, context, command.LeaveId);
+        var details = await _service.GetApprovalDetailsAsync(command.LeaveId);
+        OwnershipGuard.EnsureCanApproveOrReject(_userContext, details, command.LeaveId);
         return await _service.RejectAsync(command.LeaveId, command.RejectionReason);
     }
 }

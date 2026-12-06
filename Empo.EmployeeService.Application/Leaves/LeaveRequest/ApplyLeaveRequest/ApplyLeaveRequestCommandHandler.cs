@@ -69,6 +69,11 @@ public class ApplyLeaveRequestCommandHandler : ICommandHandler<ApplyLeaveRequest
             throw new BadRequestException("StartDate cannot be after EndDate.");
         }
 
+        if (request.StartDate.Year != request.EndDate.Year)
+        {
+            throw new BadRequestException("Leave requests cannot span across calendar years. Please submit separate requests for each year.");
+        }
+
         if (request.IsHalfDay && request.StartDate.Date != request.EndDate.Date)
         {
             throw new BadRequestException("Half-day leave can only be applied for a single day.");

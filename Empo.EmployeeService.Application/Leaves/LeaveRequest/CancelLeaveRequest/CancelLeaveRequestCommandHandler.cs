@@ -21,19 +21,26 @@ public class CancelLeaveRequestCommandHandler : ICommandHandler<CancelLeaveReque
 
     public async Task<LeaveRequestDto> Handle(CancelLeaveRequestCommand command, CancellationToken cancellationToken)
     {
-        var ownerEmployeeId = await _service.GetEmployeeIdByLeaveIdAsync(command.LeaveId);
-        if (!ownerEmployeeId.HasValue)
+        var details = await _service.GetCancelDetailsAsync(command.LeaveId);
+        if (details == null)
         {
             throw new NotFoundException("LeaveRequest", command.LeaveId);
         }
 
-        OwnershipGuard.EnsureSelfOrPermission(_userContext, ownerEmployeeId.Value, EmployeePermissions.LeaveRequestManageAny);
+        OwnershipGuard.EnsureSelfOrPermission(_userContext, details.EmployeeId, EmployeePermissions.LeaveRequestManageAny);
 
-        var leaveRequest = await _service.IsLeaveRequesCancelable(command.LeaveId);
-        if (!leaveRequest)
+        if (details.Status == LeaveRequestStatus.Cancelled || details.Status == LeaveRequestStatus.Rejected)
         {
-            throw new BadRequestException($"Leave request cannot be cancelled");
+            throw new BadRequestException("Leave request cannot be cancelled.");
         }
+
+        if (details.Status == LeaveRequestStatus.Approved &&
+            details.StartDate.Date < DateTime.UtcNow.Date &&
+            !_userContext.HasPermission(EmployeePermissions.LeaveRequestManageAny))
+        {
+            throw new BadRequestException("Cannot cancel an approved leave that has already started.");
+        }
+
         return await _service.CancelAsync(command.LeaveId);
     }
 }
