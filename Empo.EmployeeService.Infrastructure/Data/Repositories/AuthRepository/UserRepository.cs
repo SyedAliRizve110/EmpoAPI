@@ -86,6 +86,8 @@ public class UserRepository : IUserService
         var entity = await _dbContext.RefreshToken
             .Include(rt => rt.User)
                 .ThenInclude(u => u.Role)
+            .Include(rt => rt.User)
+                .ThenInclude(u => u.Employee)
             .AsNoTracking()
             .FirstOrDefaultAsync(rt => rt.Token == token);
         return _mapper.Map<RefreshTokenModel?>(entity);

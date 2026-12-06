@@ -56,13 +56,14 @@ public class RefreshTokenCommandHandler : ICommandHandler<RefreshTokenCommand, L
             ExpiresAt = DateTime.UtcNow.AddDays(7)
         });
         await _service.SaveChangesAsync();
-
         return new LoginResponse
         {
             AccessToken = accessToken,
             RefreshToken = newRefreshToken,
             AccessTokenExpiresAt = accessTokenExpiry,
             UserId = user.Id,
+            FullName = LoginResponse.ResolveFullName(user),
+            Email = user.Email,
             EmployeeId = user.EmployeeId,
             Permissions = permissions,
             Role = user.Role?.Name ?? string.Empty

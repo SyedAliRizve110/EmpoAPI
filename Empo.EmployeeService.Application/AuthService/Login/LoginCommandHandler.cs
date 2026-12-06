@@ -1,4 +1,4 @@
-﻿using Empo.BuildingBlocks.Application.Configuration;
+using Empo.BuildingBlocks.Application.Configuration;
 using Empo.EmployeeService.Application.AuthService.Intrfaces;
 using Empo.EmployeeService.Application.Interface;
 
@@ -86,6 +86,8 @@ public class LoginCommandHandler : ICommandHandler<LoginCommand, LoginResponse>
             RefreshToken = refreshToken,
             AccessTokenExpiresAt = accessTokenExpiry,
             UserId = user.Id,
+            FullName = LoginResponse.ResolveFullName(user),
+            Email = user.Email,
             EmployeeId = user.EmployeeId,
             Permissions = permissions,
             Role = user.Role.Name

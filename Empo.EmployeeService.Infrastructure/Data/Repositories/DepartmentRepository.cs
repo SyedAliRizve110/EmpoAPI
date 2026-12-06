@@ -105,7 +105,8 @@ public class DepartmentRepository : IDepartmentService
         departmentEntity.Name = request.Name;
         departmentEntity.Description = request.Description;
         departmentEntity.IsActive = request.IsActive;
-        departmentEntity.ManagerId = request.ManagerId;
+        if(request.ManagerId.HasValue && request.ManagerId.Value != Guid.Empty)
+            departmentEntity.ManagerId = request.ManagerId;
         return departmentEntity;
     }
 
@@ -118,7 +119,7 @@ public class DepartmentRepository : IDepartmentService
             employee.DepartmentId = request.DepartmentId;
             _dbContext.Employee.Update(employee);
         }
-        _dbContext.SaveChangesAsync();
+        await _dbContext.SaveChangesAsync();
         return departmentEntity.Id;
     }
 
