@@ -1,3 +1,4 @@
+using Empo.EmployeeService.Application.AuthService.ChangePassword;
 using Empo.EmployeeService.Application.AuthService.ForgotPassword;
 using Empo.EmployeeService.Application.AuthService.Login;
 using Empo.EmployeeService.Application.AuthService.Logout;
@@ -46,6 +47,15 @@ public class AuthController : Controller
     {
         await _mediator.Send(LogoutCommand.Create(model));
         return NoContent();
+    }
+
+    [Route("change-password")]
+    [HttpPost]
+    [Authorize]
+    public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordRequest model)
+    {
+        await _mediator.Send(ChangePasswordCommand.Create(model));
+        return Ok(new { message = "Password changed successfully." });
     }
 
     [Route("forgot-password")]
