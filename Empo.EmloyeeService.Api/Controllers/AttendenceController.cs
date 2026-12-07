@@ -49,7 +49,7 @@ public class AttendenceController : Controller
     [Route("{employeeId:guid}/today")]
     [HttpGet]
     [HasPermission(Permissions.AttendenceClockIn)]
-    [ProducesResponseType(typeof(EmployeeAttendanceModel), (int)HttpStatusCode.OK)]
+    [ProducesResponseType(typeof(List<EmployeeAttendanceModel>), (int)HttpStatusCode.OK)]
     public async Task<IActionResult> GetTodayAttendanceAsync([FromRoute] Guid employeeId)
     {
         var session = await _mediator.Send(GetTodayAttendanceQuery.Create(employeeId));

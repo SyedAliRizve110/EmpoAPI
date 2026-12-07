@@ -51,17 +51,16 @@ public class AttendanceRepository : IAttendanceService
         return session;
     }
 
-    public async Task<EmployeeAttendanceModel?> GetTodaySessionAsync(Guid employeeId)
+    public async Task<List<EmployeeAttendanceModel>> GetTodaySessionAsync(Guid employeeId)
     {
         var today = DateOnly.FromDateTime(DateTime.Today);
-        var sessionEntity = await _dbContext.Attendence
+        var sessions = await _dbContext.Attendence
             .AsNoTracking()
             .Where(x => x.EmployeeId == employeeId && x.Date == today)
-            .OrderBy(x => x.Status)
-            .ThenByDescending(x => x.ClockInTime)
-            .FirstOrDefaultAsync();
+            .OrderBy(x => x.ClockInTime)
+            .ToListAsync();
 
-        return sessionEntity == null ? null : _mapper.Map<EmployeeAttendanceModel>(sessionEntity);
+        return _mapper.Map<List<EmployeeAttendanceModel>>(sessions);
     }
 
     public async Task<Guid> ClockOut(EmployeeAttendanceModel model)

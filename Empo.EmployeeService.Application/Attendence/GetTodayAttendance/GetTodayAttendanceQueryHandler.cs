@@ -8,7 +8,7 @@ using Empo.EmployeeService.Application.Employees.ServiceInterface;
 
 namespace Empo.EmployeeService.Application.Attendence.GetTodayAttendance;
 
-public class GetTodayAttendanceQueryHandler : IQueryHandler<GetTodayAttendanceQuery, EmployeeAttendanceModel?>
+public class GetTodayAttendanceQueryHandler : IQueryHandler<GetTodayAttendanceQuery, List<EmployeeAttendanceModel>>
 {
     private readonly IAttendanceService _service;
     private readonly IEmployeeService _empService;
@@ -24,7 +24,7 @@ public class GetTodayAttendanceQueryHandler : IQueryHandler<GetTodayAttendanceQu
         _userContext = userContext;
     }
 
-    public async Task<EmployeeAttendanceModel?> Handle(GetTodayAttendanceQuery query, CancellationToken cancellationToken)
+    public async Task<List<EmployeeAttendanceModel>> Handle(GetTodayAttendanceQuery query, CancellationToken cancellationToken)
     {
         if (query.EmployeeId == Guid.Empty)
         {
