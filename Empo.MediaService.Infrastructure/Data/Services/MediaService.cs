@@ -103,8 +103,8 @@ public class MediaService : IMediaService
         return new PostModel
         {
             Id = post.Id,
-           // UserId = post.User.Id,
-          //  PostedByName = user?.UserName ?? "",
+            UserId = currentUserId,
+           // PostedByName = post.?.UserName ?? "",
             Text = post.Text,
             Media = post.Media.Select(m => new PostMediaModel
             {

@@ -7,23 +7,28 @@ using System.Net;
 
 namespace Empo.EmloyeeService.Api.Controllers;
 
-[Route("api/user")]
+[Route("api/test")]
 [ApiController]
 [Authorize]
-public class UserController : ControllerBase
+public class TestController : ControllerBase
 {
     private readonly IMediator _mediator;
+    private readonly IWebHostEnvironment _env;
 
-    public UserController(IMediator mediator)
+    public TestController(IMediator mediator, IWebHostEnvironment env)
     {
         _mediator = mediator;
+        _env = env;
     }
 
-    [HttpDelete("{userId:guid}")]
+    [HttpDelete("user/{userId:guid}")]
     [HasPermission(Permissions.UserDelete)]
     [ProducesResponseType(typeof(bool), (int)HttpStatusCode.OK)]
     public async Task<IActionResult> DeleteUser([FromRoute] Guid userId)
     {
+        if (!_env.IsDevelopment())
+            return NotFound();
+
         var result = await _mediator.Send(DeleteUserCommand.Create(userId));
         return Ok(result);
     }
