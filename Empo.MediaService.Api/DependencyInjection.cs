@@ -17,6 +17,7 @@ namespace Empo.MediaService.Api
             //services
             services.AddScoped<IUserContextService, UserContextService>();
             services.AddHttpClient<IFileStorageService, CloudinaryFileStorageService>();
+            services.AddHttpClient<IEmployeeDirectoryClient, EmployeeDirectoryClient>();
             services.AddScoped<IMediaService, Infrastructure.Data.Services.MediaService>();
             services.AddSingleton(sp =>
             {

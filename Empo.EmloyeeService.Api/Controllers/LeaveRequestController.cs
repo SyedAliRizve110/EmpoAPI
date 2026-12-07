@@ -8,6 +8,7 @@ using Empo.EmployeeService.Application.Leaves.LeaveRequest.GetLeaveRequestHistor
 using Empo.EmployeeService.Application.Leaves.LeaveRequest.GetManagerLeaveRequests;
 using Empo.EmployeeService.Application.Leaves.LeaveRequest.GetUpcomingLeaveRequests;
 using Empo.EmployeeService.Application.Leaves.LeaveRequest.ListLeaveRequests;
+using Empo.EmployeeService.Application.Leaves.LeaveRequest.OnLeaveToday;
 using Empo.EmployeeService.Application.Leaves.LeaveRequest.RejectLeaveRequest;
 using Empo.EmployeeService.Application.Models;
 using MediatR;
@@ -121,5 +122,14 @@ public class LeaveRequestController : ControllerBase
     {
         var dto = await _mediator.Send(CancelLeaveRequestCommand.Create(leaveId));
         return Ok(dto);
+    }
+
+    [Route("on-leave-today")]
+    [HttpGet]
+    [ProducesResponseType(typeof(List<OnLeaveTodayModel>), (int)HttpStatusCode.OK)]
+    public async Task<IActionResult> GetOnLeaveTodayAsync()
+    {
+        var list = await _mediator.Send(GetOnLeaveTodayQuery.Create());
+        return Ok(list);
     }
 }

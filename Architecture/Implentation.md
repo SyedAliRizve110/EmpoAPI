@@ -149,3 +149,13 @@ These items develop simultaneously with `JustFlowWeb` UI phases and sync cleanly
 - **Consistent Server Paging:** Apply `.Skip((pageNumber - 1) * pageSize).Take(pageSize)` in `LeaveType`, `Branch`, `Department`, `Designation`, `Role`, and `Permission` `ListAsync` repositories so every `ModelFilterBase` list endpoint honors pagination identically.
 - **Swagger Response Attribute Cleanup:** Fix inaccurate `[ProducesResponseType]` attributes on `PermissionController.PermissionListAsync`, `DesignationController.GetDesignationDetailsAsync`, `DepartmentController.GetDepartmentEmployeeListAsync`, `BranchController.GetBranchDetailsAsync`, and `AttendenceController` (`ClockIn`/`ClockOut`).
 - **Holiday & Employee Schema Cleanup:** Drop unused `BranchId` and `IsOptional` columns from `HolidayEntity.cs`, and drop redundant `EmployeeRole` (`EmployeeRoleEnum`) from `EmployeeEntity` / `CreateEmployeeRequestModel` / `EmployeeModel` / `DataSeeder` in the same EF migration (user creates & runs migration).
+
+---
+
+## Future Enhancements (Post-Part 2 Backlog)
+
+- **Nightly Auto Clock-Out Background Job (`IHostedService` / Cron):**
+  - Runs automatically at **12:00 AM** to find all open `AttendanceSessionStatus.Active` sessions from prior dates and closes them cleanly (e.g., capping `ClockOutTime` or marking an auto-closed flag so missed clock-outs don't stay active indefinitely).
+- **Attendance Regularization Request & Approval Workflow:**
+  - Employee submits a regularization request (`POST api/attendence/regularize`) to add/update `ClockInTime` / `ClockOutTime` for a date with a reason.
+  - Manager / HR / Admin reviews pending requests (`GET api/attendence/regularize/pending`) and approves/rejects (`PATCH api/attendence/regularize/{requestId}/approve` or `reject`), updating the underlying `EmployeeAttendanceEntity` and recalculating `WorkedHours` on approval.

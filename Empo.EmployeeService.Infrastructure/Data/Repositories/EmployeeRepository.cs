@@ -1,9 +1,11 @@
 using AutoMapper;
 using Empo.EmployeeService.Application.CommonRequestModel;
+using Empo.EmployeeService.Application.Employees.Celebrations;
 using Empo.EmployeeService.Application.Employees.CreateEmployee;
 using Empo.EmployeeService.Application.Employees.EmployeesModel;
 using Empo.EmployeeService.Application.Employees.GetEmployeeList;
 using Empo.EmployeeService.Application.Employees.ServiceInterface;
+using Empo.EmployeeService.Application.Employees.UserSummaries;
 using Empo.EmployeeService.Infrastructure.Data.Entities.Employee;
 using Microsoft.EntityFrameworkCore;
 
@@ -61,11 +63,45 @@ public class EmployeeRepository : IEmployeeService
         }
     }
 
-    public async Task<EmployeeModel> GetEmployeeDetails(Guid employeeId)
+    public async Task<EmployeeListModel> GetEmployeeDetails(Guid employeeId)
     {
-        var employeeEntity = _dbSet.AsNoTracking().Where(e => e.Id == employeeId).Include(x => x.Phone).Include(x => x.Address).FirstOrDefault();
-        var employeeModel = _mapper.Map<EmployeeModel>(employeeEntity);
-        return employeeModel;
+        return (await _dbSet
+            .AsNoTracking()
+            .Where(e => e.Id == employeeId)
+            .Select(v => new EmployeeListModel
+            {
+                Id = v.Id,
+                FirstName = v.FirstName,
+                LastName = v.LastName,
+                Email = v.Email,
+                DateOfBirth = v.DateOfBirth,
+                IsActive = v.IsActive,
+                EmployeeRole = v.EmployeeRole,
+                AddressId = v.AddressId,
+                DepartmentId = v.DepartmentId,
+                DepartmentName = v.Department != null ? v.Department.Name : null,
+                BranchId = v.BranchId,
+                BranchName = v.Branch != null ? v.Branch.Name : null,
+                DesignationId = v.DesignationId,
+                DesignationName = v.Designation != null ? v.Designation.Name : null,
+                Address = v.Address != null ? new AddressModel
+                {
+                    Id = v.Address.Id,
+                    Address1 = v.Address.Address1,
+                    Address2 = v.Address.Address2,
+                    City = v.Address.City,
+                    State = v.Address.State,
+                    ZipCode = v.Address.ZipCode,
+                    Country = v.Address.Country
+                } : null!,
+                Phone = v.Phone != null ? new EmployeePhoneModel
+                {
+                    Id = v.Phone.Id,
+                    CountryCode = v.Phone.CountryCode,
+                    Number = v.Phone.Number
+                } : null!
+            })
+            .FirstOrDefaultAsync())!;
     }
 
     public async Task<EmployeeEntity> ActivateEmployee(EmployeeEntity entity)
@@ -76,55 +112,265 @@ public class EmployeeRepository : IEmployeeService
 
     public async Task<GetEmployeeListResponse> EmployeeListAsync(GetEmployeeListRequest request)
     {
-        string likeSearch = $"%{request.search}%";
-        var query = (from v in _dbContext.Employee
-                     join vp in _dbContext.Phone on v.Id equals vp.EmployeeId into vvp
-                     from vp in vvp.DefaultIfEmpty()
-                     where (
-                     EF.Functions.Like(v.FirstName, likeSearch)
-                     || EF.Functions.Like(v.LastName, likeSearch)
-                     || EF.Functions.Like(v.Email, likeSearch)
-                     || EF.Functions.Like(vp.Number, likeSearch)
-                     )
-                     select new EmployeeModel
-                     {
-                         Id = v.Id,
-                         FirstName = v.FirstName,
-                         LastName = v.LastName,
-                         Email = v.Email,
-                         DateOfBirth = v.DateOfBirth,
-                         IsActive = v.IsActive,
-                         EmployeeRole = v.EmployeeRole,
-                         AddressId = v.AddressId,
-                         Address = new AddressModel
-                         {
-                             Id = v.Address.Id,
-                             Address1 = v.Address.Address1,
-                             Address2 = v.Address.Address2,
-                             City = v.Address.City,
-                             State = v.Address.State,
-                             ZipCode = v.Address.ZipCode,
-                             Country = v.Address.Country
-                         },
-                         Phone = new EmployeePhoneModel
-                         {
-                             Id = vp.Id,
-                             CountryCode = vp.CountryCode,
-                             Number = vp.Number
-                         }
-                     }).ToListAsync();
-        var employeeList = new GetEmployeeListResponse
+        var query = _dbContext.Employee
+            .AsNoTracking()
+            .AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(request.search))
         {
-            Collection = await query,
-            TotalRecords = query.Result.Count()
+            string likeSearch = $"%{request.search.Trim()}%";
+            query = query.Where(v =>
+                EF.Functions.Like(v.FirstName, likeSearch) ||
+                EF.Functions.Like(v.LastName, likeSearch) ||
+                EF.Functions.Like(v.Email, likeSearch) ||
+                (v.Phone != null && EF.Functions.Like(v.Phone.Number, likeSearch)));
+        }
+
+        if (request.DepartmentId.HasValue && request.DepartmentId.Value != Guid.Empty)
+            query = query.Where(v => v.DepartmentId == request.DepartmentId.Value);
+
+        if (request.BranchId.HasValue && request.BranchId.Value != Guid.Empty)
+            query = query.Where(v => v.BranchId == request.BranchId.Value);
+
+        if (request.DesignationId.HasValue && request.DesignationId.Value != Guid.Empty)
+            query = query.Where(v => v.DesignationId == request.DesignationId.Value);
+
+        if (request.IsActive.HasValue)
+            query = query.Where(v => v.IsActive == request.IsActive.Value);
+
+        var totalRecords = await query.CountAsync();
+        var collection = await query
+            .OrderBy(v => v.FirstName)
+            .ThenBy(v => v.LastName)
+            .Skip((request.PageNumber - 1) * request.PageSize)
+            .Take(request.PageSize)
+            .Select(v => new EmployeeListModel
+            {
+                Id = v.Id,
+                FirstName = v.FirstName,
+                LastName = v.LastName,
+                Email = v.Email,
+                DateOfBirth = v.DateOfBirth,
+                IsActive = v.IsActive,
+                EmployeeRole = v.EmployeeRole,
+                AddressId = v.AddressId,
+                DepartmentId = v.DepartmentId,
+                DepartmentName = v.Department != null ? v.Department.Name : null,
+                BranchId = v.BranchId,
+                BranchName = v.Branch != null ? v.Branch.Name : null,
+                DesignationId = v.DesignationId,
+                DesignationName = v.Designation != null ? v.Designation.Name : null,
+                Address = v.Address != null ? new AddressModel
+                {
+                    Id = v.Address.Id,
+                    Address1 = v.Address.Address1,
+                    Address2 = v.Address.Address2,
+                    City = v.Address.City,
+                    State = v.Address.State,
+                    ZipCode = v.Address.ZipCode,
+                    Country = v.Address.Country
+                } : null!,
+                Phone = v.Phone != null ? new EmployeePhoneModel
+                {
+                    Id = v.Phone.Id,
+                    CountryCode = v.Phone.CountryCode,
+                    Number = v.Phone.Number
+                } : null!
+            })
+            .ToListAsync();
+
+        return new GetEmployeeListResponse
+        {
+            Collection = collection,
+            TotalRecords = totalRecords
         };
-        return employeeList;
     }
 
-    public async Task<EmployeeEntity> UpdateData(EmployeeEntity employeeEntity, EmployeeEntity request)
+    public async Task<List<UserSummaryModel>> GetUserSummariesAsync(List<Guid> userIds)
     {
-        request.CreatedBy = employeeEntity.CreatedBy;
-        request.DateCreated = employeeEntity.DateCreated;
-        return request;
+        var distinctIds = userIds?
+            .Where(id => id != Guid.Empty)
+            .Distinct()
+            .ToList() ?? new List<Guid>();
+
+        if (distinctIds.Count == 0)
+            return new List<UserSummaryModel>();
+
+        return await _dbContext.User
+            .AsNoTracking()
+            .Include(u => u.Employee)
+            .Where(u => distinctIds.Contains(u.Id))
+            .Select(u => new UserSummaryModel
+            {
+                UserId = u.Id,
+                EmployeeId = u.EmployeeId,
+                FullName = u.Employee != null
+                    ? (u.Employee.FirstName + " " + u.Employee.LastName).Trim()
+                    : u.UserName,
+                Email = u.Employee != null ? u.Employee.Email : u.Email
+            })
+            .ToListAsync();
+    }
+
+    public async Task UpdateStatusAsync(Guid employeeId, bool isActive)
+    {
+        var employee = await _dbContext.Employee.FirstOrDefaultAsync(e => e.Id == employeeId);
+        if (employee == null)
+            return;
+
+        employee.IsActive = isActive;
+
+        if (!isActive)
+        {
+            var linkedUsers = await _dbContext.User
+                .Where(u => u.EmployeeId == employeeId)
+                .ToListAsync();
+
+            var userIds = linkedUsers.Select(u => u.Id).ToList();
+            foreach (var user in linkedUsers)
+            {
+                user.IsActive = false;
+            }
+
+            if (userIds.Count > 0)
+            {
+                var tokens = await _dbContext.RefreshToken
+                    .Where(t => userIds.Contains(t.UserId))
+                    .ToListAsync();
+                if (tokens.Count > 0)
+                    _dbContext.RefreshToken.RemoveRange(tokens);
+            }
+        }
+
+        await _dbContext.SaveChangesAsync();
+    }
+
+    public async Task<List<EmployeeListModel>> GetByManagerIdAsync(Guid managerId)
+    {
+        return await _dbContext.Employee
+            .AsNoTracking()
+            .Where(v => v.Id != managerId &&
+                ((v.Department != null && v.Department.ManagerId == managerId) ||
+                 (v.Branch != null && v.Branch.ManagerId == managerId)))
+            .OrderBy(v => v.FirstName)
+            .ThenBy(v => v.LastName)
+            .Select(v => new EmployeeListModel
+            {
+                Id = v.Id,
+                FirstName = v.FirstName,
+                LastName = v.LastName,
+                Email = v.Email,
+                DateOfBirth = v.DateOfBirth,
+                IsActive = v.IsActive,
+                EmployeeRole = v.EmployeeRole,
+                AddressId = v.AddressId,
+                DepartmentId = v.DepartmentId,
+                DepartmentName = v.Department != null ? v.Department.Name : null,
+                BranchId = v.BranchId,
+                BranchName = v.Branch != null ? v.Branch.Name : null,
+                DesignationId = v.DesignationId,
+                DesignationName = v.Designation != null ? v.Designation.Name : null,
+                Address = v.Address != null ? new AddressModel
+                {
+                    Id = v.Address.Id,
+                    Address1 = v.Address.Address1,
+                    Address2 = v.Address.Address2,
+                    City = v.Address.City,
+                    State = v.Address.State,
+                    ZipCode = v.Address.ZipCode,
+                    Country = v.Address.Country
+                } : null!,
+                Phone = v.Phone != null ? new EmployeePhoneModel
+                {
+                    Id = v.Phone.Id,
+                    CountryCode = v.Phone.CountryCode,
+                    Number = v.Phone.Number
+                } : null!
+            })
+            .ToListAsync();
+    }
+
+    public async Task<List<CelebrationModel>> GetCelebrationsAsync(int days)
+    {
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var windowEnd = today.AddDays(days);
+
+        var employees = await _dbContext.Employee
+            .AsNoTracking()
+            .Where(e => e.IsActive)
+            .Select(e => new
+            {
+                e.Id,
+                FullName = (e.FirstName + " " + e.LastName).Trim(),
+                DepartmentName = e.Department != null ? e.Department.Name : null,
+                e.DateOfBirth,
+                e.DateCreated,
+                EarliestWorkStart = e.WorkHistory != null && e.WorkHistory.Any()
+                    ? e.WorkHistory.Min(w => (DateOnly?)w.StartDate)
+                    : null
+            })
+            .ToListAsync();
+
+        var results = new List<CelebrationModel>();
+
+        foreach (var emp in employees)
+        {
+            if (emp.DateOfBirth != default)
+            {
+                var nextBday = GetNextOccurrence(emp.DateOfBirth, today);
+                if (nextBday >= today && nextBday <= windowEnd)
+                {
+                    results.Add(new CelebrationModel
+                    {
+                        EmployeeId = emp.Id,
+                        FullName = emp.FullName,
+                        DepartmentName = emp.DepartmentName,
+                        EventType = "Birthday",
+                        EventDate = nextBday,
+                        YearsOfService = null
+                    });
+                }
+            }
+
+            var hireDate = emp.EarliestWorkStart ?? DateOnly.FromDateTime(emp.DateCreated);
+            if (hireDate != default && hireDate < today)
+            {
+                var nextAnniv = GetNextOccurrence(hireDate, today);
+                if (nextAnniv >= today && nextAnniv <= windowEnd)
+                {
+                    var years = nextAnniv.Year - hireDate.Year;
+                    if (years >= 1)
+                    {
+                        results.Add(new CelebrationModel
+                        {
+                            EmployeeId = emp.Id,
+                            FullName = emp.FullName,
+                            DepartmentName = emp.DepartmentName,
+                            EventType = "WorkAnniversary",
+                            EventDate = nextAnniv,
+                            YearsOfService = years
+                        });
+                    }
+                }
+            }
+        }
+
+        return results
+            .OrderBy(c => c.EventDate)
+            .ThenBy(c => c.FullName)
+            .ToList();
+    }
+
+    private static DateOnly GetNextOccurrence(DateOnly sourceDate, DateOnly today)
+    {
+        var day = Math.Min(sourceDate.Day, DateTime.DaysInMonth(today.Year, sourceDate.Month));
+        var candidate = new DateOnly(today.Year, sourceDate.Month, day);
+        if (candidate < today)
+        {
+            var nextYear = today.Year + 1;
+            var nextDay = Math.Min(sourceDate.Day, DateTime.DaysInMonth(nextYear, sourceDate.Month));
+            candidate = new DateOnly(nextYear, sourceDate.Month, nextDay);
+        }
+        return candidate;
     }
 }

@@ -1,4 +1,4 @@
-﻿using Empo.BuildingBlocks.Application.Configuration;
+using Empo.BuildingBlocks.Application.Configuration;
 using Empo.BuildingBlocks.Infrastructure.Configuration.ExceptionModel;
 using Empo.EmployeeService.Application.Branch.ServiceInterface;
 using Empo.EmployeeService.Application.Employees.ServiceInterface;
@@ -19,6 +19,9 @@ public class AssignBranchEmployeeCommandHandler : ICommandHandler<AssignBranchEm
     public async Task<BranchDto> Handle(AssignBranchEmployeeCommand command, CancellationToken cancellationToken)
     {
         var request = command.request;
+        if (request?.EmployeeId == null || request.EmployeeId.Count == 0)
+            throw new BadRequestException("At least one EmployeeId is required.");
+
         var branch = await _service.IsBranchExist(request.BranchId);
         if (branch)
         {

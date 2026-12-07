@@ -1,4 +1,4 @@
-﻿using Empo.EmloyeeService.Api.Authorization;
+using Empo.EmloyeeService.Api.Authorization;
 using Empo.EmployeeService.Application.Department.AddDepartmentEmployee;
 using Empo.EmployeeService.Application.Department.AssignManager;
 using Empo.EmployeeService.Application.Department.CreateDepartment;
@@ -51,6 +51,7 @@ public class DepartmentController : Controller
 
     [Route("{departmentId}")]
     [HttpGet]
+    [HasPermission(Permissions.DepartmentGet)]
     [ProducesResponseType(typeof(DepartmentDto), (int)HttpStatusCode.OK)]
     public async Task<IActionResult> GetDepartmentDetailsAsync([FromRoute] Guid departmentId)
     {
@@ -60,7 +61,7 @@ public class DepartmentController : Controller
 
     [Route("list")]
     [HttpPost]
-    [HasPermission(Permissions.DepartmentGet)]
+    [HasPermission(Permissions.DepartmentList)]
     [ProducesResponseType(typeof(GetDepartmentListResponse), (int)HttpStatusCode.OK)]
 
     public async Task<IActionResult> GetDepartmentListAsync([FromBody] GetDepartmentListRequest request)
@@ -71,7 +72,7 @@ public class DepartmentController : Controller
 
     [Route("department-employee-list")]
     [HttpPost]
-    [HasPermission(Permissions.DepartmentList)]
+    [HasPermission(Permissions.DepartmentEmployeeList)]
     [ProducesResponseType(typeof(GetDepartmentListResponse), (int)HttpStatusCode.OK)]
 
     public async Task<IActionResult> GetDepartmentEmployeeListAsync([FromBody] DepartmentEmployeeListRequest request)

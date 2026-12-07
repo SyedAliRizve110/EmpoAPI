@@ -4,6 +4,8 @@ using Empo.EmployeeService.Application.Attendence.ActiveEmployeesList;
 using Empo.EmployeeService.Application.Attendence.AttendenceList;
 using Empo.EmployeeService.Application.Attendence.ClockIn;
 using Empo.EmployeeService.Application.Attendence.ClockOut;
+using Empo.EmployeeService.Application.Attendence.GetAttendanceSummary;
+using Empo.EmployeeService.Application.Attendence.GetTeamAttendance;
 using Empo.EmployeeService.Application.Attendence.GetTodayAttendance;
 using Empo.EmployeeService.Application.Models;
 using MediatR;
@@ -77,5 +79,33 @@ public class AttendenceController : Controller
     {
         var activeEmployees = await _mediator.Send(ActiveEmployeeListQuery.Create(request));
         return Ok(activeEmployees);
+    }
+
+    [Route("{employeeId:guid}/summary")]
+    [HttpGet]
+    [ProducesResponseType(typeof(AttendanceSummaryModel), (int)HttpStatusCode.OK)]
+    public async Task<IActionResult> GetSummaryAsync([FromRoute] Guid employeeId, [FromQuery] int? year, [FromQuery] int? month)
+    {
+        var hasPerm = User.Claims.Any(c => c.Type == "permission"
+            && (c.Value == Permissions.AttendenceList || c.Value == Permissions.AttendenceClockIn));
+        if (!hasPerm)
+            return Forbid();
+
+        var summary = await _mediator.Send(GetAttendanceSummaryQuery.Create(employeeId, year, month));
+        return Ok(summary);
+    }
+
+    [Route("team/{managerId:guid}")]
+    [HttpGet]
+    [ProducesResponseType(typeof(List<TeamAttendanceMemberModel>), (int)HttpStatusCode.OK)]
+    public async Task<IActionResult> GetTeamAttendanceAsync([FromRoute] Guid managerId, [FromQuery] DateOnly? date)
+    {
+        var hasPerm = User.Claims.Any(c => c.Type == "permission"
+            && (c.Value == Permissions.LeaveRequestManager || c.Value == Permissions.AttendenceList));
+        if (!hasPerm)
+            return Forbid();
+
+        var team = await _mediator.Send(GetTeamAttendanceQuery.Create(managerId, date));
+        return Ok(team);
     }
 }

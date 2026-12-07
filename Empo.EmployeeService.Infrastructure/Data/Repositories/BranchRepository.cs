@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using Empo.EmployeeService.Application.Branch;
 using Empo.EmployeeService.Application.Branch.AssignBranchEmployee;
 using Empo.EmployeeService.Application.Branch.AssignBranchManager;
@@ -38,8 +38,8 @@ public class BranchRepository : IBranchService
     {
         var branchEntity = await _dbContext.Branch.AsNoTracking().FirstOrDefaultAsync(e => e.Id == request.Id);
         var _request = _mapper.Map<BranchEntity>(request);
-        var updatedEntity = await UpdateMetaData(branchEntity, _request);
-        _dbSet.Update(updatedEntity);
+        _request.ManagerId = branchEntity!.ManagerId;
+        _dbSet.Update(_request);
         await _dbContext.SaveChangesAsync();
         return branchEntity.Id;
     }
@@ -109,13 +109,6 @@ public class BranchRepository : IBranchService
         }
         await _dbContext.SaveChangesAsync();
         return request.BranchId;
-    }
-
-    public async Task<BranchEntity> UpdateMetaData(BranchEntity branchEntity, BranchEntity request)
-    {
-        request.CreatedBy = branchEntity.CreatedBy;
-        request.DateCreated = branchEntity.DateCreated;
-        return request;
     }
 
     public async Task<Guid> AssigBranchManager(AssignBranchManagerRequest request)

@@ -1,4 +1,4 @@
-﻿using Empo.EmployeeService.Application.CommonRequestModel;
+using Empo.EmployeeService.Application.CommonRequestModel;
 using Empo.EmployeeService.Application.Enums;
 using System.ComponentModel.DataAnnotations;
 

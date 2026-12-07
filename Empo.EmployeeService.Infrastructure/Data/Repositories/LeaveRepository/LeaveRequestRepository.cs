@@ -4,6 +4,7 @@ using Empo.EmployeeService.Application.Enums;
 using Empo.EmployeeService.Application.Leaves.LeaveRequest;
 using Empo.EmployeeService.Application.Leaves.LeaveRequest.ApplyLeaveRequest;
 using Empo.EmployeeService.Application.Leaves.LeaveRequest.ListLeaveRequests;
+using Empo.EmployeeService.Application.Leaves.LeaveRequest.OnLeaveToday;
 using Empo.EmployeeService.Application.Models;
 using Empo.EmployeeService.Infrastructure.Data.Entities.Leave;
 using Microsoft.EntityFrameworkCore;
@@ -387,5 +388,31 @@ public class LeaveRequestRepository : ILeaveRequestService
 
         await _dbContext.SaveChangesAsync();
         return new LeaveRequestDto { Id = leaveRequest.Id };
+    }
+
+    public async Task<List<OnLeaveTodayModel>> GetOnLeaveTodayAsync()
+    {
+        var todayStart = DateTime.SpecifyKind(DateTime.Today, DateTimeKind.Utc);
+        var todayEnd = todayStart.AddDays(1).AddTicks(-1);
+
+        return await _dbContext.LeaveRequest
+            .AsNoTracking()
+            .Where(l => l.Status == LeaveRequestStatus.Approved
+                && l.Employee.IsActive
+                && l.StartDate <= todayEnd
+                && l.EndDate >= todayStart)
+            .OrderBy(l => l.Employee.FirstName)
+            .ThenBy(l => l.Employee.LastName)
+            .Select(l => new OnLeaveTodayModel
+            {
+                EmployeeId = l.EmployeeId,
+                EmployeeName = (l.Employee.FirstName + " " + l.Employee.LastName).Trim(),
+                DepartmentName = l.Employee.Department != null ? l.Employee.Department.Name : null,
+                BranchName = l.Employee.Branch != null ? l.Employee.Branch.Name : null,
+                StartDate = l.StartDate,
+                EndDate = l.EndDate,
+                IsHalfDay = l.NumberOfDays > 0 && l.NumberOfDays < 1m
+            })
+            .ToListAsync();
     }
 }

@@ -8,7 +8,7 @@ using Empo.EmployeeService.Application.Employees.ServiceInterface;
 
 namespace Empo.EmployeeService.Application.Employees.GetEmployeeDetails;
 
-public class GetEmployeeDetailsQueryHandler : IQueryHandler<GetEmployeeDetailsQuery, EmployeeModel>
+public class GetEmployeeDetailsQueryHandler : IQueryHandler<GetEmployeeDetailsQuery, EmployeeListModel>
 {
     public IEmployeeService _service { get; }
     private readonly IUserContextService _userContext;
@@ -19,7 +19,7 @@ public class GetEmployeeDetailsQueryHandler : IQueryHandler<GetEmployeeDetailsQu
         _userContext = userContext;
     }
 
-    public async Task<EmployeeModel> Handle(GetEmployeeDetailsQuery request, CancellationToken cancellationToken)
+    public async Task<EmployeeListModel> Handle(GetEmployeeDetailsQuery request, CancellationToken cancellationToken)
     {
         OwnershipGuard.EnsureSelfOrPermission(_userContext, request._employeeId, EmployeePermissions.EmployeeManageAny);
 

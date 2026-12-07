@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using Empo.EmployeeService.Application.EmployeeWorkHistory;
 using Empo.EmployeeService.Application.EmployeeWorkHistory.CreateEmployeeWorkHistory;
 using Empo.EmployeeService.Application.EmployeeWorkHistory.UpdateEmployeeWorkHistory;
@@ -33,12 +33,10 @@ public class EmployeeWorkHistoryRepository : IEmployeeWorkHistoryService
 
     public async Task<Guid> UpdateEmployeeWorkHistory(UpdateEmployeeWorkHistoryRequest request)
     {
-        var entity = await _dbContext.WorkHistory.AsNoTracking().FirstOrDefaultAsync(w => w.Id == request.Id);
         var _request = _mapper.Map<EmployeeWorkHistoryEntity>(request);
-        var updatedEntity = await UpdateData(entity, _request);
-        _dbSet.Update(updatedEntity);
+        _dbSet.Update(_request);
         await _dbContext.SaveChangesAsync();
-        return entity.Id;
+        return _request.Id;
     }
 
     public async Task<EmployeeWorkHistoryModel> GetEmployeeWorkHistoryById(Guid id)
@@ -55,12 +53,5 @@ public class EmployeeWorkHistoryRepository : IEmployeeWorkHistoryService
             .OrderBy(w => w.StartDate)
             .ToListAsync();
         return _mapper.Map<List<EmployeeWorkHistoryModel>>(list);
-    }
-
-    public async Task<EmployeeWorkHistoryEntity> UpdateData(EmployeeWorkHistoryEntity entity, EmployeeWorkHistoryEntity request)
-    {
-        request.CreatedBy = entity.CreatedBy;
-        request.DateCreated = entity.DateCreated;
-        return request;
     }
 }

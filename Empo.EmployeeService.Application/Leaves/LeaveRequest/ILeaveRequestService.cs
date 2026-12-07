@@ -1,6 +1,7 @@
 using Empo.EmployeeService.Application.Enums;
 using Empo.EmployeeService.Application.Leaves.LeaveRequest.ApplyLeaveRequest;
 using Empo.EmployeeService.Application.Leaves.LeaveRequest.ListLeaveRequests;
+using Empo.EmployeeService.Application.Leaves.LeaveRequest.OnLeaveToday;
 using Empo.EmployeeService.Application.Models;
 
 namespace Empo.EmployeeService.Application.Leaves.LeaveRequest;
@@ -22,6 +23,7 @@ public interface ILeaveRequestService
     Task<Guid?> GetEmployeeIdByLeaveIdAsync(Guid leaveId);
     Task<bool> IsLeaveRequesCancelable(Guid leaveId);
     Task<bool> HasOverlappingLeaveRequestAsync(Guid employeeId, DateTime startDate, DateTime endDate);
+    Task<List<OnLeaveTodayModel>> GetOnLeaveTodayAsync();
 }
 
 public record LeaveApprovalDetails(

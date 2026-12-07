@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using Empo.EmployeeService.Application.EmployeeEducation;
 using Empo.EmployeeService.Application.EmployeeEducation.CreateEmployeeEducation;
 using Empo.EmployeeService.Infrastructure.Data.Entities.Education;
@@ -32,12 +32,10 @@ public class EmployeeEducationRepository : IEmployeeEducationService
 
     public async Task<Guid> UpdateEmployeeEducation(EmployeeEducationModel request)
     {
-        var entity = await _dbContext.Education.AsNoTracking().FirstOrDefaultAsync(e => e.Id == request.Id);
         var _request = _mapper.Map<EmployeeEducationEntity>(request);
-        var updatedEntity = await UpdateData(entity, _request);
-        _dbSet.Update(updatedEntity);
+        _dbSet.Update(_request);
         await _dbContext.SaveChangesAsync();
-        return entity.Id;
+        return _request.Id;
     }
 
     public async Task<EmployeeEducationModel> GetEmployeeEducationById(Guid id)
@@ -53,12 +51,5 @@ public class EmployeeEducationRepository : IEmployeeEducationService
             .OrderBy(e => e.StartYear)
             .ToListAsync();
         return _mapper.Map<List<EmployeeEducationModel>>(list);
-    }
-
-    public async Task<EmployeeEducationEntity> UpdateData(EmployeeEducationEntity entity, EmployeeEducationEntity request)
-    {
-        request.CreatedBy = entity.CreatedBy;
-        request.DateCreated = entity.DateCreated;
-        return request;
     }
 }

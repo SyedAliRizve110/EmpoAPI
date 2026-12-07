@@ -1,10 +1,12 @@
 using Empo.BuildingBlocks.Infrastructure.Configuration.Auth;
 using Empo.MediaService.Application.Media.AddComment;
 using Empo.MediaService.Application.Media.CreatePost;
+using Empo.MediaService.Application.Media.DeleteComment;
 using Empo.MediaService.Application.Media.DeletePost;
 using Empo.MediaService.Application.Media.GetComment;
 using Empo.MediaService.Application.Media.GetFeed;
 using Empo.MediaService.Application.Media.ToggleLike;
+using Empo.MediaService.Application.Media.UpdatePost;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -30,8 +32,10 @@ public class MediaController : Controller
             ?? User.FindFirstValue("sub")
             ?? throw new UnauthorizedAccessException("User identity not found in token."));
 
-    private bool IsModerator =>
-        User.Claims.Any(c => c.Type == "permission" && c.Value == MediaPermissions.PostModerate);
+    private bool HasPermission(string permission) =>
+        User.Claims.Any(c => c.Type == "permission" && c.Value == permission);
+
+    private bool IsModerator => HasPermission(MediaPermissions.PostModerate);
 
     [Route("")]
     [HttpPost]
@@ -81,6 +85,27 @@ public class MediaController : Controller
     {
         var dto = await _mediator.Send(GetCommentQuery.Create(postId));
         return Ok(dto);
+    }
+
+    [Route("{postId}")]
+    [HttpPut]
+    [HasPermission(MediaPermissions.PostCreate)]
+    [ProducesResponseType(typeof(PostModel), (int)HttpStatusCode.OK)]
+    public async Task<IActionResult> UpdatePost([FromRoute] Guid postId, [FromBody] UpdatePostRequest request)
+    {
+        var dto = await _mediator.Send(UpdatePostCommand.Create(postId, request, CurrentUserId));
+        return Ok(dto);
+    }
+
+    [Route("{postId}/comment/{commentId}")]
+    [HttpDelete]
+    public async Task<IActionResult> DeleteComment([FromRoute] Guid postId, [FromRoute] Guid commentId)
+    {
+        if (!HasPermission(MediaPermissions.PostComment) && !IsModerator)
+            return Forbid();
+
+        await _mediator.Send(DeleteCommentCommand.Create(postId, commentId, CurrentUserId, IsModerator));
+        return NoContent();
     }
 
     [Route("{postId}")]
