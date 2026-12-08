@@ -1,7 +1,6 @@
-﻿using Empo.EmloyeeService.Api.Authorization;
+using Empo.EmloyeeService.Api.Authorization;
 using Empo.EmployeeService.Application.AuthService.Permission.CreatePermission;
 using Empo.EmployeeService.Application.AuthService.Permission.PermissionList;
-using Empo.EmployeeService.Application.Branch.ListBranch;
 using Empo.EmployeeService.Application.Models;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -34,7 +33,7 @@ public class PermissionController : Controller
     [Route("list")]
     [HttpPost]
     [HasPermission(Permissions.PermissionList)]
-    [ProducesResponseType(typeof(BranchListResponse), (int)HttpStatusCode.OK)]
+    [ProducesResponseType(typeof(PermissionListResponse), (int)HttpStatusCode.OK)]
     public async Task<IActionResult> PermissionListAsync([FromBody] PermissionListRequest request)
     {
         var permissionList = await _mediator.Send(PermissionListQuery.Get(request));

@@ -1,4 +1,5 @@
 using Empo.EmployeeService.Application.Leaves.Holiday.CreateHoliday;
+using Empo.EmployeeService.Application.Leaves.Holiday.InitializeHolidays;
 using Empo.EmployeeService.Application.Leaves.Holiday.ListHoliday;
 using Empo.EmployeeService.Application.Leaves.Holiday.UpdateHoliday;
 using Empo.EmployeeService.Application.Models;
@@ -15,4 +16,6 @@ public interface IHolidayService
     Task<bool> IsHolidayExistAsync(Guid id);
     Task<bool> IsHolidayDuplicateAsync(string name, DateOnly date, Guid? excludeId = null);
     Task<bool> IsAnyHolidayDuplicateAsync(List<CreateHolidayItemRequest> holidays);
+    Task<bool> HasHolidaysForYearAsync(int year);
+    Task<InitializeHolidaysResponse> InitializeYearAsync(int targetYear);
 }

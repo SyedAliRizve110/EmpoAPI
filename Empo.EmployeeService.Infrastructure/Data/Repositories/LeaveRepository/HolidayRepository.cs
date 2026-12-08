@@ -1,6 +1,7 @@
 using AutoMapper;
 using Empo.EmployeeService.Application.Leaves.Holiday;
 using Empo.EmployeeService.Application.Leaves.Holiday.CreateHoliday;
+using Empo.EmployeeService.Application.Leaves.Holiday.InitializeHolidays;
 using Empo.EmployeeService.Application.Leaves.Holiday.ListHoliday;
 using Empo.EmployeeService.Application.Leaves.Holiday.UpdateHoliday;
 using Empo.EmployeeService.Application.Models;
@@ -64,7 +65,10 @@ public class HolidayRepository : IHolidayService
         var entities = request.Holidays.Select(item => new HolidayEntity
         {
             Name = item.Name.Trim(),
-            Date = item.Date
+            Date = item.Date,
+            Description = item.Description,
+            Type = item.Type,
+            IsRecurring = item.IsRecurring
         }).ToList();
 
         await _dbContext.Holiday.AddRangeAsync(entities);
@@ -116,7 +120,10 @@ public class HolidayRepository : IHolidayService
             {
                 Id = h.Id,
                 Name = h.Name,
-                Date = h.Date
+                Date = h.Date,
+                Description = h.Description,
+                Type = h.Type,
+                IsRecurring = h.IsRecurring
             })
             .ToListAsync();
 
@@ -124,6 +131,62 @@ public class HolidayRepository : IHolidayService
         {
             Collection = collection,
             TotalRecords = totalRecords
+        };
+    }
+
+    public async Task<bool> HasHolidaysForYearAsync(int year)
+    {
+        var start = new DateOnly(year, 1, 1);
+        var end = new DateOnly(year, 12, 31);
+        return await _dbContext.Holiday
+            .AsNoTracking()
+            .AnyAsync(h => h.Date >= start && h.Date <= end);
+    }
+
+    public async Task<InitializeHolidaysResponse> InitializeYearAsync(int targetYear)
+    {
+        var sourceYear = targetYear - 1;
+        var prevStart = new DateOnly(sourceYear, 1, 1);
+        var prevEnd = new DateOnly(sourceYear, 12, 31);
+
+        var recurring = await _dbContext.Holiday
+            .AsNoTracking()
+            .Where(h => h.IsRecurring && h.Date >= prevStart && h.Date <= prevEnd)
+            .OrderBy(h => h.Date)
+            .ToListAsync();
+
+        if (recurring.Count == 0)
+        {
+            return new InitializeHolidaysResponse
+            {
+                Year = targetYear,
+                SourceYear = sourceYear,
+                HolidaysCreated = 0,
+                Message = $"No recurring holidays found in {sourceYear} to copy."
+            };
+        }
+
+        var newHolidays = recurring.Select(h => new HolidayEntity
+        {
+            Name = h.Name,
+            Description = h.Description,
+            Type = h.Type,
+            IsRecurring = true,
+            Date = new DateOnly(
+                targetYear,
+                h.Date.Month,
+                Math.Min(h.Date.Day, DateTime.DaysInMonth(targetYear, h.Date.Month)))
+        }).ToList();
+
+        await _dbContext.Holiday.AddRangeAsync(newHolidays);
+        await _dbContext.SaveChangesAsync();
+
+        return new InitializeHolidaysResponse
+        {
+            Year = targetYear,
+            SourceYear = sourceYear,
+            HolidaysCreated = newHolidays.Count,
+            Message = $"Initialized {newHolidays.Count} recurring holidays from {sourceYear} into {targetYear}."
         };
     }
 }

@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using Empo.EmployeeService.Application.AuthService.Intrfaces;
 using Empo.EmployeeService.Application.AuthService.Permission.CreatePermission;
 using Empo.EmployeeService.Application.AuthService.Permission.PermissionList;
@@ -35,28 +35,36 @@ public class PermissionRepository : IPermissionService
         return permissionList;
     }
 
-    public Task<PermissionListResponse> ListAsync(PermissionListRequest request)
+    public async Task<PermissionListResponse> ListAsync(PermissionListRequest request)
     {
-        string likeSearch = $"%{request.search}%";
+        string likeSearch = $"%{request.search ?? string.Empty}%";
+        int pageNumber = request.PageNumber < 1 ? 1 : request.PageNumber;
+        int pageSize = request.PageSize < 1 ? 10 : request.PageSize;
 
-        var query = (from d in _dbcontext.Permission
-                     where (
-                     EF.Functions.Like(d.Name, likeSearch) ||
-                     EF.Functions.Like(d.Description, likeSearch)
-                     )
-                     select new PermissionResponseModel
-                     {
-                         Id = d.Id,
-                         Name = d.Name,
-                         Description = d.Description,
-                         IsActive = d.IsActive,
-                     }).Where(s => s.IsActive == true).AsNoTracking().ToListAsync();
+        var query = from d in _dbcontext.Permission
+                    where d.IsActive &&
+                          (EF.Functions.Like(d.Name, likeSearch) ||
+                           EF.Functions.Like(d.Description, likeSearch))
+                    orderby d.Name
+                    select new PermissionResponseModel
+                    {
+                        Id = d.Id,
+                        Name = d.Name,
+                        Description = d.Description,
+                        IsActive = d.IsActive,
+                    };
 
-        var permissionList = new PermissionListResponse()
+        var totalRecords = await query.CountAsync();
+        var items = await query
+            .AsNoTracking()
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+
+        return new PermissionListResponse()
         {
-            Collection = query.Result,
-            TotalRecords = query.Result.Count()
+            Collection = items,
+            TotalRecords = totalRecords
         };
-        return Task.FromResult(permissionList);
     }
 }

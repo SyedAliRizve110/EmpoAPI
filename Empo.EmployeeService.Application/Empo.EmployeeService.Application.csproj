@@ -25,4 +25,8 @@
     <ProjectReference Include="..\Empo.BuildingBlocks.Infrastructure\Empo.BuildingBlocks.Infrastructure.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Leaves\Holiday\InitializeHoliday\" />
+  </ItemGroup>
+
 </Project>

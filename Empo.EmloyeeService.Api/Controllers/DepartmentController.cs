@@ -73,8 +73,7 @@ public class DepartmentController : Controller
     [Route("department-employee-list")]
     [HttpPost]
     [HasPermission(Permissions.DepartmentEmployeeList)]
-    [ProducesResponseType(typeof(GetDepartmentListResponse), (int)HttpStatusCode.OK)]
-
+    [ProducesResponseType(typeof(DepartmentEmployeeListResponse), (int)HttpStatusCode.OK)]
     public async Task<IActionResult> GetDepartmentEmployeeListAsync([FromBody] DepartmentEmployeeListRequest request)
     {
         var departmentEmployees = await _mediator.Send(DepartmentEmployeeListQuery.Get(request));

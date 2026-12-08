@@ -1,6 +1,8 @@
-﻿using AutoMapper;
+using AutoMapper;
+using Empo.BuildingBlocks.Infrastructure.Configuration.ExceptionModel;
 using Empo.BuildingBlocks.Infrastructure.Data;
 using Empo.EmployeeService.Application.AuthService.Intrfaces;
+using Empo.EmployeeService.Application.AuthService.Permission.PermissionList;
 using Empo.EmployeeService.Application.AuthService.Role.AssignRolePermission;
 using Empo.EmployeeService.Application.AuthService.Role.AssignUserRole;
 using Empo.EmployeeService.Application.AuthService.Role.CreateRole;
@@ -62,9 +64,27 @@ public class RoleRepository : IRoleService
 
     public async Task<GetRoleDetailResponse> GetAsync(Guid id)
     {
-        var roleEntity = _dbContext.Role.AsNoTracking().Where(e => e.Id == id).Include(x => x.Role_Permission).AsNoTracking().FirstOrDefault();
-        var roleModel = _mapper.Map<GetRoleDetailResponse>(roleEntity);
-        return roleModel;
+        return (await _dbContext.Role
+            .AsNoTracking()
+            .Where(e => e.Id == id)
+            .Select(e => new GetRoleDetailResponse
+            {
+                Id = e.Id,
+                Name = e.Name,
+                Description = e.Description,
+                IsActive = e.IsActive,
+                Permissions = e.Role_Permission
+                    .Select(rp => new PermissionResponseModel
+                    {
+                        Id = rp.Permission.Id,
+                        Name = rp.Permission.Name,
+                        Description = rp.Permission.Description,
+                        IsActive = rp.Permission.IsActive
+                    })
+                    .OrderBy(p => p.Name)
+                    .ToList()
+            })
+            .FirstOrDefaultAsync())!;
     }
 
     public async Task<bool> HasRoleAssigned(Guid id)
@@ -73,29 +93,39 @@ public class RoleRepository : IRoleService
         return hasUsers;
     }
 
-    public Task<RoleListResponse> ListAsync(RoleListRequest request)
+    public async Task<RoleListResponse> ListAsync(RoleListRequest request)
     {
-        string likeSearch = $"%{request.search}%";
-        bool activeStatus = request.isActive;
-        var query = (from d in _dbContext.Role
-                     where (
-                     EF.Functions.Like(d.Name, likeSearch) ||
-                     EF.Functions.Like(d.Description, likeSearch)
-                     )
-                     select new RoleResponseModel
-                     {
-                         Id = d.Id,
-                         Name = d.Name,
-                         Description = d.Description,
-                         IsActive = d.IsActive
-                     }).Where(r => r.IsActive == activeStatus).AsNoTracking().ToListAsync();
+        var query = _dbContext.Role
+            .AsNoTracking()
+            .Where(d => d.IsActive == request.isActive);
 
-        var roleList = new RoleListResponse()
+        if (!string.IsNullOrWhiteSpace(request.search))
         {
-            Collection = query.Result,
-            TotalRecords = query.Result.Count()
+            string likeSearch = $"%{request.search.Trim()}%";
+            query = query.Where(d =>
+                EF.Functions.Like(d.Name, likeSearch) ||
+                EF.Functions.Like(d.Description, likeSearch));
+        }
+
+        var totalRecords = await query.CountAsync();
+        var collection = await query
+            .OrderBy(d => d.Name)
+            .Skip((request.PageNumber - 1) * request.PageSize)
+            .Take(request.PageSize)
+            .Select(d => new RoleResponseModel
+            {
+                Id = d.Id,
+                Name = d.Name,
+                Description = d.Description,
+                IsActive = d.IsActive
+            })
+            .ToListAsync();
+
+        return new RoleListResponse
+        {
+            Collection = collection,
+            TotalRecords = totalRecords
         };
-        return Task.FromResult(roleList);
     }
 
     public async Task<Guid> RevokePermission(RevokePermissionRequest request)
@@ -112,10 +142,62 @@ public class RoleRepository : IRoleService
     public async Task<Guid> UpdateAsync(UpdateRoleRequest request)
     {
         var roleEntity = await _dbContext.Role.FirstOrDefaultAsync(e => e.Id == request.Id);
-        var _entity = _mapper.Map<RoleEntity>(request);
-        _dbContext.Update(_entity);
+        if (roleEntity == null)
+            throw new NotFoundException("Role", request.Id);
+
+        roleEntity.Name = request.Name;
+        roleEntity.Description = request.Description;
+        roleEntity.IsActive = request.IsActive;
         await _dbContext.SaveChangesAsync();
         return roleEntity.Id;
+    }
+
+    public async Task<Guid> SyncPermissionsAsync(Guid roleId, List<Guid> permissionIds)
+    {
+        var roleExists = await _dbContext.Role.AsNoTracking().AnyAsync(r => r.Id == roleId);
+        if (!roleExists)
+            throw new NotFoundException("Role", roleId);
+
+        var desiredIds = permissionIds?
+            .Where(id => id != Guid.Empty)
+            .Distinct()
+            .ToList() ?? new List<Guid>();
+
+        if (desiredIds.Count > 0)
+        {
+            var validCount = await _dbContext.Permission
+                .AsNoTracking()
+                .CountAsync(p => desiredIds.Contains(p.Id));
+            if (validCount != desiredIds.Count)
+                throw new BadRequestException("One or more permission IDs do not exist.");
+        }
+
+        var existing = await _dbContext.Role_Permission
+            .Where(rp => rp.RoleId == roleId)
+            .ToListAsync();
+
+        var desiredSet = desiredIds.ToHashSet();
+        var existingSet = existing.Select(rp => rp.PermissionId).ToHashSet();
+
+        var toRemove = existing.Where(rp => !desiredSet.Contains(rp.PermissionId)).ToList();
+        if (toRemove.Count > 0)
+            _dbContext.Role_Permission.RemoveRange(toRemove);
+
+        var toAdd = desiredIds
+            .Where(pid => !existingSet.Contains(pid))
+            .Select(pid => new Role_PermissionEntity
+            {
+                RoleId = roleId,
+                PermissionId = pid,
+                CreatedBy = Constants.AdminUserId,
+                DateCreated = DateTime.UtcNow
+            })
+            .ToList();
+        if (toAdd.Count > 0)
+            await _dbContext.Role_Permission.AddRangeAsync(toAdd);
+
+        await _dbContext.SaveChangesAsync();
+        return roleId;
     }
 
     public async Task<Guid> UpdateStatusAsync(RoleStatusRequest request)

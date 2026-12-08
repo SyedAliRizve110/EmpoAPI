@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using Empo.BuildingBlocks.Infrastructure.Data;
 using Empo.EmployeeService.Application.Department;
 using Empo.EmployeeService.Application.Department.AddDepartmentEmployee;
@@ -53,29 +53,35 @@ public class DepartmentRepository : IDepartmentService
         return departmentModel;
     }
 
-    public Task<GetDepartmentListResponse> DepartmentListAsync(GetDepartmentListRequest request)
+    public async Task<GetDepartmentListResponse> DepartmentListAsync(GetDepartmentListRequest request)
     {
-        string likeSearch = $"%{request.search}%";
+        string likeSearch = $"%{request.search ?? string.Empty}%";
+        int pageNumber = request.PageNumber < 1 ? 1 : request.PageNumber;
+        int pageSize = request.PageSize < 1 ? 10 : request.PageSize;
 
-        var query = (from d in _dbContext.Department
-                     where (
-                     EF.Functions.Like(d.Name, likeSearch)
-                     )
-                     select new DepartmentModel
-                     {
-                         Id = d.Id,
-                         Name = d.Name,
-                         Description = d.Description,
-                         IsActive = d.IsActive
-                     }).AsNoTracking().ToListAsync();
+        var query = from d in _dbContext.Department
+                    where EF.Functions.Like(d.Name, likeSearch)
+                    orderby d.Name
+                    select new DepartmentModel
+                    {
+                        Id = d.Id,
+                        Name = d.Name,
+                        Description = d.Description,
+                        IsActive = d.IsActive
+                    };
 
-        var departmentList = new GetDepartmentListResponse()
+        var totalRecords = await query.CountAsync();
+        var items = await query
+            .AsNoTracking()
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+
+        return new GetDepartmentListResponse()
         {
-            Collection = query.Result,
-            TotalRecords = query.Result.Count()
+            Collection = items,
+            TotalRecords = totalRecords
         };
-        return Task.FromResult(departmentList);
-
     }
 
     public Task<DepartmentEmployeeListResponse> DepartmentEmployeeListAsync(DepartmentEmployeeListRequest request)

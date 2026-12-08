@@ -1,4 +1,4 @@
-﻿using Empo.EmloyeeService.Api.Authorization;
+using Empo.EmloyeeService.Api.Authorization;
 using Empo.EmployeeService.Application.Branch;
 using Empo.EmployeeService.Application.Branch.AssignBranchEmployee;
 using Empo.EmployeeService.Application.Branch.AssignBranchManager;
@@ -48,7 +48,7 @@ public class BranchController : ControllerBase
     [Route("{branchId}")]
     [HttpGet]
     [HasPermission(Permissions.BranchGet)]
-    [ProducesResponseType(typeof(BranchDto), (int)HttpStatusCode.OK)]
+    [ProducesResponseType(typeof(BranchModel), (int)HttpStatusCode.OK)]
     public async Task<IActionResult> GetBranchDetailsAsync([FromRoute] Guid branchId)
     {
         var branchDetails = await _mediator.Send(GetBranchQuery.Get(branchId));

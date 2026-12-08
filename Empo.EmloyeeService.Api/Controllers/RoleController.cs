@@ -1,4 +1,4 @@
-﻿using Empo.EmloyeeService.Api.Authorization;
+using Empo.EmloyeeService.Api.Authorization;
 using Empo.EmployeeService.Application.AuthService.Role.AssignRolePermission;
 using Empo.EmployeeService.Application.AuthService.Role.AssignUserRole;
 using Empo.EmployeeService.Application.AuthService.Role.CreateRole;
@@ -6,6 +6,7 @@ using Empo.EmployeeService.Application.AuthService.Role.GetRoleDetails;
 using Empo.EmployeeService.Application.AuthService.Role.RevokePermission;
 using Empo.EmployeeService.Application.AuthService.Role.RoleList;
 using Empo.EmployeeService.Application.AuthService.Role.RoleStatus;
+using Empo.EmployeeService.Application.AuthService.Role.SyncRolePermissions;
 using Empo.EmployeeService.Application.AuthService.Role.UpdateRole;
 using Empo.EmployeeService.Application.Models;
 using MediatR;
@@ -49,7 +50,7 @@ namespace Empo.EmloyeeService.Api.Controllers
         [Route("{roleId}")]
         [HttpGet]
         [HasPermission(Permissions.RoleGet)]
-        [ProducesResponseType(typeof(RoleDto), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(GetRoleDetailResponse), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetRoleDetailsAsync([FromRoute] Guid roleId)
         {
             var roleDetails = await _mediator.Send(GetRoleDetailsQuery.Get(roleId));
@@ -84,6 +85,16 @@ namespace Empo.EmloyeeService.Api.Controllers
         public async Task<IActionResult> AssignPermission(AssignRolePermissionRequest request)
         {
             var dto = await _mediator.Send(AssignRolePermisssionCommand.Update(request));
+            return Ok(dto);
+        }
+
+        [Route("{roleId:guid}/permissions")]
+        [HttpPut]
+        [HasPermission(Permissions.AssignPermission)]
+        [ProducesResponseType(typeof(RoleDto), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> SyncPermissionsAsync([FromRoute] Guid roleId, [FromBody] SyncRolePermissionsRequest request)
+        {
+            var dto = await _mediator.Send(SyncRolePermissionsCommand.Create(roleId, request));
             return Ok(dto);
         }
 

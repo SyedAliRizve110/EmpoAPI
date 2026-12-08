@@ -51,29 +51,36 @@ public class BranchRepository : IBranchService
         return branchModel;
     }
 
-    public Task<BranchListResponse> BranchListAsync(BranchListRequest request)
+    public async Task<BranchListResponse> BranchListAsync(BranchListRequest request)
     {
-        string likeSearch = $"%{request.search}%";
+        string likeSearch = $"%{request.search ?? string.Empty}%";
+        int pageNumber = request.PageNumber < 1 ? 1 : request.PageNumber;
+        int pageSize = request.PageSize < 1 ? 10 : request.PageSize;
 
-        var query = (from d in _dbContext.Branch
-                     where (
-                     EF.Functions.Like(d.Name, likeSearch) ||
-                     EF.Functions.Like(d.BranchCode, likeSearch)
-                     )
-                     select new BranchModel
-                     {
-                         Id = d.Id,
-                         Name = d.Name,
-                         BranchCode = d.BranchCode,
-                         IsActive = d.IsActive,
-                     }).AsNoTracking().ToListAsync();
+        var query = from d in _dbContext.Branch
+                    where EF.Functions.Like(d.Name, likeSearch) ||
+                          EF.Functions.Like(d.BranchCode, likeSearch)
+                    orderby d.Name
+                    select new BranchModel
+                    {
+                        Id = d.Id,
+                        Name = d.Name,
+                        BranchCode = d.BranchCode,
+                        IsActive = d.IsActive,
+                    };
 
-        var branchList = new BranchListResponse()
+        var totalRecords = await query.CountAsync();
+        var items = await query
+            .AsNoTracking()
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+
+        return new BranchListResponse()
         {
-            Collection = query.Result,
-            TotalRecords = query.Result.Count()
+            Collection = items,
+            TotalRecords = totalRecords
         };
-        return Task.FromResult(branchList);
     }
 
     public Task<BranchEmployeeListResponse> BranchEmployeeListAsync(BranchEmployeeListRequest request)

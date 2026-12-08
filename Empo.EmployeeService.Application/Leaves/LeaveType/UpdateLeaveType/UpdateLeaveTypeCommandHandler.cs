@@ -32,6 +32,11 @@ public class UpdateLeaveTypeCommandHandler : ICommandHandler<UpdateLeaveTypeComm
             throw new NotFoundException("LeaveType", request.Id);
         }
 
+        if (await _service.IsLeaveTypeNameExistAsync(request.Name, request.Id))
+        {
+            throw new AlreadyExistsException("LeaveType", "Name", request.Name);
+        }
+
         return await _service.UpdateAsync(request);
     }
 }

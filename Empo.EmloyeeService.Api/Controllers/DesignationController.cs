@@ -1,4 +1,4 @@
-﻿using Empo.EmloyeeService.Api.Authorization;
+using Empo.EmloyeeService.Api.Authorization;
 using Empo.EmployeeService.Application.Designations;
 using Empo.EmployeeService.Application.Designations.AssignDesignation;
 using Empo.EmployeeService.Application.Designations.CreateDesignation;
@@ -49,7 +49,7 @@ public class DesignationController : Controller
     [Route("{designationId}")]
     [HttpGet]
     [HasPermission(Permissions.DesignationGet)]
-    [ProducesResponseType(typeof(DesignationDto), (int)HttpStatusCode.OK)]
+    [ProducesResponseType(typeof(DesignationModel), (int)HttpStatusCode.OK)]
     public async Task<IActionResult> GetDesignationDetailsAsync([FromRoute] Guid designationId)
     {
         var designationDetails = await _mediator.Send(GetDesignationDetailQuery.Get(designationId));

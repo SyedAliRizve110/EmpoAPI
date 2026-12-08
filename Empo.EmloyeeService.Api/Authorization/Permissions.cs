@@ -115,5 +115,7 @@ public class Permissions : EmployeePermissions
 
     #region User
     public const string UserDelete = "User.Delete";
+    public const string UserList = "User.List";
+    public const string UserStatus = "User.Status";
     #endregion
 }

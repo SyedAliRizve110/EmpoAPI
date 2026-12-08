@@ -31,21 +31,21 @@ public class AttendenceController : Controller
     [Route("clockIn")]
     [HttpPost]
     [HasPermission(Permissions.AttendenceClockIn)]
-    [ProducesResponseType(typeof(EmployeeDto), (int)HttpStatusCode.Created)]
+    [ProducesResponseType(typeof(EmployeeDto), (int)HttpStatusCode.OK)]
     public async Task<IActionResult> ClockIn([FromBody] ClockInRequest request)
     {
         var dto = await _mediator.Send(ClockInCommand.Create(request));
-        return Ok();
+        return Ok(dto);
     }
 
     [Route("clockOut")]
     [HttpPost]
     [HasPermission(Permissions.AttendenceClockOut)]
-    [ProducesResponseType(typeof(EmployeeDto), (int)HttpStatusCode.Created)]
+    [ProducesResponseType(typeof(EmployeeDto), (int)HttpStatusCode.OK)]
     public async Task<IActionResult> ClockOut([FromBody] ClockOutRequest request)
     {
         var dto = await _mediator.Send(ClockOutCommand.Create(request));
-        return Ok();
+        return Ok(dto);
     }
 
     [Route("{employeeId:guid}/today")]

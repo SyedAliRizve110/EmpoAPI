@@ -1,3 +1,5 @@
+using Empo.EmployeeService.Application.AuthService.GetUserList;
+
 namespace Empo.EmployeeService.Application.AuthService.Intrfaces;
 
 public interface IUserService
@@ -13,4 +15,6 @@ public interface IUserService
     Task RevokeRefreshTokensAsync(Guid userId, string? refreshToken = null);
     Task SaveChangesAsync();
     Task<bool> UpdatePasswordAsync(string email, string HashedPassword);
+    Task<UserListResponse> ListUsersAsync(UserListRequest request);
+    Task<bool> UpdateUserStatusAsync(Guid userId, bool isActive);
 }

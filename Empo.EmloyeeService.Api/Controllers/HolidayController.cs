@@ -1,6 +1,7 @@
 using Empo.EmloyeeService.Api.Authorization;
 using Empo.EmployeeService.Application.Leaves.Holiday.CreateHoliday;
 using Empo.EmployeeService.Application.Leaves.Holiday.DeleteHoliday;
+using Empo.EmployeeService.Application.Leaves.Holiday.InitializeHolidays;
 using Empo.EmployeeService.Application.Leaves.Holiday.ListHoliday;
 using Empo.EmployeeService.Application.Leaves.Holiday.UpdateHoliday;
 using Empo.EmployeeService.Application.Models;
@@ -60,6 +61,15 @@ public class HolidayController : ControllerBase
     public async Task<IActionResult> GetHolidayListAsync([FromBody] HolidayListRequest request)
     {
         var result = await _mediator.Send(HolidayListQuery.Create(request));
+        return Ok(result);
+    }
+    [Route("initialize")]
+    [HttpPost]
+    [HasPermission(Permissions.HolidayCreate)]
+    [ProducesResponseType(typeof(InitializeHolidaysResponse), (int)HttpStatusCode.OK)]
+    public async Task<IActionResult> InitializeHolidaysAsync([FromBody] InitializeHolidaysRequest? request)
+    {
+        var result = await _mediator.Send(InitializeHolidaysCommand.Create(request));
         return Ok(result);
     }
 }

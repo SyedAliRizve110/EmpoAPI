@@ -11,4 +11,5 @@ public interface ILeaveTypeService
     Task<List<LeaveTypeRequestModel>> GetActiveAsync();
     Task<LeaveTypeDto> UpdateStatusAsync(Guid id, bool isActive);
     Task<bool> IsLeaveTypeExistAsync(Guid id);
+    Task<bool> IsLeaveTypeNameExistAsync(string name, Guid? excludeId = null);
 }

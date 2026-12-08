@@ -1,4 +1,4 @@
-﻿using Empo.EmployeeService.Application.AuthService.Role.AssignRolePermission;
+using Empo.EmployeeService.Application.AuthService.Role.AssignRolePermission;
 using Empo.EmployeeService.Application.AuthService.Role.AssignUserRole;
 using Empo.EmployeeService.Application.AuthService.Role.CreateRole;
 using Empo.EmployeeService.Application.AuthService.Role.GetRoleDetails;
@@ -20,4 +20,5 @@ public interface IRoleService
     Task<Guid> UpdateStatusAsync(RoleStatusRequest request);
     Task<Guid> AssignUserRole(AssignUserRoleRequest request);
     Task<Guid> RevokePermission(RevokePermissionRequest request);
+    Task<Guid> SyncPermissionsAsync(Guid roleId, List<Guid> permissionIds);
 }

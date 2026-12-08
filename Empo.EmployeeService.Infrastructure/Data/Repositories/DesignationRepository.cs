@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using Empo.EmployeeService.Application.Designations;
 using Empo.EmployeeService.Application.Designations.AssignDesignation;
 using Empo.EmployeeService.Application.Designations.CreateDesignation;
@@ -37,26 +37,33 @@ public class DesignationRepository : IDesignationService
 
     public async Task<DesignationListResponse> ListAsync(DesignationListRequest request)
     {
-        string likesearch = $"%{request.search}%";
+        string likesearch = $"%{request.search ?? string.Empty}%";
+        int pageNumber = request.PageNumber < 1 ? 1 : request.PageNumber;
+        int pageSize = request.PageSize < 1 ? 10 : request.PageSize;
 
-        var query = (from d in _dbContext.Designation
-                     where (
-                     EF.Functions.Like(d.Name, likesearch)
-                     )
-                     select new DesignationModel
-                     {
-                         Id = d.Id,
-                         Name = d.Name,
-                         Description = d.Description,
-                         IsActive = d.IsActive
-                     }).AsNoTracking().ToListAsync();
+        var query = from d in _dbContext.Designation
+                    where EF.Functions.Like(d.Name, likesearch)
+                    orderby d.Name
+                    select new DesignationModel
+                    {
+                        Id = d.Id,
+                        Name = d.Name,
+                        Description = d.Description,
+                        IsActive = d.IsActive
+                    };
 
-        var designationlist = new DesignationListResponse()
+        var totalRecords = await query.CountAsync();
+        var items = await query
+            .AsNoTracking()
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+
+        return new DesignationListResponse()
         {
-            Collection = query.Result,
-            TotalRecords = query.Result.Count()
+            Collection = items,
+            TotalRecords = totalRecords
         };
-        return designationlist;
     }
 
     public async Task<Guid> UpdateAsync(DesignationModel model)

@@ -1,6 +1,7 @@
 using AutoMapper;
 using Empo.BuildingBlocks.Infrastructure.Data;
 using Empo.EmployeeService.Application.AuthService;
+using Empo.EmployeeService.Application.AuthService.GetUserList;
 using Empo.EmployeeService.Application.AuthService.Intrfaces;
 using Empo.EmployeeService.Infrastructure.Data.Entities.User;
 using Microsoft.EntityFrameworkCore;
@@ -149,6 +150,78 @@ public class UserRepository : IUserService
         var user = await _dbContext.User.AsNoTracking().FirstOrDefaultAsync(x => x.Email == email);
         user.PasswordHash = HashedPassword;
         _dbContext.Update(user);
+        await _dbContext.SaveChangesAsync();
+        return true;
+    }
+
+    public async Task<UserListResponse> ListUsersAsync(UserListRequest request)
+    {
+        var query = _dbContext.User
+            .AsNoTracking()
+            .AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(request.Search))
+        {
+            string likeSearch = $"%{request.Search.Trim()}%";
+            query = query.Where(u =>
+                EF.Functions.Like(u.UserName, likeSearch) ||
+                EF.Functions.Like(u.Email, likeSearch) ||
+                (u.Employee != null && (
+                    EF.Functions.Like(u.Employee.FirstName, likeSearch) ||
+                    EF.Functions.Like(u.Employee.LastName, likeSearch))));
+        }
+
+        if (request.RoleId.HasValue && request.RoleId.Value != Guid.Empty)
+            query = query.Where(u => u.RoleId == request.RoleId.Value);
+
+        if (request.IsActive.HasValue)
+            query = query.Where(u => u.IsActive == request.IsActive.Value);
+
+        var totalRecords = await query.CountAsync();
+        var collection = await query
+            .OrderBy(u => u.UserName)
+            .Skip((request.PageNumber - 1) * request.PageSize)
+            .Take(request.PageSize)
+            .Select(u => new UserListItemModel
+            {
+                UserId = u.Id,
+                EmployeeId = u.EmployeeId,
+                EmployeeName = u.Employee != null
+                    ? (u.Employee.FirstName + " " + u.Employee.LastName).Trim()
+                    : u.UserName,
+                Email = u.Email,
+                UserName = u.UserName,
+                RoleId = u.RoleId,
+                RoleName = u.Role != null ? u.Role.Name : null,
+                IsActive = u.IsActive,
+                LastLoginAt = u.LastLoginAt
+            })
+            .ToListAsync();
+
+        return new UserListResponse
+        {
+            Collection = collection,
+            TotalRecords = totalRecords
+        };
+    }
+
+    public async Task<bool> UpdateUserStatusAsync(Guid userId, bool isActive)
+    {
+        var user = await _dbContext.User.FirstOrDefaultAsync(u => u.Id == userId);
+        if (user == null)
+            return false;
+
+        user.IsActive = isActive;
+
+        if (!isActive)
+        {
+            var tokens = await _dbContext.RefreshToken
+                .Where(t => t.UserId == userId)
+                .ToListAsync();
+            if (tokens.Count > 0)
+                _dbContext.RefreshToken.RemoveRange(tokens);
+        }
+
         await _dbContext.SaveChangesAsync();
         return true;
     }

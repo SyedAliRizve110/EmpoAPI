@@ -35,27 +35,34 @@ public class LeaveTypeRepository : ILeaveTypeService
 
     public async Task<GetLeaveTypeListResponse> ListAsync(GetLeaveTypeListRequest request)
     {
-        string likeSearch = $"%{request.search}%";
+        string likeSearch = $"%{request.search ?? string.Empty}%";
+        int pageNumber = request.PageNumber < 1 ? 1 : request.PageNumber;
+        int pageSize = request.PageSize < 1 ? 10 : request.PageSize;
 
-        var query = (from d in _dbContext.LeaveType
-                     where (
-                     EF.Functions.Like(d.Name, likeSearch)
-                     )
-                     select new LeaveTypeRequestModel
-                     {
-                         Id = d.Id,
-                         Name = d.Name,
-                         DefaultDaysPerYear = d.DefaultDaysPerYear,
-                         IsPaid = d.IsPaid,
-                         IsActive = d.IsActive,
-                     }).AsNoTracking().ToListAsync();
+        var query = from d in _dbContext.LeaveType
+                    where EF.Functions.Like(d.Name, likeSearch)
+                    orderby d.Name
+                    select new LeaveTypeRequestModel
+                    {
+                        Id = d.Id,
+                        Name = d.Name,
+                        DefaultDaysPerYear = d.DefaultDaysPerYear,
+                        IsPaid = d.IsPaid,
+                        IsActive = d.IsActive,
+                    };
 
-        var list = new GetLeaveTypeListResponse()
+        var totalRecords = await query.CountAsync();
+        var items = await query
+            .AsNoTracking()
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+
+        return new GetLeaveTypeListResponse()
         {
-            Collection = query.Result,
-            TotalRecords = query.Result.Count()
+            Collection = items,
+            TotalRecords = totalRecords
         };
-        return list;
     }
 
     public async Task<LeaveTypeDto> UpdateAsync(LeaveTypeRequestModel request)
@@ -94,5 +101,13 @@ public class LeaveTypeRepository : ILeaveTypeService
         entity!.IsActive = isActive;
         await _dbContext.SaveChangesAsync();
         return new LeaveTypeDto { Id = entity.Id };
+    }
+
+    public async Task<bool> IsLeaveTypeNameExistAsync(string name, Guid? excludeId = null)
+    {
+        var normalized = name.Trim().ToLower();
+        return await _dbContext.LeaveType
+            .AsNoTracking()
+            .AnyAsync(l => l.Name.ToLower() == normalized && (!excludeId.HasValue || l.Id != excludeId.Value));
     }
 }
