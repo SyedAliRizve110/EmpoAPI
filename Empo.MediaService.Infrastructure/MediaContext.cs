@@ -2,6 +2,7 @@
 using Empo.BuildingBlocks.Infrastructure.Data;
 using Empo.MediaService.Infrastructure.Data.Entities.Document;
 using Empo.MediaService.Infrastructure.Data.Entities.Media;
+using Empo.MediaService.Infrastructure.Data.Entities.ProfilePicture;
 using Empo.MediaService.Infrastructure.Database;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
@@ -15,8 +16,9 @@ public class MediaContext : DbContext
 {
     private readonly IUserContextService _userInfoProvider;
 
-    #region Media
+    #region Media, Profile Picture, Document
     public DbSet<DocumentEntity> Document { get; set; }
+    public DbSet<ProfilePictureEntity> ProfilePicture { get; set; }
     public DbSet<PostMediaEntity> PostMedia { get; set; }
     public DbSet<PostEntity> Post { get; set; }
     public DbSet<PostLikeEntity> PostLike { get; set; }

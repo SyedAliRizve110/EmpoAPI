@@ -6,6 +6,7 @@ using Empo.MediaService.Application.Media.CreatePost;
 using Empo.MediaService.Infrastructure.Data.Entities.Media;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
+using System.Reflection.Metadata;
 
 namespace Empo.MediaService.Infrastructure.Data.Services;
 
@@ -149,6 +150,13 @@ public class MediaService : IMediaService
             throw new ForbiddenException("You can only delete your own posts");
         post.IsDeleted = true;
         await _dbContext.SaveChangesAsync();
+        foreach (var old in post.Media)
+        {
+            if (!string.IsNullOrWhiteSpace(old.StorageKey))
+            {
+                try { await _storage.DeleteAsync(old.StorageKey); } catch { /* best-effort cleanup */ }
+            }
+        }
     }
 
     public async Task<List<CommentModel>> GetCommentsAsync(Guid postId)

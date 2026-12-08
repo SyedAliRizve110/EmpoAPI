@@ -3,6 +3,7 @@ using Empo.BuildingBlocks.Infrastructure.Configuration.UserConfiguration;
 using Empo.EmployeeService.Infrastructure.Data.Services;
 using Empo.MediaService.Application.EmployeeDocument;
 using Empo.MediaService.Application.Media;
+using Empo.MediaService.Application.ProfilePicture;
 using Empo.MediaService.Infrastructure.Data.Services;
 
 namespace Empo.MediaService.Api
@@ -34,6 +35,7 @@ namespace Empo.MediaService.Api
 
             //repo
             services.AddScoped<IEmployeeDocumentService, DocumentService>();
+            services.AddScoped<IProfilePictureService, ProfilePictureService>();
             return services;
         }
     }

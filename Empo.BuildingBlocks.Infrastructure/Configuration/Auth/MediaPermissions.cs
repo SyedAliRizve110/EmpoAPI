@@ -17,4 +17,8 @@ public class MediaPermissions
     public const string EmployeeDocumentGet = "Document.Get";
     public const string EmployeeDocumentDelete = "Document.Delete";
     #endregion
+
+    #region Profile Picture
+    public const string ProfilePictureUpload = "ProfilePicture.Upload";
+    #endregion
 }

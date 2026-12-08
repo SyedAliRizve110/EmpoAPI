@@ -232,6 +232,46 @@ namespace Empo.MediaService.Infrastructure.Migrations
                     b.ToTable("PostMedia", "media");
                 });
 
+            modelBuilder.Entity("Empo.MediaService.Infrastructure.Data.Entities.ProfilePicture.ProfilePictureEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("DateCreated")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("DateModifieed")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("EmployeeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<long>("FileSizeBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid>("ModifiedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("StorageKey")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Url")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ProfilePicture", "media");
+                });
+
             modelBuilder.Entity("Empo.MediaService.Infrastructure.Data.Entities.Media.PostCommentEntity", b =>
                 {
                     b.HasOne("Empo.MediaService.Infrastructure.Data.Entities.Media.PostEntity", "Post")
