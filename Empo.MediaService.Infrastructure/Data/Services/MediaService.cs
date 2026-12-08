@@ -57,6 +57,7 @@ public class MediaService : IMediaService
         {
             Id = comment.Id,
             UserId = comment.UserId,
+            EmployeeId = user?.EmployeeId,
             CommentedByName = user?.FullName ?? string.Empty,
             Text = comment.Text,
             CreatedAt = comment.DateCreated
@@ -112,6 +113,7 @@ public class MediaService : IMediaService
         {
             Id = post.Id,
             UserId = currentUserId,
+            EmployeeId = user?.EmployeeId,
             PostedByName = user?.FullName ?? string.Empty,
             Text = post.Text,
             Media = post.Media.Select(m => new PostMediaModel
@@ -178,7 +180,10 @@ public class MediaService : IMediaService
             foreach (var comment in comments)
             {
                 if (summaries.TryGetValue(comment.UserId, out var user))
+                {
+                    comment.EmployeeId = user.EmployeeId;
                     comment.CommentedByName = user.FullName;
+                }
             }
         }
 
@@ -220,7 +225,10 @@ public class MediaService : IMediaService
             foreach (var post in posts)
             {
                 if (summaries.TryGetValue(post.UserId, out var user))
+                {
+                    post.EmployeeId = user.EmployeeId;
                     post.PostedByName = user.FullName;
+                }
             }
         }
 
@@ -256,6 +264,7 @@ public class MediaService : IMediaService
         {
             Id = post.Id,
             UserId = post.UserId,
+            EmployeeId = user?.EmployeeId,
             PostedByName = user?.FullName ?? string.Empty,
             Text = post.Text,
             Media = post.Media
