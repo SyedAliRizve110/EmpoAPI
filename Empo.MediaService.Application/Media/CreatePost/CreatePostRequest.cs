@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http;
 
 namespace Empo.MediaService.Application.Media.CreatePost;
 
@@ -33,6 +33,7 @@ public class PostModel
 {
     public Guid Id { get; set; }
     public Guid UserId { get; set; }
+    public Guid? EmployeeId { get; set; }
     public string PostedByName { get; set; } = string.Empty;
     public string? Text { get; set; }
     public List<PostMediaModel> Media { get; set; } = new();
@@ -46,6 +47,7 @@ public class CommentModel
 {
     public Guid Id { get; set; }
     public Guid UserId { get; set; }
+    public Guid? EmployeeId { get; set; }
     public string CommentedByName { get; set; } = string.Empty;
     public string Text { get; set; } = string.Empty;
     public DateTime CreatedAt { get; set; }
