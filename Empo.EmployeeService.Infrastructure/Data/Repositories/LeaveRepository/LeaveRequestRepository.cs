@@ -38,6 +38,8 @@ public class LeaveRequestRepository : ILeaveRequestService
         BranchName = lr.Employee != null && lr.Employee.Branch != null ? lr.Employee.Branch.Name : null
     };
 
+    private static DateTime ToUtcDate(DateTime dt) => DateTime.SpecifyKind(dt.Date, DateTimeKind.Utc);
+
     public LeaveRequestRepository(EmployeeContext dbContext, IUserContextService userContextService)
     {
         _dbContext = dbContext;
@@ -50,8 +52,8 @@ public class LeaveRequestRepository : ILeaveRequestService
         {
             EmployeeId = employeeId,
             LeaveTypeId = request.LeaveTypeId,
-            StartDate = request.StartDate,
-            EndDate = request.EndDate,
+            StartDate = ToUtcDate(request.StartDate),
+            EndDate = ToUtcDate(request.EndDate),
             NumberOfDays = numberOfDays,
             Reason = request.Reason,
             Status = LeaveRequestStatus.Pending,
@@ -120,7 +122,7 @@ public class LeaveRequestRepository : ILeaveRequestService
 
     public async Task<List<LeaveRequestModel>> GetUpcomingByEmployeeIdAsync(Guid employeeId)
     {
-        var today = DateTime.UtcNow.Date;
+        var today = ToUtcDate(DateTime.UtcNow);
 
         var requests = await _dbContext.LeaveRequest
             .Include(lr => lr.LeaveType)
@@ -218,13 +220,13 @@ public class LeaveRequestRepository : ILeaveRequestService
 
         if (request.FromDate.HasValue)
         {
-            var from = request.FromDate.Value.Date;
+            var from = ToUtcDate(request.FromDate.Value);
             query = query.Where(lr => lr.EndDate.Date >= from);
         }
 
         if (request.ToDate.HasValue)
         {
-            var to = request.ToDate.Value.Date;
+            var to = ToUtcDate(request.ToDate.Value);
             query = query.Where(lr => lr.StartDate.Date <= to);
         }
 
@@ -270,8 +272,8 @@ public class LeaveRequestRepository : ILeaveRequestService
 
     public async Task<bool> HasOverlappingLeaveRequestAsync(Guid employeeId, DateTime startDate, DateTime endDate)
     {
-        var start = startDate.Date;
-        var end = endDate.Date;
+        var start = ToUtcDate(startDate);
+        var end = ToUtcDate(endDate);
 
         return await _dbContext.LeaveRequest.AnyAsync(lr =>
             lr.EmployeeId == employeeId &&
