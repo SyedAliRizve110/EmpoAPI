@@ -30,6 +30,11 @@ public static class DependencyInjection
     public static IServiceCollection AddInfrastructureServices(
         this IServiceCollection services,
         IConfiguration configuration
+        ) => services.AddEmployeeModule(configuration);
+
+    public static IServiceCollection AddEmployeeModule(
+        this IServiceCollection services,
+        IConfiguration configuration
         )
     {
         // Permission Authorization from BuildingBlocks
