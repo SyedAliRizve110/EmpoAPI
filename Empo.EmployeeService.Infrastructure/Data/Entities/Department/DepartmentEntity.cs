@@ -1,11 +1,11 @@
-﻿using Empo.BuildingBlocks.Infrastructure.Data;
+using Empo.BuildingBlocks.Infrastructure.Data;
 using Empo.EmployeeService.Infrastructure.Data.Entities.Employee;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Empo.EmployeeService.Infrastructure.Data.Entities.Department;
 
-public class DepartmentEntity : EntityBase
+public class DepartmentEntity : TenantEntityBase
 {
     [MaxLength(100)]
     public string Name { get; set; }

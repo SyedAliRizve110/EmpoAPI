@@ -1,10 +1,10 @@
-﻿using Empo.BuildingBlocks.Infrastructure.Data;
+using Empo.BuildingBlocks.Infrastructure.Data;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Empo.EmployeeService.Infrastructure.Data.Entities.Employee;
 
-public class EmployeeBankEntity : EntityBase
+public class EmployeeBankEntity : TenantEntityBase
 {
     [MaxLength(150)]
     public string BankName { get; set; }

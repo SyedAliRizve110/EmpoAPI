@@ -6,5 +6,7 @@ public interface IUserContextService
     Guid? GetEmployeeId();
     string GetEmail();
     string? GetRole();
+    Guid? GetTenantId();
+    string? GetCompanyName();
     bool HasPermission(string permission);
 }

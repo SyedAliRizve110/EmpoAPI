@@ -29,6 +29,7 @@ public class PermissionRepository : IPermissionService
     public async Task<List<string>> GetPermissionsForRoleAsync(Guid? roleId)
     {
         var permissionList = await _dbcontext.Role_Permission
+            .IgnoreQueryFilters()
             .Where(rp => rp.RoleId == roleId)
             .Select(rp => rp.Permission.Name)
             .AsNoTracking().ToListAsync();

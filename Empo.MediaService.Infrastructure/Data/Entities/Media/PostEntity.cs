@@ -1,8 +1,8 @@
-﻿using Empo.BuildingBlocks.Infrastructure.Data;
+using Empo.BuildingBlocks.Infrastructure.Data;
 
 namespace Empo.MediaService.Infrastructure.Data.Entities.Media;
 
-public class PostEntity : EntityBase
+public class PostEntity : TenantEntityBase
 {
     public Guid UserId { get; set; }
     public string? Text { get; set; }

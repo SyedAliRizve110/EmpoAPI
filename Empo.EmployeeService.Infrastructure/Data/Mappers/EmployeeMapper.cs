@@ -90,7 +90,11 @@ public class EmployeeMapper : Profile
 
         #region User
         CreateMap<RefreshTokenEntity, RefreshTokenModel>().ReverseMap();
-        CreateMap<UserEntity, UserModel>().ReverseMap();
+        CreateMap<UserEntity, UserModel>()
+            .ForMember(dest => dest.CompanyName, opt => opt.MapFrom(src => src.Tenant != null ? src.Tenant.Name : string.Empty))
+            .ForMember(dest => dest.IsSetupCompleted, opt => opt.MapFrom(src => src.Tenant != null ? src.Tenant.IsSetupCompleted : true))
+            .ReverseMap()
+            .ForMember(dest => dest.Tenant, opt => opt.Ignore());
         #endregion
 
         #region Role

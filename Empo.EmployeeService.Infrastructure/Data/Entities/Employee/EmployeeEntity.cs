@@ -1,4 +1,4 @@
-﻿using Empo.BuildingBlocks.Infrastructure.Data;
+using Empo.BuildingBlocks.Infrastructure.Data;
 using Empo.EmployeeService.Application.Enums;
 using Empo.EmployeeService.Infrastructure.Data.Entities.Branch;
 using Empo.EmployeeService.Infrastructure.Data.Entities.CommonEntity;
@@ -12,7 +12,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Empo.EmployeeService.Infrastructure.Data.Entities.Employee;
 
-public class EmployeeEntity : EntityBase
+public class EmployeeEntity : TenantEntityBase
 {
     [MaxLength(100)]
     public string FirstName { get; set; }

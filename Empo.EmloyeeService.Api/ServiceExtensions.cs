@@ -60,10 +60,11 @@ public static class ServiceExtensions
             context.SaveChanges();
         }
 
-        if (!context.Role.Any(r => r.Id == Constants.AdminRoleId))
+        if (!context.Role.IgnoreQueryFilters().Any(r => r.Id == Constants.AdminRoleId))
             return;
 
         var existingAdminPermissionIds = context.Role_Permission
+            .IgnoreQueryFilters()
             .AsNoTracking()
             .Where(rp => rp.RoleId == Constants.AdminRoleId)
             .Select(rp => rp.PermissionId)
@@ -78,6 +79,7 @@ public static class ServiceExtensions
                 newAdminMappings.Add(new Role_PermissionEntity
                 {
                     Id = Guid.NewGuid(),
+                    TenantId = Constants.DefaultTenantId,
                     RoleId = Constants.AdminRoleId,
                     PermissionId = permissionId
                 });

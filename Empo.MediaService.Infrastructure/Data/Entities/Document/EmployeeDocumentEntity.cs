@@ -1,9 +1,9 @@
-﻿using Empo.BuildingBlocks.Infrastructure.Data;
+using Empo.BuildingBlocks.Infrastructure.Data;
 using Empo.MediaService.Application.Enums;
 
 namespace Empo.MediaService.Infrastructure.Data.Entities.Document;
 
-public class DocumentEntity : EntityBase
+public class DocumentEntity : TenantEntityBase
 {
     public Guid EmployeeId { get; set; }
     public DocumentType DocumentType { get; set; }

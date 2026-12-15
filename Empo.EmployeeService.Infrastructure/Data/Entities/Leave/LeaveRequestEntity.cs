@@ -1,11 +1,11 @@
-﻿using Empo.BuildingBlocks.Infrastructure.Data;
+using Empo.BuildingBlocks.Infrastructure.Data;
 using Empo.EmployeeService.Application.Enums;
 using Empo.EmployeeService.Infrastructure.Data.Entities.Employee;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Empo.EmployeeService.Infrastructure.Data.Entities.Leave;
 
-public class LeaveRequestEntity : EntityBase
+public class LeaveRequestEntity : TenantEntityBase
 {
     public DateTime StartDate { get; set; }
     public DateTime EndDate { get; set; }
