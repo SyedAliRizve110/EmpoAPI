@@ -54,7 +54,6 @@ public class EmployeeRepository : IEmployeeService
         employeeEntity.Email = request.Email;
         employeeEntity.DateOfBirth = request.DateOfBirth;
         employeeEntity.EmployeeRole = request.EmployeeRole;
-        employeeEntity.IsActive = request.IsActive;
 
         await UpsertAddressAsync(employeeEntity, request.Address);
         await UpsertPhoneAsync(employeeEntity, request.Phone);
