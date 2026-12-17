@@ -43,6 +43,7 @@ public class EmployeeContext : DbContext
     public DbSet<UserEntity> User { get; set; }
     public DbSet<RefreshTokenEntity> RefreshToken { get; set; }
     public DbSet<PasswordResetOtpEntity> PasswordResetOtp { get; set; }
+    public DbSet<EmailVerificationOtpEntity> EmailVerificationOtp { get; set; }
 
     //Role and Permission
     public DbSet<RoleEntity> Role { get; set; }
@@ -78,6 +79,9 @@ public class EmployeeContext : DbContext
         modelBuilder.Entity<UserEntity>()
             .HasIndex(u => u.Email)
             .IsUnique();
+
+        modelBuilder.Entity<EmailVerificationOtpEntity>()
+            .HasIndex(o => o.Email);
 
         ApplyTenantFilter(modelBuilder);
         modelBuilder.SeedDataBase();

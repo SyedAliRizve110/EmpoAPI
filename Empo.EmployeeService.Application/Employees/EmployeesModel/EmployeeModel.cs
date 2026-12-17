@@ -19,8 +19,8 @@ public class EmployeeModel
     public DateOnly DateOfBirth { get; set; }
     public bool IsActive { get; set; }
     public EmployeeRoleEnum EmployeeRole { get; set; }
-    public Guid AddressId { get; set; }
-    public AddressModel Address { get; set; }
+    public Guid? AddressId { get; set; }
+    public AddressModel? Address { get; set; }
    // public ICollection<EmployeeAttendanceModel> EmployeeAttendance { get; set; }
-    public EmployeePhoneModel Phone { get; set; }
+    public EmployeePhoneModel? Phone { get; set; }
 }

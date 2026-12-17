@@ -21,4 +21,5 @@ public interface IRoleService
     Task<Guid> AssignUserRole(AssignUserRoleRequest request);
     Task<Guid> RevokePermission(RevokePermissionRequest request);
     Task<Guid> SyncPermissionsAsync(Guid roleId, List<Guid> permissionIds);
+    Task<Guid?> GetDefaultEmployeeRoleIdAsync();
 }

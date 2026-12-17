@@ -26,9 +26,9 @@ public class EmployeeEntity : TenantEntityBase
     public DateOnly DateOfBirth { get; set; }
     public bool IsActive { get; set; }
     public EmployeeRoleEnum EmployeeRole { get; set; }
-    public Guid AddressId { get; set; }
+    public Guid? AddressId { get; set; }
     [ForeignKey(nameof(AddressId))]
-    public AddressEntity Address { get; set; }
+    public AddressEntity? Address { get; set; }
 
     public ICollection<EmployeeAttendanceEntity>? Attendance { get; set; }
     public EmployeePhoneEntity Phone { get; set; }

@@ -18,6 +18,7 @@ public class UserModel
     public string PhoneNumber { get; set; }
     public bool PhoneNumberConfirmed { get; set; }
     public bool IsActive { get; set; } = true;
+    public bool IsTenantOwner { get; set; }
     public DateTime? LastLoginAt { get; set; }
     public Guid? RoleId { get; set; }
     public RoleModel Role { get; set; }

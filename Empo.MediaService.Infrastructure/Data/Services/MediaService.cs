@@ -1,4 +1,5 @@
 using Empo.BuildingBlocks.Infrastructure.Configuration.ExceptionModel;
+using Empo.BuildingBlocks.Infrastructure.Configuration.UserConfiguration;
 using Empo.EmployeeService.Infrastructure.Data.Services;
 using Empo.MediaService.Application.Enums;
 using Empo.MediaService.Application.Media;
@@ -15,6 +16,7 @@ public class MediaService : IMediaService
     private readonly MediaContext _dbContext;
     private readonly IFileStorageService _storage;
     private readonly IEmployeeDirectoryClient _employeeDirectory;
+    private readonly IUserContextService _userContext;
 
     private const string MediaContainer = "post-media";
     private const long MaxFileSizeBytes = 50 * 1024 * 1024;
@@ -24,11 +26,13 @@ public class MediaService : IMediaService
     public MediaService(
         MediaContext dbContext,
         IFileStorageService storage,
-        IEmployeeDirectoryClient employeeDirectory)
+        IEmployeeDirectoryClient employeeDirectory,
+        IUserContextService userContext)
     {
         _dbContext = dbContext;
         _storage = storage;
         _employeeDirectory = employeeDirectory;
+        _userContext = userContext;
     }
     public async Task<CommentModel> AddCommentAsync(CreateCommentRequest request, Guid postId, Guid currentUserId)
     {
@@ -87,7 +91,8 @@ public class MediaService : IMediaService
                     : throw new BadRequestException($"File type '{file.ContentType}' is not allowed.");
 
                 await using var stream = file.OpenReadStream();
-                var stored = await _storage.SaveAsync(stream, file.FileName, file.ContentType, MediaContainer);
+                var tenantPrefix = _userContext.GetTenantId()?.ToString("N") ?? "default";
+                var stored = await _storage.SaveAsync(stream, file.FileName, file.ContentType, $"{tenantPrefix}/{MediaContainer}");
 
                 post.Media.Add(new PostMediaEntity
                 {

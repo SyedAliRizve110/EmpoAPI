@@ -6,6 +6,7 @@ using Empo.EmployeeService.Application.Employees.EmployeesModel;
 using Empo.EmployeeService.Application.Employees.GetEmployeeList;
 using Empo.EmployeeService.Application.Employees.ServiceInterface;
 using Empo.EmployeeService.Application.Employees.UserSummaries;
+using Empo.EmployeeService.Infrastructure.Data.Entities.CommonEntity;
 using Empo.EmployeeService.Infrastructure.Data.Entities.Employee;
 using Microsoft.EntityFrameworkCore;
 
@@ -45,22 +46,68 @@ public class EmployeeRepository : IEmployeeService
             .Include(e => e.Phone)
             .FirstOrDefaultAsync(e => e.Id == request.Id);
 
-        _mapper.Map(request, employeeEntity!);
+        if (employeeEntity == null)
+            return Guid.Empty;
+
+        employeeEntity.FirstName = request.FirstName;
+        employeeEntity.LastName = request.LastName;
+        employeeEntity.Email = request.Email;
+        employeeEntity.DateOfBirth = request.DateOfBirth;
+        employeeEntity.EmployeeRole = request.EmployeeRole;
+        employeeEntity.IsActive = request.IsActive;
+
+        await UpsertAddressAsync(employeeEntity, request.Address);
+        await UpsertPhoneAsync(employeeEntity, request.Phone);
 
         await _dbContext.SaveChangesAsync();
-        return employeeEntity!.Id;
+        return employeeEntity.Id;
     }
+
+    private async Task UpsertAddressAsync(EmployeeEntity employeeEntity, AddressModel? address)
+    {
+        if (address == null)
+            return;
+
+        if (employeeEntity.Address == null)
+        {
+            var newAddress = new AddressEntity { Id = Guid.NewGuid() };
+            await _dbContext.Address.AddAsync(newAddress);
+            employeeEntity.Address = newAddress;
+            employeeEntity.AddressId = newAddress.Id;
+        }
+
+        employeeEntity.Address.Address1 = address.Address1 ?? string.Empty;
+        employeeEntity.Address.Address2 = address.Address2 ?? string.Empty;
+        employeeEntity.Address.City = address.City ?? string.Empty;
+        employeeEntity.Address.State = address.State ?? string.Empty;
+        employeeEntity.Address.ZipCode = address.ZipCode ?? string.Empty;
+        employeeEntity.Address.Country = address.Country ?? string.Empty;
+    }
+
+    private async Task UpsertPhoneAsync(EmployeeEntity employeeEntity, EmployeePhoneModel? phone)
+    {
+        if (phone == null)
+            return;
+
+        if (employeeEntity.Phone == null)
+        {
+            var newPhone = new EmployeePhoneEntity
+            {
+                Id = Guid.NewGuid(),
+                EmployeeId = employeeEntity.Id
+            };
+            await _dbContext.Phone.AddAsync(newPhone);
+            employeeEntity.Phone = newPhone;
+        }
+
+        employeeEntity.Phone.CountryCode = phone.CountryCode ?? string.Empty;
+        employeeEntity.Phone.Number = phone.Number ?? string.Empty;
+    }
+
     public async Task<bool> IsEmployeeEmailExistsAsync(string email)
     {
-        var employeeEntity = await _dbSet.FirstOrDefaultAsync(e => e.Email == email);
-        if (employeeEntity == null)
-        {
-            return false;
-        }
-        else
-        {
-            return true;
-        }
+        var normalizedEmail = (email ?? string.Empty).Trim().ToLower();
+        return await _dbSet.AnyAsync(e => e.Email.ToLower() == normalizedEmail);
     }
 
     public async Task<EmployeeListModel> GetEmployeeDetails(Guid employeeId)

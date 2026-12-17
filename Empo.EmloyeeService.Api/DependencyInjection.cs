@@ -15,6 +15,7 @@ using Empo.EmployeeService.Application.Leaves.LeaveBalance;
 using Empo.EmployeeService.Application.Leaves.LeaveRequest;
 using Empo.EmployeeService.Application.Leaves.LeaveType;
 using Empo.EmployeeService.Application.Notification;
+using Empo.EmployeeService.Application.Tenant.ServiceInterface;
 using Empo.EmployeeService.Infrastructure.Data.EmailTemplate;
 using Empo.EmployeeService.Infrastructure.Data.Entities.User;
 using Empo.EmployeeService.Infrastructure.Data.Repositories;
@@ -65,6 +66,7 @@ public static class DependencyInjection
         services.AddScoped<ILeaveBalanceService, LeaveBalanceRepository>();
         services.AddScoped<ILeaveRequestService, LeaveRequestRepository>();
         services.AddScoped<IHolidayService, HolidayRepository>();
+        services.AddScoped<ITenantService, TenantRepository>();
         return services;
     }
 }

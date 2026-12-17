@@ -1,4 +1,5 @@
-﻿using Empo.BuildingBlocks.Infrastructure.Configuration.ExceptionModel;
+using Empo.BuildingBlocks.Infrastructure.Configuration.ExceptionModel;
+using Empo.BuildingBlocks.Infrastructure.Configuration.UserConfiguration;
 using Empo.EmployeeService.Infrastructure.Data.Services;
 using Empo.MediaService.Application.EmployeeDocument;
 using Empo.MediaService.Application.EmployeeDocument.UploadDocument;
@@ -12,6 +13,7 @@ public class DocumentService : IEmployeeDocumentService
 {
     private readonly MediaContext _dbContext;
     private readonly IFileStorageService _storage;
+    private readonly IUserContextService _userContext;
 
     private const string DocumentContainer = "employee-documents";
     private const long MaxFileSizeBytes = 10 * 1024 * 1024;
@@ -22,10 +24,11 @@ public class DocumentService : IEmployeeDocumentService
         "application/msword",
         "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
     };
-    public DocumentService(MediaContext dbContext, IFileStorageService storage)
+    public DocumentService(MediaContext dbContext, IFileStorageService storage, IUserContextService userContext)
     {
         _dbContext = dbContext;
         _storage = storage;
+        _userContext = userContext;
     }
 
     public async Task<DocumentModel> UploadAsync(Guid employeeId, UploadEmployeeDocumentRequest request, Guid uploadedByUserId)
@@ -40,7 +43,8 @@ public class DocumentService : IEmployeeDocumentService
             throw new BadRequestException($"'{request.DocumentType}' is not a valid document type.");
 
         await using var stream = request.File.OpenReadStream();
-        var stored = await _storage.SaveAsync(stream, request.File.FileName, request.File.ContentType, DocumentContainer);
+        var tenantPrefix = _userContext.GetTenantId()?.ToString("N") ?? "default";
+        var stored = await _storage.SaveAsync(stream, request.File.FileName, request.File.ContentType, $"{tenantPrefix}/{DocumentContainer}");
 
         var document = new DocumentEntity
         {

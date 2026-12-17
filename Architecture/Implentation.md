@@ -159,3 +159,26 @@ These items develop simultaneously with `JustFlowWeb` UI phases and sync cleanly
 - **Attendance Regularization Request & Approval Workflow:**
   - Employee submits a regularization request (`POST api/attendence/regularize`) to add/update `ClockInTime` / `ClockOutTime` for a date with a reason.
   - Manager / HR / Admin reviews pending requests (`GET api/attendence/regularize/pending`) and approves/rejects (`PATCH api/attendence/regularize/{requestId}/approve` or `reject`), updating the underlying `EmployeeAttendanceEntity` and recalculating `WorkedHours` on approval.
+
+---
+
+## Backlog TODOs — Remove `EmployeeRoleEnum` & Hardcoded `"Employee"` Role Fallback *(Deferred)*
+
+> Tracked for implementation after current multi-tenant testing & error checks.
+
+### Backend (`EmpoAPI`)
+- [ ] **Remove `EmployeeRoleEnum` from Entity, Models, Requests & Repositories:**
+  - Drop `EmployeeRole` from [EmployeeEntity.cs](file:///c:/Users/aliri/source/repos/EmpoAPI/Empo.EmployeeService.Infrastructure/Data/Entities/Employee/EmployeeEntity.cs), [CreateEmployeeRequestModel.cs](file:///c:/Users/aliri/source/repos/EmpoAPI/Empo.EmployeeService.Application/Employees/CreateEmployee/CreateEmployeeRequestModel.cs), [EmployeeModel.cs](file:///c:/Users/aliri/source/repos/EmpoAPI/Empo.EmployeeService.Application/Employees/EmployeesModel/EmployeeModel.cs), [EmployeeRepository.cs](file:///c:/Users/aliri/source/repos/EmpoAPI/Empo.EmployeeService.Infrastructure/Data/Repositories/EmployeeRepository.cs), and [TenantRepository.cs](file:///c:/Users/aliri/source/repos/EmpoAPI/Empo.EmployeeService.Infrastructure/Data/Repositories/TenantRepository.cs) (and check `EmployeeMapper` / `UpdateEmployee`).
+  - Remove unused `EmployeeRoleEnum` enum files (`Empo.EmployeeService.Application/Enums/EmployeeRoleEnum.cs` & `Empo.EmployeeService.Domain/Employee/Enums/EmployeeRoleEnum.cs`).
+  - Add EF Core migration to drop the `EmployeeRole` column from `Employee`.
+- [ ] **Require explicit `RoleId` on Employee & User creation (remove hardcoded `"Employee"` fallback):**
+  - Add `[Required] public Guid RoleId { get; set; }` to `CreateEmployeeRequestModel.cs`.
+  - In [CreateEmployeeCommandHandler.cs](file:///c:/Users/aliri/source/repos/EmpoAPI/Empo.EmployeeService.Application/Employees/CreateEmployee/CreateEmployeeCommandHandler.cs): validate `RoleId != Guid.Empty` and verify the role exists and `role.IsActive` via `IRoleService.GetAsync` **before** calling `_service.AddEmployee(request)` (prevents creating an `Employee` row without a `User` row), then pass `RoleId` in `CreateUserCommand`.
+  - In [CreateUserCommandHandler.cs](file:///c:/Users/aliri/source/repos/EmpoAPI/Empo.EmployeeService.Application/AuthService/CreateUser/CreateUserCommandHandler.cs): require non-empty `RoleId` (throw `BadRequestException` if missing/empty, check `role.IsActive`), and remove `GetDefaultEmployeeRoleIdAsync()`.
+  - Remove `GetDefaultEmployeeRoleIdAsync()` from `IRoleService` and [RoleRepository.cs](file:///c:/Users/aliri/source/repos/EmpoAPI/Empo.EmployeeService.Infrastructure/Data/Repositories/AuthRepository/RoleRepository.cs).
+- [ ] **Ensure `Role.List` access for HR / Employee Creators:**
+  - `POST /api/role/list` in [RoleController.cs](file:///c:/Users/aliri/source/repos/EmpoAPI/Empo.EmloyeeService.Api/Controllers/RoleController.cs) requires `Permissions.RoleList` (`"Role.List"`). Any HR role configured with `Employee.Create` must also include `Role.List` so it can populate the role dropdown.
+
+### Frontend (`JustFlowWeb`)
+- [ ] Switch `CreateEmployeeDrawer.jsx` from `employeeRole` to a `roleId` dropdown populated via `POST /api/role/list` (gated on `Role.List` permission).
+- [ ] Remove `EmployeeRoleEnum` / `EMPLOYEE_ROLE_LABELS` from `src/shared/lib/enums.js`, `src/features/employees/components/OverviewTab.jsx`, and `src/features/employees/components/ProfileHeaderCard.jsx`.

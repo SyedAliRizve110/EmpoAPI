@@ -138,13 +138,14 @@ public class UserRepository : IUserService
 
     public async Task<UserModel?> GetByEmailAsync(string email)
     {
+        var normalizedEmail = (email ?? string.Empty).Trim().ToLower();
         var user = await _dbContext.User
             .IgnoreQueryFilters()
             .Include(x => x.Employee)
             .Include(x => x.Role)
             .Include(x => x.Tenant)
             .AsNoTracking()
-            .FirstOrDefaultAsync(x => x.Email == email);
+            .FirstOrDefaultAsync(x => x.Email.ToLower() == normalizedEmail);
         var userModel = _mapper.Map<UserModel>(user);
         return userModel;
     }
@@ -222,6 +223,9 @@ public class UserRepository : IUserService
         var user = await _dbContext.User.FirstOrDefaultAsync(u => u.Id == userId);
         if (user == null)
             return false;
+
+        if (!isActive && (user.IsTenantOwner || user.Id == Constants.AdminUserId))
+            throw new Empo.BuildingBlocks.Infrastructure.Configuration.ExceptionModel.ForbiddenException("The primary workspace owner account cannot be deactivated.");
 
         user.IsActive = isActive;
 

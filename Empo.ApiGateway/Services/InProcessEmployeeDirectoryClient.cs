@@ -1,3 +1,4 @@
+using Empo.BuildingBlocks.Infrastructure.Configuration.UserConfiguration;
 using Empo.EmployeeService.Application.Employees.ServiceInterface;
 using Empo.MediaService.Application.Media;
 using Microsoft.Extensions.Caching.Memory;
@@ -13,15 +14,18 @@ public class InProcessEmployeeDirectoryClient : IEmployeeDirectoryClient
     private readonly IEmployeeService _employeeService;
     private readonly IMemoryCache _cache;
     private readonly IConfiguration _configuration;
+    private readonly IUserContextService _userContextService;
 
     public InProcessEmployeeDirectoryClient(
         IEmployeeService employeeService,
         IMemoryCache cache,
-        IConfiguration configuration)
+        IConfiguration configuration,
+        IUserContextService userContextService)
     {
         _employeeService = employeeService;
         _cache = cache;
         _configuration = configuration;
+        _userContextService = userContextService;
     }
 
     public async Task<Dictionary<Guid, UserSummaryDto>> GetUserSummariesAsync(
@@ -37,10 +41,11 @@ public class InProcessEmployeeDirectoryClient : IEmployeeDirectoryClient
         if (distinctIds.Count == 0)
             return result;
 
+        var tenantId = _userContextService.GetTenantId() ?? Guid.Empty;
         var missingIds = new List<Guid>();
         foreach (var id in distinctIds)
         {
-            if (_cache.TryGetValue(GetCacheKey(id), out UserSummaryDto? cached) && cached != null)
+            if (_cache.TryGetValue(GetCacheKey(tenantId, id), out UserSummaryDto? cached) && cached != null)
             {
                 result[id] = cached;
             }
@@ -66,7 +71,7 @@ public class InProcessEmployeeDirectoryClient : IEmployeeDirectoryClient
                 Email = item.Email
             };
 
-            _cache.Set(GetCacheKey(dto.UserId), dto, new MemoryCacheEntryOptions
+            _cache.Set(GetCacheKey(tenantId, dto.UserId), dto, new MemoryCacheEntryOptions
             {
                 SlidingExpiration = TimeSpan.FromMinutes(cacheMinutes),
                 AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(cacheMinutes * 3)
@@ -78,5 +83,5 @@ public class InProcessEmployeeDirectoryClient : IEmployeeDirectoryClient
         return result;
     }
 
-    private static string GetCacheKey(Guid userId) => $"user-summary:{userId:D}";
+    private static string GetCacheKey(Guid tenantId, Guid userId) => $"user-summary:{tenantId:D}:{userId:D}";
 }

@@ -208,4 +208,13 @@ public class RoleRepository : IRoleService
         await _dbContext.SaveChangesAsync();
         return role.Id;
     }
+
+    public async Task<Guid?> GetDefaultEmployeeRoleIdAsync()
+    {
+        return await _dbContext.Role
+            .AsNoTracking()
+            .Where(r => r.IsActive && r.Name == "Employee")
+            .Select(r => (Guid?)r.Id)
+            .FirstOrDefaultAsync();
+    }
 }

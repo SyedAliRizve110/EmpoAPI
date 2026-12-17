@@ -74,7 +74,9 @@ public class CreateUserCommandHandler : ICommandHandler<CreateUserCommand, Guid>
             throw new AlreadyExistsException("User", "email", request.Email);
         }
 
-        var roleId = request.RoleId ?? Constants.EmployeeRoleId;
+        var roleId = request.RoleId
+            ?? await _roleService.GetDefaultEmployeeRoleIdAsync()
+            ?? throw new NotFoundException("Role", "Employee");
         var role = await _roleService.GetAsync(roleId);
         if (role == null)
         {
