@@ -53,7 +53,6 @@ public class EmployeeRepository : IEmployeeService
         employeeEntity.LastName = request.LastName;
         employeeEntity.Email = request.Email;
         employeeEntity.DateOfBirth = request.DateOfBirth;
-        employeeEntity.EmployeeRole = request.EmployeeRole;
 
         await UpsertAddressAsync(employeeEntity, request.Address);
         await UpsertPhoneAsync(employeeEntity, request.Phone);
@@ -122,7 +121,6 @@ public class EmployeeRepository : IEmployeeService
                 Email = v.Email,
                 DateOfBirth = v.DateOfBirth,
                 IsActive = v.IsActive,
-                EmployeeRole = v.EmployeeRole,
                 AddressId = v.AddressId,
                 DepartmentId = v.DepartmentId,
                 DepartmentName = v.Department != null ? v.Department.Name : null,
@@ -198,7 +196,6 @@ public class EmployeeRepository : IEmployeeService
                 Email = v.Email,
                 DateOfBirth = v.DateOfBirth,
                 IsActive = v.IsActive,
-                EmployeeRole = v.EmployeeRole,
                 AddressId = v.AddressId,
                 DepartmentId = v.DepartmentId,
                 DepartmentName = v.Department != null ? v.Department.Name : null,
@@ -308,7 +305,6 @@ public class EmployeeRepository : IEmployeeService
                 Email = v.Email,
                 DateOfBirth = v.DateOfBirth,
                 IsActive = v.IsActive,
-                EmployeeRole = v.EmployeeRole,
                 AddressId = v.AddressId,
                 DepartmentId = v.DepartmentId,
                 DepartmentName = v.Department != null ? v.Department.Name : null,

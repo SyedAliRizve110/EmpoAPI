@@ -42,21 +42,27 @@ public class CreateEmployeeCommandHandler : ICommandHandler<CreateEmployeeComman
         request.LastName = (request.LastName ?? string.Empty).Trim();
         request.Email = normalizedEmail;
 
+        if (request.RoleId == Guid.Empty)
+            throw new BadRequestException("RoleId is required.");
+
         if (await _service.IsEmployeeEmailExistsAsync(normalizedEmail))
             throw new AlreadyExistsException("Employee", "email", normalizedEmail);
 
         if (await _userService.GetByEmailAsync(normalizedEmail) != null)
             throw new AlreadyExistsException("User", "email", normalizedEmail);
 
-        var defaultRoleId = await _roleService.GetDefaultEmployeeRoleIdAsync()
-            ?? throw new NotFoundException("Role", "Employee");
+        var role = await _roleService.GetAsync(request.RoleId);
+        if (role == null)
+            throw new NotFoundException("Role", request.RoleId);
+        if (!role.IsActive)
+            throw new BadRequestException("Selected role is inactive.");
 
         var empId = await _service.AddEmployee(request);
 
         await _mediator.Send(CreateUserCommand.Create(new UserModel
         {
             EmployeeId = empId,
-            RoleId = defaultRoleId,
+            RoleId = request.RoleId,
             Email = normalizedEmail,
             UserName = normalizedEmail,
             PhoneNumber = request.Phone?.Number

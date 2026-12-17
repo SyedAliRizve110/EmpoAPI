@@ -74,13 +74,20 @@ public class CreateUserCommandHandler : ICommandHandler<CreateUserCommand, Guid>
             throw new AlreadyExistsException("User", "email", request.Email);
         }
 
-        var roleId = request.RoleId
-            ?? await _roleService.GetDefaultEmployeeRoleIdAsync()
-            ?? throw new NotFoundException("Role", "Employee");
+        if (!request.RoleId.HasValue || request.RoleId.Value == Guid.Empty)
+        {
+            throw new BadRequestException("RoleId is required.");
+        }
+
+        var roleId = request.RoleId.Value;
         var role = await _roleService.GetAsync(roleId);
         if (role == null)
         {
             throw new NotFoundException("Role", roleId);
+        }
+        if (!role.IsActive)
+        {
+            throw new BadRequestException("Selected role is inactive.");
         }
 
         var temporaryPassword = await RandomPasswordGenerator.RandomPassword();

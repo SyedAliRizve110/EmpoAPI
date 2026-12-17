@@ -1,7 +1,6 @@
 using Empo.BuildingBlocks.Infrastructure.Configuration.Auth;
 using Empo.EmployeeService.Application.AuthService;
 using Empo.EmployeeService.Application.Employees.EmployeesModel;
-using Empo.EmployeeService.Application.Enums;
 using Empo.EmployeeService.Application.Tenant.Models;
 using Empo.EmployeeService.Application.Tenant.ServiceInterface;
 using Empo.EmployeeService.Application.Tenant.UpdateCurrentTenant;
@@ -172,7 +171,6 @@ public class TenantRepository : ITenantService
             LastName = workspace.AdminLastName,
             Email = workspace.Email,
             IsActive = true,
-            EmployeeRole = EmployeeRoleEnum.Admin,
             AddressId = null
         };
         await _dbContext.Employee.AddAsync(employee, cancellationToken);
