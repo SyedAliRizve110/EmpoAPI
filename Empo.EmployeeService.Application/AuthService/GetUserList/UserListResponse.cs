@@ -16,5 +16,6 @@ public class UserListItemModel
     public Guid? RoleId { get; set; }
     public string? RoleName { get; set; }
     public bool IsActive { get; set; }
+    public bool IsTenantOwner { get; set; }
     public DateTime? LastLoginAt { get; set; }
 }

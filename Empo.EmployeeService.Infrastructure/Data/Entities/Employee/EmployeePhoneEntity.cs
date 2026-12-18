@@ -1,10 +1,10 @@
-﻿using Empo.BuildingBlocks.Infrastructure.Data;
+using Empo.BuildingBlocks.Infrastructure.Data;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Empo.EmployeeService.Infrastructure.Data.Entities.Employee;
 
-public class EmployeePhoneEntity : EntityBase
+public class EmployeePhoneEntity : TenantEntityBase
 {
     [MaxLength(3)]
     public string CountryCode { get; set; }

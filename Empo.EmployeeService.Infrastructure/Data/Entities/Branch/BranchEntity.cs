@@ -1,4 +1,4 @@
-﻿using Empo.BuildingBlocks.Infrastructure.Data;
+using Empo.BuildingBlocks.Infrastructure.Data;
 using Empo.EmployeeService.Infrastructure.Data.Entities.CommonEntity;
 using Empo.EmployeeService.Infrastructure.Data.Entities.Employee;
 using System.ComponentModel.DataAnnotations;
@@ -6,7 +6,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Empo.EmployeeService.Infrastructure.Data.Entities.Branch;
 
-public class BranchEntity : EntityBase
+public class BranchEntity : TenantEntityBase
 {
     [MaxLength(200)]
     public string Name { get; set; }

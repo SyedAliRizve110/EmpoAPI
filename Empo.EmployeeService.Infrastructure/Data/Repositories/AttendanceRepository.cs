@@ -230,7 +230,8 @@ public class AttendanceRepository : IAttendanceService
             return 0d;
         }), 2);
 
-        var missedClockOuts = sessions.Count(s => s.Date < today && s.Status == AttendanceSessionStatus.Active);
+        var missedClockOuts = sessions.Count(s =>
+            s.IsAutoClockedOut || (s.Date < today && s.Status == AttendanceSessionStatus.Active));
 
         var monthStartDt = monthStart.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
         var monthEndDt = monthEnd.ToDateTime(TimeOnly.MaxValue, DateTimeKind.Utc);

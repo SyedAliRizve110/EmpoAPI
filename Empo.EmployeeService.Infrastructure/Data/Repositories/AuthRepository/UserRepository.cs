@@ -85,10 +85,13 @@ public class UserRepository : IUserService
     public async Task<RefreshTokenModel?> GetRefreshTokenAsync(string token)
     {
         var entity = await _dbContext.RefreshToken
+            .IgnoreQueryFilters()
             .Include(rt => rt.User)
                 .ThenInclude(u => u.Role)
             .Include(rt => rt.User)
                 .ThenInclude(u => u.Employee)
+            .Include(rt => rt.User)
+                .ThenInclude(u => u.Tenant)
             .AsNoTracking()
             .FirstOrDefaultAsync(rt => rt.Token == token);
         return _mapper.Map<RefreshTokenModel?>(entity);
@@ -96,7 +99,9 @@ public class UserRepository : IUserService
 
     public async Task RemoveRefreshTokenAsync(Guid tokenId)
     {
-        var entity = await _dbContext.RefreshToken.FirstOrDefaultAsync(rt => rt.Id == tokenId);
+        var entity = await _dbContext.RefreshToken
+            .IgnoreQueryFilters()
+            .FirstOrDefaultAsync(rt => rt.Id == tokenId);
         if (entity != null)
         {
             _dbContext.RefreshToken.Remove(entity);
@@ -122,8 +127,10 @@ public class UserRepository : IUserService
     public async Task<UserModel?> GetByIdAsync(Guid userId)
     {
         var user = await _dbContext.User
+            .IgnoreQueryFilters()
             .Include(x => x.Employee)
             .Include(x => x.Role)
+            .Include(x => x.Tenant)
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.Id == userId);
         return _mapper.Map<UserModel?>(user);
@@ -131,11 +138,14 @@ public class UserRepository : IUserService
 
     public async Task<UserModel?> GetByEmailAsync(string email)
     {
+        var normalizedEmail = (email ?? string.Empty).Trim().ToLower();
         var user = await _dbContext.User
+            .IgnoreQueryFilters()
             .Include(x => x.Employee)
             .Include(x => x.Role)
+            .Include(x => x.Tenant)
             .AsNoTracking()
-            .FirstOrDefaultAsync(x => x.Email == email);
+            .FirstOrDefaultAsync(x => x.Email.ToLower() == normalizedEmail);
         var userModel = _mapper.Map<UserModel>(user);
         return userModel;
     }
@@ -147,7 +157,10 @@ public class UserRepository : IUserService
 
     public async Task<bool> UpdatePasswordAsync(string email, string HashedPassword)
     {
-        var user = await _dbContext.User.AsNoTracking().FirstOrDefaultAsync(x => x.Email == email);
+        var user = await _dbContext.User
+            .IgnoreQueryFilters()
+            .AsNoTracking()
+            .FirstOrDefaultAsync(x => x.Email == email);
         user.PasswordHash = HashedPassword;
         _dbContext.Update(user);
         await _dbContext.SaveChangesAsync();
@@ -194,6 +207,7 @@ public class UserRepository : IUserService
                 RoleId = u.RoleId,
                 RoleName = u.Role != null ? u.Role.Name : null,
                 IsActive = u.IsActive,
+                IsTenantOwner = u.IsTenantOwner,
                 LastLoginAt = u.LastLoginAt
             })
             .ToListAsync();
@@ -210,6 +224,9 @@ public class UserRepository : IUserService
         var user = await _dbContext.User.FirstOrDefaultAsync(u => u.Id == userId);
         if (user == null)
             return false;
+
+        if (!isActive && (user.IsTenantOwner || user.Id == Constants.AdminUserId))
+            throw new Empo.BuildingBlocks.Infrastructure.Configuration.ExceptionModel.ForbiddenException("The primary workspace owner account cannot be deactivated.");
 
         user.IsActive = isActive;
 

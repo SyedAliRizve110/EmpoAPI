@@ -1,10 +1,10 @@
-﻿using Empo.BuildingBlocks.Infrastructure.Data;
+using Empo.BuildingBlocks.Infrastructure.Data;
 using Empo.EmployeeService.Infrastructure.Data.Entities.Employee;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Empo.EmployeeService.Infrastructure.Data.Entities.Leave;
 
-public class EmployeeLeaveBalanceEntity : EntityBase
+public class EmployeeLeaveBalanceEntity : TenantEntityBase
 {
     public int Year { get; set; }
     public decimal TotalAllocated { get; set; }

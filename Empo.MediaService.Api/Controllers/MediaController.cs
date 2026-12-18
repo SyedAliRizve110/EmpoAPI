@@ -5,6 +5,7 @@ using Empo.MediaService.Application.Media.DeleteComment;
 using Empo.MediaService.Application.Media.DeletePost;
 using Empo.MediaService.Application.Media.GetComment;
 using Empo.MediaService.Application.Media.GetFeed;
+using Empo.MediaService.Application.Media.PinPost;
 using Empo.MediaService.Application.Media.ToggleLike;
 using Empo.MediaService.Application.Media.UpdatePost;
 using MediatR;
@@ -106,6 +107,15 @@ public class MediaController : Controller
 
         await _mediator.Send(DeleteCommentCommand.Create(postId, commentId, CurrentUserId, IsModerator));
         return NoContent();
+    }
+
+    [Route("{postId}/pin")]
+    [HttpPatch]
+    [HasPermission(MediaPermissions.PostModerate)]
+    public async Task<IActionResult> TogglePin([FromRoute] Guid postId)
+    {
+        var isPinned = await _mediator.Send(PinPostCommand.Create(postId));
+        return Ok(new { postId, isPinned });
     }
 
     [Route("{postId}")]

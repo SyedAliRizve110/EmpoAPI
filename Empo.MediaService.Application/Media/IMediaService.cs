@@ -11,5 +11,6 @@ public interface IMediaService
     Task<List<CommentModel>> GetCommentsAsync(Guid postId);
     Task DeletePostAsync(Guid postId, Guid currentUserId, bool isModerator);
     Task<PostModel> UpdatePostAsync(Guid postId, string? text, Guid currentUserId);
+    Task<bool> TogglePinAsync(Guid postId);
     Task DeleteCommentAsync(Guid postId, Guid commentId, Guid currentUserId, bool isModerator);
 }

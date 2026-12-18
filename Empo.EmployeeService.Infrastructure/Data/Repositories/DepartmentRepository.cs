@@ -30,8 +30,7 @@ public class DepartmentRepository : IDepartmentService
     public async Task<Guid> AddDepartment(CreateDepartmentRequest request)
     {
         var departmentEntity = _mapper.Map<DepartmentEntity>(request);
-        bool isNew = true; departmentEntity.IsActive = true;
-        departmentEntity.SetDataRecorderMetadata(Constants.AdminUserId, isNew);
+        departmentEntity.IsActive = true;
         await _dbSet.AddAsync(departmentEntity);
         await _dbContext.SaveChangesAsync();
         return departmentEntity.Id;

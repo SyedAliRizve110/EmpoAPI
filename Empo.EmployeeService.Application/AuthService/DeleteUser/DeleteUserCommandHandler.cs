@@ -17,8 +17,7 @@ public class DeleteUserCommandHandler(IUserService userService)
         if (user == null)
             throw new NotFoundException("User", command.UserId);
 
-        if (user.Id == Constants.AdminUserId ||
-            user.RoleId == Constants.AdminRoleId ||
+        if (user.IsTenantOwner ||
             string.Equals(user.Role?.Name, "Admin", StringComparison.OrdinalIgnoreCase))
         {
             throw new ForbiddenException("Admin user cannot be deleted.");

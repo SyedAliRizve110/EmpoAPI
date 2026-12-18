@@ -1,4 +1,3 @@
-﻿using Empo.EmployeeService.Application.Enums;
 using System.ComponentModel.DataAnnotations;
 
 namespace Empo.EmployeeService.Application.Employees.CreateEmployee;
@@ -20,10 +19,10 @@ public class CreateEmployeeRequestModel
     [Required(ErrorMessage = "DOB is required")]
     public DateOnly DateOfBirth { get; set; }
 
-    [Required(ErrorMessage = "Employee Role is required")]
-    public EmployeeRoleEnum EmployeeRole { get; set; }
-    public CreateEmployeeAddressModel Address { get; set; }
-    public CreateEmployeePhoneModel Phone { get; set; }
+    [Required(ErrorMessage = "Role is required")]
+    public Guid RoleId { get; set; }
+    public CreateEmployeeAddressModel? Address { get; set; }
+    public CreateEmployeePhoneModel? Phone { get; set; }
 }
 
 public class CreateEmployeePhoneModel

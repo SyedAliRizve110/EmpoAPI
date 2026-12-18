@@ -1,10 +1,10 @@
-﻿using Empo.BuildingBlocks.Infrastructure.Data;
+using Empo.BuildingBlocks.Infrastructure.Data;
 using Empo.EmployeeService.Application.Enums;
 using System.ComponentModel.DataAnnotations;
 
 namespace Empo.EmployeeService.Infrastructure.Data.Entities.Leave;
 
-public class HolidayEntity : EntityBase
+public class HolidayEntity : TenantEntityBase
 {
     [MaxLength(100)]
     public string Name { get; set; } = string.Empty;

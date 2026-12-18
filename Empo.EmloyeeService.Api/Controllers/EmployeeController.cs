@@ -81,7 +81,7 @@ public class EmployeeController : Controller
 
     [Route("{employeeId:guid}/status")]
     [HttpPatch]
-    [HasPermission(Permissions.EmployeeUpdate)]
+    [HasPermission(Permissions.EmployeeManageAny)]
     [ProducesResponseType((int)HttpStatusCode.NoContent)]
     public async Task<IActionResult> UpdateEmployeeStatusAsync([FromRoute] Guid employeeId, [FromBody] UpdateEmployeeStatusRequest request)
     {

@@ -1,9 +1,9 @@
-﻿using global::Empo.BuildingBlocks.Infrastructure.Data;
+using global::Empo.BuildingBlocks.Infrastructure.Data;
 using System.ComponentModel.DataAnnotations;
 
 namespace Empo.EmployeeService.Infrastructure.Data.Entities.CommonEntity;
 
-public class AddressEntity : EntityBase
+public class AddressEntity : TenantEntityBase
 {
     [MaxLength(256)]
     public string Address1 { get; set; }

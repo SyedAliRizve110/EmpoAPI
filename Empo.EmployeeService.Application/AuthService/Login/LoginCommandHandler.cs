@@ -1,4 +1,5 @@
 using Empo.BuildingBlocks.Application.Configuration;
+using Empo.BuildingBlocks.Infrastructure.Data;
 using Empo.EmployeeService.Application.AuthService.Intrfaces;
 using Empo.EmployeeService.Application.Interface;
 
@@ -86,6 +87,9 @@ public class LoginCommandHandler : ICommandHandler<LoginCommand, LoginResponse>
             RefreshToken = refreshToken,
             AccessTokenExpiresAt = accessTokenExpiry,
             UserId = user.Id,
+            TenantId = user.TenantId != Guid.Empty ? user.TenantId : Constants.DefaultTenantId,
+            CompanyName = !string.IsNullOrWhiteSpace(user.CompanyName) ? user.CompanyName : Constants.DefaultCompanyName,
+            IsSetupCompleted = user.IsSetupCompleted,
             FullName = LoginResponse.ResolveFullName(user),
             Email = user.Email,
             EmployeeId = user.EmployeeId,

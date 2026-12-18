@@ -8,12 +8,12 @@ using Empo.EmployeeService.Infrastructure.Data.Entities.Designation;
 using Empo.EmployeeService.Infrastructure.Data.Entities.Education;
 using Empo.EmployeeService.Infrastructure.Data.Entities.Employee;
 using Empo.EmployeeService.Infrastructure.Data.Entities.Leave;
+using Empo.EmployeeService.Infrastructure.Data.Entities.Tenant;
 using Empo.EmployeeService.Infrastructure.Data.Entities.User;
 using Empo.EmployeeService.Infrastructure.Data.Entities.WorkHistory;
 using Empo.EmployeeService.Infrastructure.Database;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
-using Microsoft.Extensions.DependencyModel;
 using System.Diagnostics;
 using System.Reflection;
 
@@ -39,9 +39,11 @@ public class EmployeeContext : DbContext
 
     #region User
 
+    public DbSet<TenantEntity> Tenant { get; set; }
     public DbSet<UserEntity> User { get; set; }
     public DbSet<RefreshTokenEntity> RefreshToken { get; set; }
     public DbSet<PasswordResetOtpEntity> PasswordResetOtp { get; set; }
+    public DbSet<EmailVerificationOtpEntity> EmailVerificationOtp { get; set; }
 
     //Role and Permission
     public DbSet<RoleEntity> Role { get; set; }
@@ -59,6 +61,8 @@ public class EmployeeContext : DbContext
     public DbSet<HolidayEntity> Holiday { get; set; }
     #endregion
 
+    private Guid? CurrentTenantId => _userInfoProvider.GetTenantId();
+
     public EmployeeContext(DbContextOptions<EmployeeContext> options, IUserContextService userInfoProvider)
     : base(options)
     {
@@ -66,9 +70,20 @@ public class EmployeeContext : DbContext
     }
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        // modelBuilder.ApplyConfigurationsFromAssembly(typeof(EmployeeContext).Assembly);
         modelBuilder.HasDefaultSchema(SchemaNames.Application);
 
+        modelBuilder.Entity<TenantEntity>()
+            .HasIndex(t => t.Slug)
+            .IsUnique();
+
+        modelBuilder.Entity<UserEntity>()
+            .HasIndex(u => u.Email)
+            .IsUnique();
+
+        modelBuilder.Entity<EmailVerificationOtpEntity>()
+            .HasIndex(o => o.Email);
+
+        ApplyTenantFilter(modelBuilder);
         modelBuilder.SeedDataBase();
     }
 
@@ -88,35 +103,53 @@ public class EmployeeContext : DbContext
 
     private void SetChangesInternal()
     {
+        var listEntriesTenantEntityBase = ChangeTracker.Entries<TenantEntityBase>().ToList();
+        if (listEntriesTenantEntityBase.Count > 0)
+        {
+            SetTenantEntityBase(listEntriesTenantEntityBase);
+        }
+
         var listEntriesEntityBase = ChangeTracker.Entries<EntityBase>().ToList();
         if (listEntriesEntityBase.Count > 0)
         {
-            //  SetTenantEntityBase(listEntriesTenantEntityBase);
-
-            var listTEntriesEntityBase = listEntriesEntityBase.Select(
-                entry => Entry<EntityBase>(entry.Entity)).ToList();
-
-            SetEntityBase(listTEntriesEntityBase);
+            SetEntityBase(listEntriesEntityBase);
         }
     }
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder) => optionsBuilder.LogTo(message => Debug.WriteLine(message));
 
-    //public void SetTenantEntityBase(List<EntityEntry<TenantEntityBase>> list)
-    //{
-    //   // var tenantId = _tenantProvider.GetTenantId();
-    //    foreach (var entry in list)
-    //    {
-    //        switch (entry.State)
-    //        {
-    //            case EntityState.Added:
-    //             //   entry.Entity.SetTenantId(tenantId);
-    //                break;
-    //            case EntityState.Modified:
-    //             //   entry.Entity.SetTenantId(tenantId);
-    //                break;
-    //        }
-    //    }
-    //}
+    public void SetTenantEntityBase(List<EntityEntry<TenantEntityBase>> list)
+    {
+        var tenantId = _userInfoProvider.GetTenantId();
+        foreach (var entry in list)
+        {
+            switch (entry.State)
+            {
+                case EntityState.Added:
+                    if (entry.Entity.TenantId == Guid.Empty && tenantId.HasValue)
+                    {
+                        entry.Entity.SetTenantId(tenantId.Value);
+                    }
+                    break;
+                case EntityState.Modified:
+                    entry.Property(nameof(TenantEntityBase.TenantId)).IsModified = false;
+                    break;
+            }
+        }
+    }
+    public void ApplyTenantFilter(ModelBuilder modelBuilder)
+    {
+        var setGlobalQueryMethod = typeof(EmployeeContext)
+            .GetMethod(nameof(SetGlobalQuery), BindingFlags.Public | BindingFlags.Instance)!;
+
+        foreach (var entityType in modelBuilder.Model.GetEntityTypes())
+        {
+            if (typeof(TenantEntityBase).IsAssignableFrom(entityType.ClrType) && !entityType.ClrType.IsAbstract)
+            {
+                var method = setGlobalQueryMethod.MakeGenericMethod(entityType.ClrType);
+                method.Invoke(this, new object[] { modelBuilder });
+            }
+        }
+    }
     public void SetEntityBase(List<EntityEntry<EntityBase>> list)
     {
         var userId = _userInfoProvider.GetUserId();
@@ -135,33 +168,10 @@ public class EmployeeContext : DbContext
             }
         }
     }
-    //private IList<Type> GetEntityTypes()
-    //{
-    //    IList<Type> entityType;
-    //    entityType = (from a in GetReferencingAssemblies()
-    //                  from t in a.DefinedTypes
-    //                  where t.BaseType == typeof(TenantEntityBase)
-    //                  select t.AsType()).ToList();
 
-    //    return entityType;
-    //}
-
-    private IEnumerable<Assembly> GetReferencingAssemblies()
+    public void SetGlobalQuery<T>(ModelBuilder builder) where T : TenantEntityBase
     {
-        var assemblies = new List<Assembly>();
-        var dependencies = DependencyContext.Default.RuntimeLibraries;
-
-        foreach (var library in dependencies)
-        {
-            try
-            {
-                var assembly = Assembly.Load(new AssemblyName(library.Name));
-                assemblies.Add(assembly);
-            }
-            catch (FileNotFoundException)
-            { }
-        }
-        return assemblies;
+        builder.Entity<T>().HasQueryFilter(e => e.TenantId == CurrentTenantId);
     }
 }
 

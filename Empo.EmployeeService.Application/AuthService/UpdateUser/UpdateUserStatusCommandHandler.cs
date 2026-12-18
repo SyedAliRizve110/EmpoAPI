@@ -19,9 +19,6 @@ public class UpdateUserStatusCommandHandler : ICommandHandler<UpdateUserStatusCo
         if (request.UserId == Guid.Empty)
             throw new BadRequestException("UserId is required.");
 
-        if (!request.IsActive && request.UserId == Constants.AdminUserId)
-            throw new ForbiddenException("The primary system administrator account cannot be deactivated.");
-
         var updated = await _userService.UpdateUserStatusAsync(request.UserId, request.IsActive);
         if (!updated)
             throw new NotFoundException("User", request.UserId);

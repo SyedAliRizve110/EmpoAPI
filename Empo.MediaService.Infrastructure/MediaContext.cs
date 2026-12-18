@@ -1,4 +1,4 @@
-﻿using Empo.BuildingBlocks.Infrastructure.Configuration.UserConfiguration;
+using Empo.BuildingBlocks.Infrastructure.Configuration.UserConfiguration;
 using Empo.BuildingBlocks.Infrastructure.Data;
 using Empo.MediaService.Infrastructure.Data.Entities.Document;
 using Empo.MediaService.Infrastructure.Data.Entities.Media;
@@ -25,6 +25,8 @@ public class MediaContext : DbContext
     public DbSet<PostCommentEntity> PostComment { get; set; }
     #endregion
 
+    private Guid? CurrentTenantId => _userInfoProvider.GetTenantId();
+
     public MediaContext(DbContextOptions<MediaContext> options, IUserContextService userInfoProvider)
     : base(options)
     {
@@ -32,10 +34,8 @@ public class MediaContext : DbContext
     }
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        // modelBuilder.ApplyConfigurationsFromAssembly(typeof(EmployeeContext).Assembly);
         modelBuilder.HasDefaultSchema(SchemaNames.Application);
-
-        //modelBuilder.SeedDataBase();
+        ApplyTenantFilter(modelBuilder);
     }
 
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = new CancellationToken())
@@ -54,11 +54,15 @@ public class MediaContext : DbContext
 
     private void SetChangesInternal()
     {
+        var listEntriesTenantEntityBase = ChangeTracker.Entries<TenantEntityBase>().ToList();
+        if (listEntriesTenantEntityBase.Count > 0)
+        {
+            SetTenantEntityBase(listEntriesTenantEntityBase);
+        }
+
         var listEntriesEntityBase = ChangeTracker.Entries<EntityBase>().ToList();
         if (listEntriesEntityBase.Count > 0)
         {
-            //  SetTenantEntityBase(listEntriesTenantEntityBase);
-
             var listTEntriesEntityBase = listEntriesEntityBase.Select(
                 entry => Entry<EntityBase>(entry.Entity)).ToList();
 
@@ -67,22 +71,45 @@ public class MediaContext : DbContext
     }
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder) => optionsBuilder.LogTo(message => Debug.WriteLine(message));
 
-    //public void SetTenantEntityBase(List<EntityEntry<TenantEntityBase>> list)
-    //{
-    //   // var tenantId = _tenantProvider.GetTenantId();
-    //    foreach (var entry in list)
-    //    {
-    //        switch (entry.State)
-    //        {
-    //            case EntityState.Added:
-    //             //   entry.Entity.SetTenantId(tenantId);
-    //                break;
-    //            case EntityState.Modified:
-    //             //   entry.Entity.SetTenantId(tenantId);
-    //                break;
-    //        }
-    //    }
-    //}
+    public void SetTenantEntityBase(List<EntityEntry<TenantEntityBase>> list)
+    {
+        var tenantId = _userInfoProvider.GetTenantId();
+        foreach (var entry in list)
+        {
+            switch (entry.State)
+            {
+                case EntityState.Added:
+                    if (entry.Entity.TenantId == Guid.Empty && tenantId.HasValue)
+                    {
+                        entry.Entity.SetTenantId(tenantId.Value);
+                    }
+                    break;
+                case EntityState.Modified:
+                    entry.Property(nameof(TenantEntityBase.TenantId)).IsModified = false;
+                    break;
+            }
+        }
+    }
+
+    public void ApplyTenantFilter(ModelBuilder modelBuilder)
+    {
+        var setGlobalQueryMethod = typeof(MediaContext)
+            .GetMethod(nameof(SetGlobalQuery), BindingFlags.Public | BindingFlags.Instance)!;
+
+        foreach (var entityType in modelBuilder.Model.GetEntityTypes())
+        {
+            if (typeof(TenantEntityBase).IsAssignableFrom(entityType.ClrType) && !entityType.ClrType.IsAbstract)
+            {
+                var method = setGlobalQueryMethod.MakeGenericMethod(entityType.ClrType);
+                method.Invoke(this, new object[] { modelBuilder });
+            }
+        }
+    }
+
+    public void SetGlobalQuery<T>(ModelBuilder builder) where T : TenantEntityBase
+    {
+        builder.Entity<T>().HasQueryFilter(e => e.TenantId == CurrentTenantId);
+    }
     public void SetEntityBase(List<EntityEntry<EntityBase>> list)
     {
         var userId = _userInfoProvider.GetUserId();

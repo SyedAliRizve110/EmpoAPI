@@ -79,11 +79,12 @@ public class EmployeeDocumentController : Controller
 
     [Route("{documentId}")]
     [HttpDelete]
-    [HasPermission(MediaPermissions.EmployeeDocumentDelete)]
     public async Task<IActionResult> Delete([FromRoute] Guid employeeId, [FromRoute] Guid documentId)
     {
-        if (!CanAccessEmployee(employeeId))
-            throw new ForbiddenException("You can only delete your own documents.");
+        var canDelete = User.Claims.Any(c => c.Type == "permission"
+            && (c.Value == MediaPermissions.EmployeeDocumentManageAny));
+        if (!canDelete)
+            return Forbid();
 
         await _mediator.Send(DeleteEmployeeDocumentCommand.Create(employeeId, documentId));
         return NoContent();
