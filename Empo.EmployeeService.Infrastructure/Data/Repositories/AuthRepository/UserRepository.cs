@@ -207,6 +207,7 @@ public class UserRepository : IUserService
                 RoleId = u.RoleId,
                 RoleName = u.Role != null ? u.Role.Name : null,
                 IsActive = u.IsActive,
+                IsTenantOwner = u.IsTenantOwner,
                 LastLoginAt = u.LastLoginAt
             })
             .ToListAsync();
