@@ -154,8 +154,9 @@ These items develop simultaneously with `JustFlowWeb` UI phases and sync cleanly
 
 ## Future Enhancements (Post-Part 2 Backlog)
 
-- **Nightly Auto Clock-Out Background Job (`IHostedService` / Cron):**
-  - Runs automatically at **12:00 AM** to find all open `AttendanceSessionStatus.Active` sessions from prior dates and closes them cleanly (e.g., capping `ClockOutTime` or marking an auto-closed flag so missed clock-outs don't stay active indefinitely).
+- [x] **Nightly Auto Clock-Out Background Job (`NightlyAttendanceCleanupWorker` / `IAutoClockOutJobService`):** *(EF migration pending for `IsAutoClockedOut` & `AutoClockedOutAtUtc`)*
+  - Runs on startup catch-up (10s after boot for idle-sleep recovery) and periodically every `Jobs:AutoClockOutIntervalMinutes` (default `60` min) across active tenants using `TenantEntity.TimeZoneId` (UTC fallback).
+  - Queries `EmployeeContext.Attendence.IgnoreQueryFilters()` for prior-date `AttendanceSessionStatus.Active` sessions and closes them cleanly (`ClockOutTime = ClockInTime`, `WorkedHours = 0`, `Status = InActive`, `IsAutoClockedOut = true`, `AutoClockedOutAtUtc = UtcNow`, `ClockOutDevice = "System (Auto)"`) while preserving `MissedClockOuts` in `AttendanceRepository.GetSummaryAsync`.
 - **Attendance Regularization Request & Approval Workflow:**
   - Employee submits a regularization request (`POST api/attendence/regularize`) to add/update `ClockInTime` / `ClockOutTime` for a date with a reason.
   - Manager / HR / Admin reviews pending requests (`GET api/attendence/regularize/pending`) and approves/rejects (`PATCH api/attendence/regularize/{requestId}/approve` or `reject`), updating the underlying `EmployeeAttendanceEntity` and recalculating `WorkedHours` on approval.

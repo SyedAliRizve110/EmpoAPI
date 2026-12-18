@@ -1,4 +1,5 @@
 using Empo.BuildingBlocks.Infrastructure.Configuration.UserConfiguration;
+using Empo.EmloyeeService.Api.BackgroundJobs;
 using Empo.EmployeeService.Api.Jwt;
 using Empo.EmployeeService.Application.Attendence.ServiceInterface;
 using Empo.EmployeeService.Application.AuthService.Intrfaces;
@@ -67,6 +68,10 @@ public static class DependencyInjection
         services.AddScoped<ILeaveRequestService, LeaveRequestRepository>();
         services.AddScoped<IHolidayService, HolidayRepository>();
         services.AddScoped<ITenantService, TenantRepository>();
+
+        // background jobs
+        services.AddScoped<IAutoClockOutJobService, AutoClockOutJobService>();
+        services.AddHostedService<NightlyAttendanceCleanupWorker>();
         return services;
     }
 }

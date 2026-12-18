@@ -1,4 +1,4 @@
-﻿using Empo.EmployeeService.Application.Enums;
+using Empo.EmployeeService.Application.Enums;
 
 namespace Empo.EmployeeService.Application.Attendence;
 
@@ -15,4 +15,5 @@ public class EmployeeAttendanceModel
     public string? ClockOutIP { get; set; }
     public string? ClockInDevice { get; set; }
     public string? ClockOutDevice { get; set; }
+    public bool IsAutoClockedOut { get; set; }
 }
