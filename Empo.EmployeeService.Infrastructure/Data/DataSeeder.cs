@@ -11,7 +11,9 @@ public static class DataSeeder
         // dynamically via POST /api/tenant/register.
     }
 
-    public static void SeedAdminPermissions(EmployeeContext context, IReadOnlyCollection<string> definedPermissions)
+    public static void SeedAdminPermissions(
+        EmployeeContext context,
+        IReadOnlyDictionary<string, string> definedPermissions)
     {
         if (definedPermissions.Count == 0)
             return;
@@ -20,36 +22,66 @@ public static class DataSeeder
         SyncAdminRolePermissions(context, definedPermissionIds);
     }
 
-    private static List<Guid> SyncGlobalPermissions(EmployeeContext context, IReadOnlyCollection<string> definedPermissions)
+    private static List<Guid> SyncGlobalPermissions(
+        EmployeeContext context,
+        IReadOnlyDictionary<string, string> definedPermissions)
     {
-        var existingByName = context.Permission
-            .AsNoTracking()
-            .ToDictionary(p => p.Name, p => p.Id, StringComparer.OrdinalIgnoreCase);
+        var existing = context.Permission.ToList();
+        var definedNames = new HashSet<string>(definedPermissions.Keys, StringComparer.OrdinalIgnoreCase);
 
-        var newPermissions = new List<PermissionEntity>();
-        foreach (var permission in definedPermissions)
+        // Prune obsolete permissions and their role mappings so only code-seeded capabilities exist.
+        var obsolete = existing.Where(p => !definedNames.Contains(p.Name)).ToList();
+        if (obsolete.Count > 0)
         {
-            if (existingByName.ContainsKey(permission))
+            var obsoleteIds = obsolete.Select(p => p.Id).ToList();
+            var obsoleteMappings = context.Role_Permission
+                .IgnoreQueryFilters()
+                .Where(rp => obsoleteIds.Contains(rp.PermissionId))
+                .ToList();
+
+            if (obsoleteMappings.Count > 0)
+                context.Role_Permission.RemoveRange(obsoleteMappings);
+
+            context.Permission.RemoveRange(obsolete);
+        }
+
+        var existingByName = existing
+            .Where(p => definedNames.Contains(p.Name))
+            .ToDictionary(p => p.Name, p => p, StringComparer.OrdinalIgnoreCase);
+
+        var hasChanges = obsolete.Count > 0;
+        var permissionIds = new List<Guid>(definedPermissions.Count);
+
+        foreach (var (name, description) in definedPermissions)
+        {
+            if (existingByName.TryGetValue(name, out var entity))
+            {
+                if (!string.Equals(entity.Description, description, StringComparison.Ordinal) || !entity.IsActive)
+                {
+                    entity.Description = description;
+                    entity.IsActive = true;
+                    hasChanges = true;
+                }
+                permissionIds.Add(entity.Id);
                 continue;
+            }
 
             var id = Guid.NewGuid();
-            newPermissions.Add(new PermissionEntity
+            context.Permission.Add(new PermissionEntity
             {
                 Id = id,
-                Name = permission,
-                Description = $"{permission.Split('.')[0]} Permission",
+                Name = name,
+                Description = description,
                 IsActive = true
             });
-            existingByName[permission] = id;
+            permissionIds.Add(id);
+            hasChanges = true;
         }
 
-        if (newPermissions.Count > 0)
-        {
-            context.Permission.AddRange(newPermissions);
+        if (hasChanges)
             context.SaveChanges();
-        }
 
-        return definedPermissions.Select(p => existingByName[p]).ToList();
+        return permissionIds;
     }
 
     private static void SyncAdminRolePermissions(EmployeeContext context, IReadOnlyCollection<Guid> permissionIds)

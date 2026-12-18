@@ -17,21 +17,14 @@ public class TenantRepository : ITenantService
 
     private static readonly string[] DefaultEmployeePermissions =
     {
-        "Employee.Get", "Employee.Update", "Employee.List",
-        "Attendence.ClockIn", "Attendence.ClockOut", "Attendence.List",
-        "LeaveType.Get", "LeaveBalance.Get",
-        "Branch.List", "Branch.Get", "Branch.Employee-List",
-        "Department.Get", "Department.List", "Department.Employee-List",
-        "Designation.Get", "Designation.List", "Designation.Employee-List",
-        "LeaveRequest.Apply", "LeaveRequest.Get", "LeaveRequest.History", "LeaveRequest.Cancel",
-        "Holiday.List",
-        "EmployeeBank.Create", "EmployeeBank.Update", "EmployeeBank.Get",
-        "WorkHistory.Get",
-        "EmployeeEducation.Create", "EmployeeEducation.Update", "EmployeeEducation.Get",
-        MediaPermissions.PostCreate, MediaPermissions.PostView, MediaPermissions.PostLike,
-        MediaPermissions.PostComment, MediaPermissions.PostDelete,
-        MediaPermissions.EmployeeDocumentUpload, MediaPermissions.EmployeeDocumentGet,
-        MediaPermissions.ProfilePictureUpload
+        MediaPermissions.PostPost,
+        EmployeePermissions.AttendanceSelf,
+        EmployeePermissions.LeaveSelf,
+        "Holiday.View",
+        "Organization.View",
+        EmployeePermissions.EmployeeDirectory,
+        EmployeePermissions.EmployeeSelf,
+        MediaPermissions.DocumentSelf
     };
 
     public TenantRepository(EmployeeContext dbContext)
