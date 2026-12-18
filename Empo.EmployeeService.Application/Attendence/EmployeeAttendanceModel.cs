@@ -20,4 +20,10 @@ public class EmployeeAttendanceModel
     public double? ClockOutLatitude { get; set; }
     public double? ClockOutLongitude { get; set; }
     public bool IsAutoClockedOut { get; set; }
+    public bool IsRegularized { get; set; }
+    public Guid? RegularizationRequestId { get; set; }
+    public RegularizationRequestStatus? RegularizationStatus { get; set; }
+    public string? RegularizationRejectionReason { get; set; }
+    public TimeOnly? RequestedClockInTime { get; set; }
+    public TimeOnly? RequestedClockOutTime { get; set; }
 }

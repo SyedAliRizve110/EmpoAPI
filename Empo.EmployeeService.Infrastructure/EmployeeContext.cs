@@ -27,6 +27,7 @@ public class EmployeeContext : DbContext
     public DbSet<EmployeeEntity> Employee { get; set; }
     public DbSet<EmployeePhoneEntity> Phone { get; set; }
     public DbSet<EmployeeAttendanceEntity> Attendence { get; set; }
+    public DbSet<AttendanceRegularizationEntity> AttendanceRegularization { get; set; }
     public DbSet<AddressEntity> Address { get; set; }
     public DbSet<DepartmentEntity> Department { get; set; }
     public DbSet<DesignationEntity> Designation { get; set; }
@@ -82,6 +83,21 @@ public class EmployeeContext : DbContext
 
         modelBuilder.Entity<EmailVerificationOtpEntity>()
             .HasIndex(o => o.Email);
+
+        modelBuilder.Entity<AttendanceRegularizationEntity>(entity =>
+        {
+            entity.HasOne(r => r.Employee)
+                .WithMany()
+                .HasForeignKey(r => r.EmployeeId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            entity.HasOne(r => r.Attendance)
+                .WithMany()
+                .HasForeignKey(r => r.AttendanceId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            entity.HasIndex(r => new { r.TenantId, r.EmployeeId, r.Date });
+        });
 
         ApplyTenantFilter(modelBuilder);
         modelBuilder.SeedDataBase();

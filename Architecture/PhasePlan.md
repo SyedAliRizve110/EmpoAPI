@@ -61,21 +61,21 @@
 **Goal:** Enable employees to request corrections for `Auto Closed`, `Missed Clock-Out`, or missed weekday workdays, and enable Managers / HR / Admin to review and approve/reject them.
 
 ### Deliverables
-- [ ] **Schema & Models:**
+- [x] **Schema & Models:**
   - Create `RegularizationRequestStatus` (`Pending = 0`, `Approved = 1`, `Rejected = 2`) in `Empo.EmployeeService.Application\Enums\`.
   - Create `AttendanceRegularizationEntity : TenantEntityBase` (`EmployeeId`, `AttendanceId?`, `Date`, `RequestedClockInTime`, `RequestedClockOutTime`, `Reason`, `Status`, `ReviewedByUserId?`, `ReviewedAtUtc?`, `RejectionReason?`).
   - Add `DbSet<AttendanceRegularizationEntity> AttendanceRegularization` to `EmployeeContext.cs`.
   - Add `IsRegularized` (`bool`) to `EmployeeAttendanceEntity` & `EmployeeAttendanceModel`, plus regularization metadata fields (`RegularizationRequestId?`, `RegularizationStatus?`, `RegularizationRejectionReason?`, `RequestedClockInTime?`, `RequestedClockOutTime?`).
-- [ ] **Permissions & Ownership Guard:**
+- [x] **Permissions & Ownership Guard:**
   - **Submit:** `Attendance.Self` / `Attendance.Manage` (self-only unless `Attendance.Manage`).
   - **Pending / Approve / Reject:** `Team.Manage`, `Attendance.Manage`, or `Leave.Manage`.
   - Share an approval helper in `OwnershipGuard.cs` (blocks self-approval; allows `Attendance.Manage` / `Leave.Manage` tenant-wide or `Team.Manage` Dept/Branch managers for direct reportees only).
-- [ ] **Endpoints (`AttendenceController` — `api/attendence`):**
+- [x] **Endpoints (`AttendenceController` — `api/attendence`):**
   - `POST /api/attendence/regularize` — validates `date <= tenantToday`, weekdays only (`Sat`/`Sun` blocked), no approved full-day leave on `date` (half-day leaves allowed), `clockOutTime > clockInTime`, and at most one `Pending` request per `(employeeId, date)` (re-applying after `Rejected` is allowed).
   - `GET /api/attendence/regularize/pending` — returns `Pending` queue scoped to manager's reportees (or entire tenant for `Attendance.Manage` / `Leave.Manage`).
   - `PATCH /api/attendence/regularize/{requestId:guid}/approve` — transactional: updates existing `EmployeeAttendanceEntity` (or creates a new one when `AttendanceId == null`), recalculates `WorkedHours`, sets `Status = InActive`, sets `IsRegularized = true` (preserving `IsAutoClockedOut` as audit history), and marks request `Approved`.
   - `PATCH /api/attendence/regularize/{requestId:guid}/reject` — marks request `Rejected` with `RejectionReason`.
-- [ ] **Attendance List & Summary Updates (`AttendanceRepository.cs`):**
+- [x] **Attendance List & Summary Updates (`AttendanceRepository.cs`):**
   - Enrich `POST /api/attendence/list` with latest regularization status/reason per `AttendanceId`, plus `Pending`/`Rejected` missed-day (`AttendanceId == null`) requests when querying an employee's history.
   - Update `GetSummaryAsync` so `missedClockOuts` counts `!s.IsRegularized && (s.IsAutoClockedOut || (s.Date < today && s.Status == AttendanceSessionStatus.Active))`.
 

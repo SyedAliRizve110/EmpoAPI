@@ -7,6 +7,11 @@ using Empo.EmployeeService.Application.Attendence.ClockOut;
 using Empo.EmployeeService.Application.Attendence.GetAttendanceSummary;
 using Empo.EmployeeService.Application.Attendence.GetTeamAttendance;
 using Empo.EmployeeService.Application.Attendence.GetTodayAttendance;
+using Empo.EmployeeService.Application.Attendence.Regularization.ApproveRegularization;
+using Empo.EmployeeService.Application.Attendence.Regularization.GetPendingRegularizations;
+using Empo.EmployeeService.Application.Attendence.Regularization.Models;
+using Empo.EmployeeService.Application.Attendence.Regularization.RejectRegularization;
+using Empo.EmployeeService.Application.Attendence.Regularization.SubmitRegularization;
 using Empo.EmployeeService.Application.Models;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -105,6 +110,46 @@ public class AttendenceController : Controller
     {
         var team = await _mediator.Send(GetTeamAttendanceQuery.Create(managerId, date));
         return Ok(team);
+    }
+
+    [Route("regularize")]
+    [HttpPost]
+    [HasPermission(Permissions.AttendanceSelf, Permissions.AttendanceManage)]
+    [ProducesResponseType(typeof(AttendanceRegularizationModel), (int)HttpStatusCode.OK)]
+    public async Task<IActionResult> SubmitRegularizationAsync([FromBody] SubmitRegularizationRequest request)
+    {
+        var result = await _mediator.Send(SubmitRegularizationCommand.Create(request));
+        return Ok(result);
+    }
+
+    [Route("regularize/pending")]
+    [HttpGet]
+    [HasPermission(Permissions.TeamManage, Permissions.AttendanceManage, Permissions.LeaveManage)]
+    [ProducesResponseType(typeof(List<AttendanceRegularizationModel>), (int)HttpStatusCode.OK)]
+    public async Task<IActionResult> GetPendingRegularizationsAsync()
+    {
+        var result = await _mediator.Send(GetPendingRegularizationsQuery.Create());
+        return Ok(result);
+    }
+
+    [Route("regularize/{requestId:guid}/approve")]
+    [HttpPatch]
+    [HasPermission(Permissions.TeamManage, Permissions.AttendanceManage, Permissions.LeaveManage)]
+    [ProducesResponseType(typeof(AttendanceRegularizationModel), (int)HttpStatusCode.OK)]
+    public async Task<IActionResult> ApproveRegularizationAsync([FromRoute] Guid requestId)
+    {
+        var result = await _mediator.Send(ApproveRegularizationCommand.Create(requestId));
+        return Ok(result);
+    }
+
+    [Route("regularize/{requestId:guid}/reject")]
+    [HttpPatch]
+    [HasPermission(Permissions.TeamManage, Permissions.AttendanceManage, Permissions.LeaveManage)]
+    [ProducesResponseType(typeof(AttendanceRegularizationModel), (int)HttpStatusCode.OK)]
+    public async Task<IActionResult> RejectRegularizationAsync([FromRoute] Guid requestId, [FromBody] RejectRegularizationRequest? request)
+    {
+        var result = await _mediator.Send(RejectRegularizationCommand.Create(requestId, request));
+        return Ok(result);
     }
 
     private string? ResolveClientIp()

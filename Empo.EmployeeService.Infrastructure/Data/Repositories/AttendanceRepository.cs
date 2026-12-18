@@ -75,59 +75,32 @@ public class AttendanceRepository : IAttendanceService
 
     public async Task<AttendanceListResponse> ListAsync(AttendanceListRequest request)
     {
-        var query = _dbContext.Attendence
-            .AsNoTracking()
-            .Include(x => x.Employee)
-            .AsQueryable();
+        var query = BuildAttendanceListQuery(request);
+        var hasEmployeeFilter = GuidExtensions.IsNullOrEmptyGuid(request.employeeId) != true;
+        var includeMissedDayRegularizations = hasEmployeeFilter
+            && (!request.Status.HasValue || request.Status.Value == AttendanceSessionStatus.InActive);
 
-        if (GuidExtensions.IsNullOrEmptyGuid(request.employeeId) != true)
+        if (!includeMissedDayRegularizations)
         {
-            query = query.Where(x => x.EmployeeId == request.employeeId);
+            var totalRecords = await query.CountAsync();
+            var items = await query
+                .OrderByDescending(s => s.Date)
+                .ThenByDescending(s => s.ClockInTime)
+                .Skip((request.PageNumber - 1) * request.PageSize)
+                .Take(request.PageSize)
+                .ToListAsync();
+
+            var models = _mapper.Map<List<EmployeeAttendanceModel>>(items);
+            await EnrichWithLatestRegularizationsAsync(models);
+
+            return new AttendanceListResponse
+            {
+                Collection = models,
+                TotalRecords = totalRecords
+            };
         }
 
-        if (request.Date.HasValue)
-        {
-            query = query.Where(x => x.Date == request.Date.Value);
-        }
-
-        if (request.FromDate.HasValue)
-        {
-            query = query.Where(x => x.Date >= request.FromDate.Value);
-        }
-
-        if (request.ToDate.HasValue)
-        {
-            query = query.Where(x => x.Date <= request.ToDate.Value);
-        }
-
-        if (request.Status.HasValue)
-        {
-            query = query.Where(x => x.Status == request.Status.Value);
-        }
-
-        if (request.DepartmentId.HasValue && request.DepartmentId.Value != Guid.Empty)
-        {
-            query = query.Where(x => x.Employee.DepartmentId == request.DepartmentId.Value);
-        }
-
-        if (request.BranchId.HasValue && request.BranchId.Value != Guid.Empty)
-        {
-            query = query.Where(x => x.Employee.BranchId == request.BranchId.Value);
-        }
-
-        var totalRecords = await query.CountAsync();
-        var items = await query
-            .OrderByDescending(s => s.Date)
-            .ThenByDescending(s => s.ClockInTime)
-            .Skip((request.PageNumber - 1) * request.PageSize)
-            .Take(request.PageSize)
-            .ToListAsync();
-
-        return new AttendanceListResponse
-        {
-            Collection = _mapper.Map<IEnumerable<EmployeeAttendanceModel>>(items),
-            TotalRecords = totalRecords
-        };
+        return await ListWithMissedDayRegularizationsAsync(request, query);
     }
 
     public async Task<ActiveEmployeeListResponse> ActiveEmployeeListAsync(ActiveEmployeeListRequest request)
@@ -231,7 +204,8 @@ public class AttendanceRepository : IAttendanceService
         }), 2);
 
         var missedClockOuts = sessions.Count(s =>
-            s.IsAutoClockedOut || (s.Date < today && s.Status == AttendanceSessionStatus.Active));
+            !s.IsRegularized
+            && (s.IsAutoClockedOut || (s.Date < today && s.Status == AttendanceSessionStatus.Active)));
 
         var monthStartDt = monthStart.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
         var monthEndDt = monthEnd.ToDateTime(TimeOnly.MaxValue, DateTimeKind.Utc);
@@ -377,5 +351,180 @@ public class AttendanceRepository : IAttendanceService
         }
 
         return result;
+    }
+
+    private IQueryable<EmployeeAttendanceEntity> BuildAttendanceListQuery(AttendanceListRequest request)
+    {
+        var query = _dbContext.Attendence
+            .AsNoTracking()
+            .Include(x => x.Employee)
+            .AsQueryable();
+
+        if (GuidExtensions.IsNullOrEmptyGuid(request.employeeId) != true)
+            query = query.Where(x => x.EmployeeId == request.employeeId);
+
+        if (request.Date.HasValue)
+            query = query.Where(x => x.Date == request.Date.Value);
+
+        if (request.FromDate.HasValue)
+            query = query.Where(x => x.Date >= request.FromDate.Value);
+
+        if (request.ToDate.HasValue)
+            query = query.Where(x => x.Date <= request.ToDate.Value);
+
+        if (request.Status.HasValue)
+            query = query.Where(x => x.Status == request.Status.Value);
+
+        if (request.DepartmentId.HasValue && request.DepartmentId.Value != Guid.Empty)
+            query = query.Where(x => x.Employee.DepartmentId == request.DepartmentId.Value);
+
+        if (request.BranchId.HasValue && request.BranchId.Value != Guid.Empty)
+            query = query.Where(x => x.Employee.BranchId == request.BranchId.Value);
+
+        return query;
+    }
+
+    private async Task<AttendanceListResponse> ListWithMissedDayRegularizationsAsync(
+        AttendanceListRequest request,
+        IQueryable<EmployeeAttendanceEntity> sessionQuery)
+    {
+        var missedRegQuery = _dbContext.AttendanceRegularization
+            .AsNoTracking()
+            .Where(r => r.EmployeeId == request.employeeId!.Value
+                && r.AttendanceId == null
+                && (r.Status == RegularizationRequestStatus.Pending || r.Status == RegularizationRequestStatus.Rejected));
+
+        if (request.Date.HasValue)
+            missedRegQuery = missedRegQuery.Where(r => r.Date == request.Date.Value);
+
+        if (request.FromDate.HasValue)
+            missedRegQuery = missedRegQuery.Where(r => r.Date >= request.FromDate.Value);
+
+        if (request.ToDate.HasValue)
+            missedRegQuery = missedRegQuery.Where(r => r.Date <= request.ToDate.Value);
+
+        if (request.DepartmentId.HasValue && request.DepartmentId.Value != Guid.Empty)
+            missedRegQuery = missedRegQuery.Where(r => r.Employee.DepartmentId == request.DepartmentId.Value);
+
+        if (request.BranchId.HasValue && request.BranchId.Value != Guid.Empty)
+            missedRegQuery = missedRegQuery.Where(r => r.Employee.BranchId == request.BranchId.Value);
+
+        var sessionKeys = await sessionQuery
+            .Select(s => new { s.Id, s.Date, SortTime = s.ClockInTime, IsMissedReg = false })
+            .ToListAsync();
+
+        var missedKeys = await missedRegQuery
+            .Select(r => new { r.Id, r.Date, SortTime = r.RequestedClockInTime, IsMissedReg = true })
+            .ToListAsync();
+
+        var orderedKeys = sessionKeys
+            .Concat(missedKeys)
+            .OrderByDescending(k => k.Date)
+            .ThenByDescending(k => k.SortTime)
+            .ToList();
+
+        var totalRecords = orderedKeys.Count;
+        var pageKeys = orderedKeys
+            .Skip((request.PageNumber - 1) * request.PageSize)
+            .Take(request.PageSize)
+            .ToList();
+
+        var sessionPageIds = pageKeys.Where(k => !k.IsMissedReg).Select(k => k.Id).ToList();
+        var missedPageIds = pageKeys.Where(k => k.IsMissedReg).Select(k => k.Id).ToList();
+
+        var sessionModelsById = new Dictionary<Guid, EmployeeAttendanceModel>();
+        if (sessionPageIds.Count > 0)
+        {
+            var sessionEntities = await _dbContext.Attendence
+                .AsNoTracking()
+                .Where(s => sessionPageIds.Contains(s.Id))
+                .ToListAsync();
+
+            var sessionModels = _mapper.Map<List<EmployeeAttendanceModel>>(sessionEntities);
+            await EnrichWithLatestRegularizationsAsync(sessionModels);
+            sessionModelsById = sessionModels.ToDictionary(m => m.Id);
+        }
+
+        var missedModelsById = new Dictionary<Guid, EmployeeAttendanceModel>();
+        if (missedPageIds.Count > 0)
+        {
+            var missedEntities = await _dbContext.AttendanceRegularization
+                .AsNoTracking()
+                .Where(r => missedPageIds.Contains(r.Id))
+                .ToListAsync();
+
+            foreach (var r in missedEntities)
+            {
+                missedModelsById[r.Id] = new EmployeeAttendanceModel
+                {
+                    Id = Guid.Empty,
+                    EmployeeId = r.EmployeeId,
+                    Date = r.Date,
+                    ClockInTime = r.RequestedClockInTime,
+                    ClockOutTime = r.RequestedClockOutTime,
+                    WorkedHours = 0,
+                    Status = AttendanceSessionStatus.InActive,
+                    IsRegularized = false,
+                    RegularizationRequestId = r.Id,
+                    RegularizationStatus = r.Status,
+                    RegularizationRejectionReason = r.RejectionReason,
+                    RequestedClockInTime = r.RequestedClockInTime,
+                    RequestedClockOutTime = r.RequestedClockOutTime
+                };
+            }
+        }
+
+        var collection = new List<EmployeeAttendanceModel>(pageKeys.Count);
+        foreach (var key in pageKeys)
+        {
+            if (!key.IsMissedReg && sessionModelsById.TryGetValue(key.Id, out var sessionModel))
+                collection.Add(sessionModel);
+            else if (key.IsMissedReg && missedModelsById.TryGetValue(key.Id, out var missedModel))
+                collection.Add(missedModel);
+        }
+
+        return new AttendanceListResponse
+        {
+            Collection = collection,
+            TotalRecords = totalRecords
+        };
+    }
+
+    private async Task EnrichWithLatestRegularizationsAsync(List<EmployeeAttendanceModel> models)
+    {
+        if (models.Count == 0)
+            return;
+
+        var attendanceIds = models.Select(m => m.Id).Distinct().ToList();
+        var regularizations = await _dbContext.AttendanceRegularization
+            .AsNoTracking()
+            .Where(r => r.AttendanceId.HasValue && attendanceIds.Contains(r.AttendanceId.Value))
+            .OrderByDescending(r => r.DateCreated)
+            .Select(r => new
+            {
+                AttendanceId = r.AttendanceId!.Value,
+                r.Id,
+                r.Status,
+                r.RejectionReason,
+                r.RequestedClockInTime,
+                r.RequestedClockOutTime
+            })
+            .ToListAsync();
+
+        var latestByAttendanceId = regularizations
+            .GroupBy(r => r.AttendanceId)
+            .ToDictionary(g => g.Key, g => g.First());
+
+        foreach (var model in models)
+        {
+            if (!latestByAttendanceId.TryGetValue(model.Id, out var reg))
+                continue;
+
+            model.RegularizationRequestId = reg.Id;
+            model.RegularizationStatus = reg.Status;
+            model.RegularizationRejectionReason = reg.RejectionReason;
+            model.RequestedClockInTime = reg.RequestedClockInTime;
+            model.RequestedClockOutTime = reg.RequestedClockOutTime;
+        }
     }
 }

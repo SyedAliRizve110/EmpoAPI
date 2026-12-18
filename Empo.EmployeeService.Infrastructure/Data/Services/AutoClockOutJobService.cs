@@ -38,7 +38,7 @@ public class AutoClockOutJobService : IAutoClockOutJobService
         var tenantTodayById = new Dictionary<Guid, DateOnly>(tenants.Count);
         foreach (var tenant in tenants)
         {
-            tenantTodayById[tenant.Id] = ResolveTenantLocalDate(utcNow, tenant.TimeZoneId, tenant.Id);
+            tenantTodayById[tenant.Id] = ResolveTenantLocalDate(utcNow, tenant.TimeZoneId, _logger, tenant.Id);
         }
 
         var maxTenantToday = tenantTodayById.Values.Max();
@@ -74,7 +74,11 @@ public class AutoClockOutJobService : IAutoClockOutJobService
         return closedCount;
     }
 
-    private DateOnly ResolveTenantLocalDate(DateTime utcNow, string? timeZoneId, Guid tenantId)
+    internal static DateOnly ResolveTenantLocalDate(
+        DateTime utcNow,
+        string? timeZoneId,
+        ILogger? logger = null,
+        Guid? tenantId = null)
     {
         if (string.IsNullOrWhiteSpace(timeZoneId))
             return DateOnly.FromDateTime(utcNow);
@@ -82,7 +86,7 @@ public class AutoClockOutJobService : IAutoClockOutJobService
         if (TimeZoneInfo.TryFindSystemTimeZoneById(timeZoneId.Trim(), out var timeZone))
             return DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(utcNow, timeZone));
 
-        _logger.LogWarning("Unrecognized TimeZoneId '{TimeZoneId}' for tenant {TenantId}; falling back to UTC.",
+        logger?.LogWarning("Unrecognized TimeZoneId '{TimeZoneId}' for tenant {TenantId}; falling back to UTC.",
             timeZoneId, tenantId);
         return DateOnly.FromDateTime(utcNow);
     }

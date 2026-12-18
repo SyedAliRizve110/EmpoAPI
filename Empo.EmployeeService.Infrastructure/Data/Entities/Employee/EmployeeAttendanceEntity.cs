@@ -21,6 +21,7 @@ public class EmployeeAttendanceEntity : TenantEntityBase
     public double? ClockOutLongitude { get; set; }
     public bool IsAutoClockedOut { get; set; } = false;
     public DateTime? AutoClockedOutAtUtc { get; set; }
+    public bool IsRegularized { get; set; } = false;
 
     [ForeignKey("Employee")]
     public Guid EmployeeId { get; set; }
