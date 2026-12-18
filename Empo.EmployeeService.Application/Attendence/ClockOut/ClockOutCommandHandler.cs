@@ -46,6 +46,8 @@ public class ClockOutCommandHandler : ICommandHandler<ClockOutCommand, EmployeeD
     {
         model.ClockOutIP = request.ClockOutIP;
         model.ClockOutDevice = request.ClockOutDevice;
+        model.ClockOutLatitude = request.Latitude;
+        model.ClockOutLongitude = request.Longitude;
         model.Status = Enums.AttendanceSessionStatus.InActive;
         model.ClockOutTime = TimeOnly.FromDateTime(DateTime.UtcNow);
 

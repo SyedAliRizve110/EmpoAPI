@@ -47,6 +47,8 @@ public class ClockInCommandHandler : ICommandHandler<ClockInCommand, EmployeeDto
             EmployeeId = request.EmployeeId,
             ClockInDevice = request.ClockInDevice,
             ClockInIP = request.ClockInIP,
+            ClockInLatitude = request.Latitude,
+            ClockInLongitude = request.Longitude,
             Date = DateOnly.FromDateTime(DateTime.Today),
             ClockInTime = TimeOnly.FromDateTime(DateTime.UtcNow),
             Status = Enums.AttendanceSessionStatus.Active

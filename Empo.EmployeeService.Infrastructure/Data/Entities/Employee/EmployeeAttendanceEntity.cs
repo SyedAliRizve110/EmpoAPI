@@ -15,6 +15,10 @@ public class EmployeeAttendanceEntity : TenantEntityBase
     public string? ClockOutIP { get; set; }
     public string? ClockInDevice { get; set; }
     public string? ClockOutDevice { get; set; }
+    public double? ClockInLatitude { get; set; }
+    public double? ClockInLongitude { get; set; }
+    public double? ClockOutLatitude { get; set; }
+    public double? ClockOutLongitude { get; set; }
     public bool IsAutoClockedOut { get; set; } = false;
     public DateTime? AutoClockedOutAtUtc { get; set; }
 

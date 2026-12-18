@@ -47,10 +47,10 @@
 **Goal:** Capture real caller IP addresses server-side and optional GPS coordinates (`Latitude` / `Longitude`) for both Clock-In and Clock-Out without overwriting Clock-In data.
 
 ### Deliverables
-- [ ] **Server-Side Client IP (`AttendenceController.cs`):**
+- [x] **Server-Side Client IP (`AttendenceController.cs`):**
   - Extract a `ResolveClientIp()` helper reading `X-Forwarded-For` (first IP in chain for Render/proxy), falling back to `X-Real-IP` and `HttpContext.Connection.RemoteIpAddress` (normalizing `::1` / IPv4-mapped IPv6 cleanly).
   - Populate `request.ClockInIP` on `POST /api/attendence/clockIn` and `request.ClockOutIP` on `POST /api/attendence/clockOut` whenever null/whitespace.
-- [ ] **4 GPS Coordinate Columns (`EmployeeAttendanceEntity`, `EmployeeAttendanceModel`, `ClockInRequest`, `ClockOutRequest`):**
+- [x] **4 GPS Coordinate Columns (`EmployeeAttendanceEntity`, `EmployeeAttendanceModel`, `ClockInRequest`, `ClockOutRequest`):**
   - Keep `ClockInIP` & `ClockOutIP` and add `double? ClockInLatitude`, `double? ClockInLongitude`, `double? ClockOutLatitude`, `double? ClockOutLongitude` on `EmployeeAttendanceEntity` & `EmployeeAttendanceModel`.
   - Accept optional `Latitude` (`[-90, 90]`) and `Longitude` (`[-180, 180]`) on `ClockInRequest` & `ClockOutRequest` and map them in `ClockInCommandHandler` & `ClockOutCommandHandler`.
 

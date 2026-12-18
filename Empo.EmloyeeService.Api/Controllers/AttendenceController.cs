@@ -34,6 +34,9 @@ public class AttendenceController : Controller
     [ProducesResponseType(typeof(EmployeeDto), (int)HttpStatusCode.OK)]
     public async Task<IActionResult> ClockIn([FromBody] ClockInRequest request)
     {
+        if (string.IsNullOrWhiteSpace(request.ClockInIP))
+            request.ClockInIP = ResolveClientIp();
+
         var dto = await _mediator.Send(ClockInCommand.Create(request));
         return Ok(dto);
     }
@@ -44,6 +47,9 @@ public class AttendenceController : Controller
     [ProducesResponseType(typeof(EmployeeDto), (int)HttpStatusCode.OK)]
     public async Task<IActionResult> ClockOut([FromBody] ClockOutRequest request)
     {
+        if (string.IsNullOrWhiteSpace(request.ClockOutIP))
+            request.ClockOutIP = ResolveClientIp();
+
         var dto = await _mediator.Send(ClockOutCommand.Create(request));
         return Ok(dto);
     }
@@ -99,5 +105,55 @@ public class AttendenceController : Controller
     {
         var team = await _mediator.Send(GetTeamAttendanceQuery.Create(managerId, date));
         return Ok(team);
+    }
+
+    private string? ResolveClientIp()
+    {
+        var forwarded = Request.Headers["X-Forwarded-For"].FirstOrDefault();
+        if (!string.IsNullOrWhiteSpace(forwarded))
+        {
+            var first = forwarded.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .FirstOrDefault();
+            if (TryNormalizeIp(first, out var normalizedForwarded))
+                return normalizedForwarded;
+        }
+
+        var realIp = Request.Headers["X-Real-IP"].FirstOrDefault();
+        if (TryNormalizeIp(realIp, out var normalizedReal))
+            return normalizedReal;
+
+        var remoteIp = HttpContext.Connection.RemoteIpAddress;
+        return remoteIp is null ? null : NormalizeIpAddress(remoteIp);
+    }
+
+    private static bool TryNormalizeIp(string? raw, out string normalized)
+    {
+        normalized = string.Empty;
+        if (string.IsNullOrWhiteSpace(raw))
+            return false;
+
+        var candidate = raw.Trim();
+        // Strip ":port" when an IPv4 address includes a proxy port suffix.
+        if (candidate.Count(c => c == ':') == 1)
+        {
+            var colonIdx = candidate.IndexOf(':');
+            candidate = candidate[..colonIdx];
+        }
+
+        if (!IPAddress.TryParse(candidate, out var parsed))
+            return false;
+
+        normalized = NormalizeIpAddress(parsed);
+        return true;
+    }
+
+    private static string NormalizeIpAddress(IPAddress address)
+    {
+        if (IPAddress.IsLoopback(address))
+            return IPAddress.Loopback.ToString();
+
+        return address.IsIPv4MappedToIPv6
+            ? address.MapToIPv4().ToString()
+            : address.ToString();
     }
 }
