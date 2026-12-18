@@ -77,7 +77,9 @@ public class MediaService : IMediaService
         {
             Id = Guid.NewGuid(),
             UserId = currentUserId,
-            Text = request.Text
+            Text = request.Text,
+            PostType = request.PostType,
+            IsPinned = false
         };
 
         if (hasMedia)
@@ -114,26 +116,7 @@ public class MediaService : IMediaService
         var summaries = await _employeeDirectory.GetUserSummariesAsync(new[] { currentUserId });
         summaries.TryGetValue(currentUserId, out var user);
 
-        return new PostModel
-        {
-            Id = post.Id,
-            UserId = currentUserId,
-            EmployeeId = user?.EmployeeId,
-            PostedByName = user?.FullName ?? string.Empty,
-            Text = post.Text,
-            Media = post.Media.Select(m => new PostMediaModel
-            {
-                Id = m.Id,
-                MediaType = m.MediaType.ToString(),
-                Url = m.Url,
-                SortOrder = m.SortOrder
-            }).ToList(),
-            LikeCount = 0,
-            CommentCount = 0,
-            IsLikedByCurrentUser = false,
-            CreatedAt = post.DateCreated
-        };
-
+        return MapToPostModel(post, user, currentUserId);
     }
 
     private static void ValidateMediaFile(IFormFile file)
@@ -197,7 +180,10 @@ public class MediaService : IMediaService
 
     public async Task<GetFeedResponse> GetFeedAsync(GetFeedRequest request, Guid currentUserId)
     {
-        var query = _dbContext.Post.Where(p => !p.IsDeleted).OrderByDescending(p => p.DateCreated);
+        var query = _dbContext.Post
+            .Where(p => !p.IsDeleted)
+            .OrderByDescending(p => p.IsPinned)
+            .ThenByDescending(p => p.DateCreated);
 
         var totalCount = await query.CountAsync();
 
@@ -209,6 +195,8 @@ public class MediaService : IMediaService
                 Id = p.Id,
                 UserId = p.UserId,
                 Text = p.Text,
+                PostType = p.PostType.ToString(),
+                IsPinned = p.IsPinned,
                 Media = p.Media
                 .OrderBy(m => m.SortOrder)
                 .Select(m => new PostMediaModel
@@ -265,6 +253,39 @@ public class MediaService : IMediaService
         var summaries = await _employeeDirectory.GetUserSummariesAsync(new[] { post.UserId });
         summaries.TryGetValue(post.UserId, out var user);
 
+        return MapToPostModel(post, user, currentUserId);
+    }
+
+    public async Task<bool> TogglePinAsync(Guid postId)
+    {
+        var post = await _dbContext.Post.FirstOrDefaultAsync(p => p.Id == postId && !p.IsDeleted);
+        if (post is null)
+            throw new NotFoundException("Post", postId);
+
+        if (post.IsPinned)
+        {
+            post.IsPinned = false;
+        }
+        else
+        {
+            var currentlyPinned = await _dbContext.Post
+                .Where(p => p.IsPinned && !p.IsDeleted && p.Id != postId)
+                .ToListAsync();
+
+            foreach (var existing in currentlyPinned)
+            {
+                existing.IsPinned = false;
+            }
+
+            post.IsPinned = true;
+        }
+
+        await _dbContext.SaveChangesAsync();
+        return post.IsPinned;
+    }
+
+    private static PostModel MapToPostModel(PostEntity post, UserSummaryDto? user, Guid currentUserId)
+    {
         return new PostModel
         {
             Id = post.Id,
@@ -272,6 +293,8 @@ public class MediaService : IMediaService
             EmployeeId = user?.EmployeeId,
             PostedByName = user?.FullName ?? string.Empty,
             Text = post.Text,
+            PostType = post.PostType.ToString(),
+            IsPinned = post.IsPinned,
             Media = post.Media
                 .OrderBy(m => m.SortOrder)
                 .Select(m => new PostMediaModel
