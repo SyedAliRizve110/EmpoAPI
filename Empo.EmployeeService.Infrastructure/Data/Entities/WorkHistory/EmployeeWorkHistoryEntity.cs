@@ -1,4 +1,4 @@
-﻿using Empo.BuildingBlocks.Infrastructure.Data;
+using Empo.BuildingBlocks.Infrastructure.Data;
 using Empo.EmployeeService.Infrastructure.Data.Entities.Branch;
 using Empo.EmployeeService.Infrastructure.Data.Entities.Department;
 using Empo.EmployeeService.Infrastructure.Data.Entities.Designation;
@@ -8,7 +8,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Empo.EmployeeService.Infrastructure.Data.Entities.WorkHistory;
 
-public class EmployeeWorkHistoryEntity : EntityBase
+public class EmployeeWorkHistoryEntity : TenantEntityBase
 {
     [ForeignKey(nameof(DesignationId))]
     public Guid DesignationId { get; set; }

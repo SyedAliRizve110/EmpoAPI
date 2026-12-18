@@ -17,6 +17,12 @@ public sealed class EmailTemplateService : IEmailTemplateService
         "EmailTemplate",
         "PasswordResetOtpEmail.html");
 
+    private static readonly string TenantRegistrationOtpTemplatePath = Path.Combine(
+        AppContext.BaseDirectory,
+        "Data",
+        "EmailTemplate",
+        "TenantRegistrationOtpEmail.html");
+
     public async Task<string> BuildWelcomeCredentialsEmailAsync(
         string userName,
         string email,
@@ -42,6 +48,23 @@ public sealed class EmailTemplateService : IEmailTemplateService
 
         return template
             .Replace("{{UserName}}", WebUtility.HtmlEncode(userName), StringComparison.Ordinal)
+            .Replace("{{Otp}}", WebUtility.HtmlEncode(otp), StringComparison.Ordinal)
+            .Replace("{{ExpiryMinutes}}", expiryMinutes.ToString(), StringComparison.Ordinal)
+            .Replace("{{Year}}", DateTime.UtcNow.Year.ToString(), StringComparison.Ordinal);
+    }
+
+    public async Task<string> BuildTenantRegistrationOtpEmailAsync(
+        string userName,
+        string companyName,
+        string otp,
+        int expiryMinutes,
+        CancellationToken cancellationToken = default)
+    {
+        var template = await File.ReadAllTextAsync(TenantRegistrationOtpTemplatePath, cancellationToken);
+
+        return template
+            .Replace("{{UserName}}", WebUtility.HtmlEncode(userName), StringComparison.Ordinal)
+            .Replace("{{CompanyName}}", WebUtility.HtmlEncode(companyName), StringComparison.Ordinal)
             .Replace("{{Otp}}", WebUtility.HtmlEncode(otp), StringComparison.Ordinal)
             .Replace("{{ExpiryMinutes}}", expiryMinutes.ToString(), StringComparison.Ordinal)
             .Replace("{{Year}}", DateTime.UtcNow.Year.ToString(), StringComparison.Ordinal);

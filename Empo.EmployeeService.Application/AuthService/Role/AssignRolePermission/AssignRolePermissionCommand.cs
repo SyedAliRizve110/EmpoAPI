@@ -3,12 +3,12 @@ using Empo.EmployeeService.Application.Models;
 
 namespace Empo.EmployeeService.Application.AuthService.Role.AssignRolePermission;
 
-public class AssignRolePermisssionCommand : CommandBase<RoleDto>
+public class AssignRolePermissionCommand : CommandBase<RoleDto>
 {
     public AssignRolePermissionRequest _request { get; set; }
-    public static AssignRolePermisssionCommand Update(AssignRolePermissionRequest request)
+    public static AssignRolePermissionCommand Update(AssignRolePermissionRequest request)
     {
-        return new AssignRolePermisssionCommand
+        return new AssignRolePermissionCommand
         {
             _request = request
         };

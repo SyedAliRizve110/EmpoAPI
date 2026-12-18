@@ -1,8 +1,8 @@
-﻿using Empo.BuildingBlocks.Infrastructure.Data;
+using Empo.BuildingBlocks.Infrastructure.Data;
 
 namespace Empo.EmployeeService.Infrastructure.Data.Entities.Leave;
 
-public class LeaveTypeEntity : EntityBase
+public class LeaveTypeEntity : TenantEntityBase
 {
     public string Name { get; set; }
     public int DefaultDaysPerYear { get; set; }

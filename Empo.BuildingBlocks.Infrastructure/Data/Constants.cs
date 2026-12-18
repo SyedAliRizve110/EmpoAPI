@@ -2,6 +2,9 @@ namespace Empo.BuildingBlocks.Infrastructure.Data;
 
 public class Constants
 {
+    public static readonly Guid DefaultTenantId = new Guid("11111111-1111-1111-1111-111111111111");
+    public const string DefaultCompanyName = "JustFlow Workspace";
+
     public static readonly Guid AdminEmployeeId = new Guid("31f29e8c-1ccb-400b-99f8-9d03194ebc23");
     public static readonly Guid AdminRoleId = new Guid("e4b49093-ab55-47a2-91ef-1681372c7e6c");
     public static readonly Guid EmployeeRoleId = new Guid("364b4583-c5cf-468e-a269-fbef8e683738");

@@ -1,9 +1,9 @@
-﻿using Empo.BuildingBlocks.Infrastructure.Data;
+using Empo.BuildingBlocks.Infrastructure.Data;
 using Empo.MediaService.Application.Enums;
 
 namespace Empo.MediaService.Infrastructure.Data.Entities.Media;
 
-public class PostMediaEntity : EntityBase
+public class PostMediaEntity : TenantEntityBase
 {
     public Guid PostId { get; set; }
     public PostEntity Post { get; set; } = null!;

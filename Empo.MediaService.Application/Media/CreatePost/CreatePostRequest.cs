@@ -1,3 +1,4 @@
+using Empo.MediaService.Application.Enums;
 using Microsoft.AspNetCore.Http;
 
 namespace Empo.MediaService.Application.Media.CreatePost;
@@ -5,6 +6,7 @@ namespace Empo.MediaService.Application.Media.CreatePost;
 public class CreatePostRequest
 {
     public string? Text { get; set; }
+    public PostType PostType { get; set; } = PostType.General;
     public List<IFormFile>? MediaFiles { get; set; }
 }
 public class CreateCommentRequest
@@ -36,6 +38,8 @@ public class PostModel
     public Guid? EmployeeId { get; set; }
     public string PostedByName { get; set; } = string.Empty;
     public string? Text { get; set; }
+    public string PostType { get; set; } = Enums.PostType.General.ToString();
+    public bool IsPinned { get; set; }
     public List<PostMediaModel> Media { get; set; } = new();
     public int LikeCount { get; set; }
     public int CommentCount { get; set; }

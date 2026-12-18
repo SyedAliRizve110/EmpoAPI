@@ -1,8 +1,8 @@
-﻿using Empo.BuildingBlocks.Infrastructure.Data;
+using Empo.BuildingBlocks.Infrastructure.Data;
 
 namespace Empo.MediaService.Infrastructure.Data.Entities.ProfilePicture;
 
-public class ProfilePictureEntity : EntityBase
+public class ProfilePictureEntity : TenantEntityBase
 {
     public Guid UserId { get; set; }
     public Guid EmployeeId { get; set; }

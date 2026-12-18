@@ -44,10 +44,26 @@ public class UserContextService : IUserContextService
         return id;
     }
 
+    public Guid? GetTenantId()
+    {
+        var tenantId = _httpContextAccessor.HttpContext?
+            .User?
+            .FindFirst("TenantId")?.Value;
+        if (!Guid.TryParse(tenantId, out var id))
+            return null;
+        return id;
+    }
+
     public string? GetRole()
     {
         return _httpContextAccessor.HttpContext?.User?
             .FindFirst(ClaimTypes.Role)?.Value;
+    }
+
+    public string? GetCompanyName()
+    {
+        return _httpContextAccessor.HttpContext?.User?
+            .FindFirst("CompanyName")?.Value;
     }
 
     public bool HasPermission(string permission)

@@ -1,10 +1,10 @@
-﻿using Empo.BuildingBlocks.Infrastructure.Data;
+using Empo.BuildingBlocks.Infrastructure.Data;
 using Empo.EmployeeService.Application.Enums;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Empo.EmployeeService.Infrastructure.Data.Entities.Employee;
 
-public class EmployeeAttendanceEntity : EntityBase
+public class EmployeeAttendanceEntity : TenantEntityBase
 {
     public DateOnly Date { get; set; }
     public TimeOnly ClockInTime { get; set; }
@@ -15,6 +15,8 @@ public class EmployeeAttendanceEntity : EntityBase
     public string? ClockOutIP { get; set; }
     public string? ClockInDevice { get; set; }
     public string? ClockOutDevice { get; set; }
+    public bool IsAutoClockedOut { get; set; } = false;
+    public DateTime? AutoClockedOutAtUtc { get; set; }
 
     [ForeignKey("Employee")]
     public Guid EmployeeId { get; set; }

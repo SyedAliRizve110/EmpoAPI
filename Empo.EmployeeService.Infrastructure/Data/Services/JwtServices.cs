@@ -1,4 +1,5 @@
-﻿using AutoMapper;
+using AutoMapper;
+using Empo.BuildingBlocks.Infrastructure.Data;
 using Empo.EmployeeService.Application.AuthService;
 using Empo.EmployeeService.Application.Interface;
 using Empo.EmployeeService.Infrastructure.Data.Entities.User;
@@ -24,6 +25,11 @@ public class JwtService : IJwtService
     public string GenerateAccessToken(UserModel _user, IEnumerable<string> permissions)
     {
         var user = _mapper.Map<UserEntity>(_user);
+        var tenantId = _user.TenantId != Guid.Empty ? _user.TenantId : Constants.DefaultTenantId;
+        var companyName = !string.IsNullOrWhiteSpace(_user.CompanyName)
+            ? _user.CompanyName
+            : Constants.DefaultCompanyName;
+
         var claims = new List<Claim>()
         {
             new Claim(
@@ -41,6 +47,14 @@ public class JwtService : IJwtService
             new Claim(
                 "EmployeeId",
                 user.EmployeeId.ToString()
+                ),
+            new Claim(
+                "TenantId",
+                tenantId.ToString()
+                ),
+            new Claim(
+                "CompanyName",
+                companyName
                 ),
             new Claim(
                 ClaimTypes.Role,

@@ -82,7 +82,7 @@ public class Permissions : EmployeePermissions
     public const string EmployeeEducationGet = "EmployeeEducation.Get";
     #endregion
 
-    #region LeavType
+    #region Leave Type
     public const string LeaveTypeManage = "LeaveType.Manage";
     public const string LeaveTypeGet = "LeaveType.Get";
     #endregion
@@ -117,5 +117,9 @@ public class Permissions : EmployeePermissions
     public const string UserDelete = "User.Delete";
     public const string UserList = "User.List";
     public const string UserStatus = "User.Status";
+    #endregion
+
+    #region Tenant
+    public const string TenantManage = "Tenant.Manage";
     #endregion
 }

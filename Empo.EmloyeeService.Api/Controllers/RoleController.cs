@@ -84,7 +84,7 @@ namespace Empo.EmloyeeService.Api.Controllers
         [ProducesResponseType(typeof(RoleDto), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> AssignPermission(AssignRolePermissionRequest request)
         {
-            var dto = await _mediator.Send(AssignRolePermisssionCommand.Update(request));
+            var dto = await _mediator.Send(AssignRolePermissionCommand.Update(request));
             return Ok(dto);
         }
 
