@@ -4,10 +4,14 @@ namespace Empo.BuildingBlocks.Infrastructure.Configuration.Auth;
 
 public class PermissionRequirement : IAuthorizationRequirement
 {
-    public string Permission { get; }
+    public IReadOnlyList<string> Permissions { get; }
 
-    public PermissionRequirement(string permission)
+    public PermissionRequirement(params string[] permissions)
     {
-        Permission = permission;
+        Permissions = permissions
+            .Where(p => !string.IsNullOrWhiteSpace(p))
+            .Select(p => p.Trim())
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
     }
 }

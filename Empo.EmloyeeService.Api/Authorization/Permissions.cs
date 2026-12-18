@@ -2,120 +2,48 @@ using Empo.BuildingBlocks.Infrastructure.Configuration.Auth;
 
 namespace Empo.EmloyeeService.Api.Authorization;
 
-// Central list of every permission string in the system.
+/// <summary>
+/// Central user-driven permission definitions seeded at startup.
+/// </summary>
 public class Permissions : EmployeePermissions
 {
-    #region Employee
-    public const string EmployeeCreate = "Employee.Create";
-    public const string EmployeeGet = "Employee.Get";
-    public const string EmployeeUpdate = "Employee.Update";
-    public const string EmployeeList = "Employee.List";
+    #region Holidays
+    public const string HolidayView = "Holiday.View";
+    public const string HolidayManage = "Holiday.Manage";
     #endregion
 
-    #region Attendence
-    public const string AttendenceClockIn = "Attendence.ClockIn";
-    public const string AttendenceClockOut = "Attendence.ClockOut";
-    public const string AttendenceList = "Attendence.List";
-    public const string AttendenceActive = "Attendence.Active-Employee";
+    #region Organization Structure
+    public const string OrganizationView = "Organization.View";
+    public const string OrganizationManage = "Organization.Manage";
     #endregion
 
-    #region Branch
-    public const string BranchCreate = "Branch.Create";
-    public const string BranchGet = "Branch.Get";
-    public const string BranchUpdate = "Branch.Update";
-    public const string BranchList = "Branch.List";
-    public const string BranchEmployeeList = "Branch.Employee-List";
-    public const string BranchAssignEmoloyee = "Branch.Assign-Employee";
-    public const string BranchAssignManager = "Branch.Assign-Manager";
+    #region Security & Workspace
+    public const string RoleManage = "Role.Manage";
+    public const string UserManage = "User.Manage";
+    public const string TenantManage = "Tenant.Manage";
     #endregion
 
-    #region Department
-    public const string DepartmentCreate = "Department.Create";
-    public const string DepartmentGet = "Department.Get";
-    public const string DepartmentUpdate = "Department.Update";
-    public const string DepartmentList = "Department.List";
-    public const string DepartmentEmployeeList = "Department.Employee-List";
-    public const string DepartmentAssignEmoloyee = "Department.Assign-Employee";
-    public const string DepartmentAssignManager = "Department.Assign-Manager";
-    #endregion
-
-    #region Designation
-    public const string DesignationCreate = "Designation.Create";
-    public const string DesignationGet = "Designation.Get";
-    public const string DesignationUpdate = "Designation.Update";
-    public const string DesignationList = "Designation.List";
-    public const string DesignationEmployeeList = "Designation.Employee-List";
-    public const string DesignationAssignDesignation = "Designation.Assign-Designation";
-    #endregion
-
-    #region Permission
-    public const string PermissionCreate = "Permission.Create";
-    public const string PermissionList = "Permission.List";
-    #endregion
-
-    #region Role
-    public const string RoleCreate = "Role.Create";
-    public const string RoleGet = "Role.Get";
-    public const string RoleUpdate = "Role.Update";
-    public const string RoleList = "Role.List";
-    public const string RoleStatus = "Role.Status";
-    public const string AssignPermission = "Role.Assign-Permission";
-    public const string RevokePermission = "Role.Revoke-Permission";
-    public const string AssignUser = "Role.Assign-User";
-    #endregion
-
-    #region EmployeeBankDetails
-    public const string EmployeeBankCreate = "EmployeeBank.Create";
-    public const string EmployeeBankUpdate = "EmployeeBank.Update";
-    public const string EmployeeBankGet = "EmployeeBank.Get";
-    #endregion
-
-    #region EmployeeWorkHistory
-    public const string WorkHistoryCreate = "WorkHistory.Create";
-    public const string WorkHistoryUpdate = "WorkHistory.Update";
-    public const string WorkHistoryGet = "WorkHistory.Get";
-    #endregion
-
-    #region EmployeeEducation
-    public const string EmployeeEducationCreate = "EmployeeEducation.Create";
-    public const string EmployeeEducationUpdate = "EmployeeEducation.Update";
-    public const string EmployeeEducationGet = "EmployeeEducation.Get";
-    #endregion
-
-    #region LeavType
-    public const string LeaveTypeManage = "LeaveType.Manage";
-    public const string LeaveTypeGet = "LeaveType.Get";
-    #endregion
-
-    #region LeaveBalance
-    public const string LeaveBalanceGet = "LeaveBalance.Get";
-    public const string LeaveBalancAdd = "LeaveBalance.Add";
-    public const string LeaveBalanceAdjust = "LeaveBalance.Adjust";
-    public const string LeaveBalanceInitialize = "LeaveBalance.Initialize";
-    public const string LeaveBalanceList = "LeaveBalance.List";
-    #endregion
-
-    #region LeaveRequest
-    public const string LeaveRequestApply = "LeaveRequest.Apply";
-    public const string LeaveRequestGet = "LeaveRequest.Get";
-    public const string LeaveRequestHistory = "LeaveRequest.History";
-    public const string LeaveRequestManager = "LeaveRequest.Manager";
-    public const string LeaveRequestList = "LeaveRequest.List";
-    public const string LeaveRequestApprove = "LeaveRequest.Approve";
-    public const string LeaveRequestReject = "LeaveRequest.Reject";
-    public const string LeaveRequestCancel = "LeaveRequest.Cancel";
-    #endregion
-
-    #region Holiday
-    public const string HolidayCreate = "Holiday.Create";
-    public const string HolidayUpdate = "Holiday.Update";
-    public const string HolidayDelete = "Holiday.Delete";
-    public const string HolidayList = "Holiday.List";
-    #endregion
-
-    #region User
-    public const string UserDelete = "User.Delete";
-    public const string UserList = "User.List";
-    public const string UserStatus = "User.Status";
-    #endregion
+    public static IReadOnlyDictionary<string, string> Descriptions { get; } =
+        new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            [PostPost] = "View feed, create/edit/delete own posts, like, and comment",
+            [PostModerate] = "Pin/unpin posts and delete any employee's post or comment",
+            [DocumentSelf] = "Upload, view, and download own employee documents",
+            [DocumentManage] = "View, upload, download, verify, and delete any employee's documents",
+            [EmployeeDirectory] = "Search and browse the company employee directory and team roster",
+            [EmployeeSelf] = "View and update own profile, avatar, bank details, education, and view own work history",
+            [EmployeeManage] = "Onboard/deactivate employees and manage all employees' profile, bank, education, and work history",
+            [AttendanceSelf] = "Clock in/out, view own attendance logs and summary, and submit regularization",
+            [AttendanceManage] = "View all employees' attendance, active roster, and manage any regularization",
+            [TeamManage] = "View direct reportees' attendance board and approve/reject their leave and attendance regularizations",
+            [LeaveSelf] = "View leave types and own balances, apply for leave, and cancel own requests",
+            [LeaveManage] = "Manage leave types, initialize/adjust balances, and view or act on all company leave requests",
+            [HolidayView] = "View company holiday calendar",
+            [HolidayManage] = "Create, edit, delete, and initialize company holidays",
+            [OrganizationView] = "View branches, departments, designations, and their assigned employees",
+            [OrganizationManage] = "Create/edit branches, departments, designations, and assign employees or managers",
+            [RoleManage] = "Create/edit roles, toggle role status, and configure role permissions",
+            [UserManage] = "View user accounts, assign roles, and suspend/activate accounts",
+            [TenantManage] = "Manage company workspace settings, timezone, and onboarding setup"
+        };
 }

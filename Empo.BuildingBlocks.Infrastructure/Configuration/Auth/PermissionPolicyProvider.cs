@@ -25,9 +25,10 @@ public class PermissionPolicyProvider : IAuthorizationPolicyProvider
     {
         if (policyName.StartsWith(PolicyPrefix, StringComparison.OrdinalIgnoreCase))
         {
-            var permission = policyName.Substring(PolicyPrefix.Length);
+            var raw = policyName.Substring(PolicyPrefix.Length);
+            var permissions = raw.Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
             var policy = new AuthorizationPolicyBuilder();
-            policy.AddRequirements(new PermissionRequirement(permission));
+            policy.AddRequirements(new PermissionRequirement(permissions));
             return Task.FromResult<AuthorizationPolicy?>(policy.Build());
         }
 

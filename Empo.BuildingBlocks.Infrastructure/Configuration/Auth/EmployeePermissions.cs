@@ -2,11 +2,23 @@ namespace Empo.BuildingBlocks.Infrastructure.Configuration.Auth;
 
 public class EmployeePermissions : MediaPermissions
 {
-    public const string EmployeeManageAny = "Employee.ManageAny";
-    public const string AttendanceManageAny = "Attendance.ManageAny";
-    public const string EmployeeBankManageAny = "EmployeeBank.ManageAny";
-    public const string EmployeeEducationManageAny = "EmployeeEducation.ManageAny";
-    public const string EmployeeWorkHistoryManageAny = "EmployeeWorkHistory.ManageAny";
-    public const string LeaveRequestManageAny = "LeaveRequest.ManageAny";
-    public const string LeaveBalanceManageAny = "LeaveBalance.ManageAny";
+    #region Employees & Profiles
+    public const string EmployeeDirectory = "Employee.Directory";
+    public const string EmployeeSelf = "Employee.Self";
+    public const string EmployeeManage = "Employee.Manage";
+    #endregion
+
+    #region Attendance
+    public const string AttendanceSelf = "Attendance.Self";
+    public const string AttendanceManage = "Attendance.Manage";
+    #endregion
+
+    #region Team Approvals
+    public const string TeamManage = "Team.Manage";
+    #endregion
+
+    #region Leaves
+    public const string LeaveSelf = "Leave.Self";
+    public const string LeaveManage = "Leave.Manage";
+    #endregion
 }

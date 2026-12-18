@@ -9,9 +9,10 @@ public class PermissionAuthorizationHandler : AuthorizationHandler<PermissionReq
         if (!context.User.Identity?.IsAuthenticated ?? true)
             return Task.CompletedTask;
 
-        // Reads the "permission" claims embedded into the JWT token
+        // Reads the "permission" claims embedded into the JWT token (succeeds if any listed permission is present)
         bool hasPermission = context.User.Claims
-            .Any(c => c.Type == "permission" && c.Value == requirement.Permission);
+            .Any(c => c.Type == "permission" &&
+                      requirement.Permissions.Contains(c.Value, StringComparer.OrdinalIgnoreCase));
 
         if (hasPermission)
             context.Succeed(requirement);

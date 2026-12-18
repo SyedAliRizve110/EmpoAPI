@@ -29,7 +29,7 @@ namespace Empo.EmloyeeService.Api.Controllers
 
         [Route("")]
         [HttpPost]
-        [HasPermission(Permissions.RoleCreate)]
+        [HasPermission(Permissions.RoleManage)]
         [ProducesResponseType(typeof(RoleDto), (int)HttpStatusCode.Created)]
         public async Task<IActionResult> CreateRole([FromBody] CreateRoleRequest request)
         {
@@ -39,7 +39,7 @@ namespace Empo.EmloyeeService.Api.Controllers
 
         [Route("")]
         [HttpPut]
-        [HasPermission(Permissions.RoleUpdate)]
+        [HasPermission(Permissions.RoleManage)]
         [ProducesResponseType(typeof(RoleDto), (int)HttpStatusCode.Created)]
         public async Task<IActionResult> UpdateRole([FromBody] UpdateRoleRequest request)
         {
@@ -49,7 +49,7 @@ namespace Empo.EmloyeeService.Api.Controllers
 
         [Route("{roleId}")]
         [HttpGet]
-        [HasPermission(Permissions.RoleGet)]
+        [HasPermission(Permissions.RoleManage)]
         [ProducesResponseType(typeof(GetRoleDetailResponse), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetRoleDetailsAsync([FromRoute] Guid roleId)
         {
@@ -59,7 +59,7 @@ namespace Empo.EmloyeeService.Api.Controllers
 
         [Route("list")]
         [HttpPost]
-        [HasPermission(Permissions.RoleList)]
+        [HasPermission(Permissions.RoleManage, Permissions.UserManage, Permissions.EmployeeManage)]
         [ProducesResponseType(typeof(RoleListResponse), (int)HttpStatusCode.OK)]
 
         public async Task<IActionResult> GetRoleListAsync([FromBody] RoleListRequest request)
@@ -70,7 +70,7 @@ namespace Empo.EmloyeeService.Api.Controllers
 
         [Route("status")]
         [HttpPost]
-        [HasPermission(Permissions.RoleStatus)]
+        [HasPermission(Permissions.RoleManage)]
         [ProducesResponseType(typeof(RoleDto), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> UpdateStatus(RoleStatusRequest request)
         {
@@ -80,7 +80,7 @@ namespace Empo.EmloyeeService.Api.Controllers
 
         [Route("assign-permission")]
         [HttpPost]
-        [HasPermission(Permissions.AssignPermission)]
+        [HasPermission(Permissions.RoleManage)]
         [ProducesResponseType(typeof(RoleDto), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> AssignPermission(AssignRolePermissionRequest request)
         {
@@ -90,7 +90,7 @@ namespace Empo.EmloyeeService.Api.Controllers
 
         [Route("{roleId:guid}/permissions")]
         [HttpPut]
-        [HasPermission(Permissions.AssignPermission)]
+        [HasPermission(Permissions.RoleManage)]
         [ProducesResponseType(typeof(RoleDto), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> SyncPermissionsAsync([FromRoute] Guid roleId, [FromBody] SyncRolePermissionsRequest request)
         {
@@ -100,7 +100,7 @@ namespace Empo.EmloyeeService.Api.Controllers
 
         [Route("revoke-permission")]
         [HttpPost]
-        [HasPermission(Permissions.RevokePermission)]
+        [HasPermission(Permissions.RoleManage)]
         [ProducesResponseType(typeof(RoleDto), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> RevokePermission(RevokePermissionRequest request)
         {
@@ -110,7 +110,7 @@ namespace Empo.EmloyeeService.Api.Controllers
 
         [Route("assign-user")]
         [HttpPost]
-        [HasPermission(Permissions.AssignUser)]
+        [HasPermission(Permissions.UserManage)]
         [ProducesResponseType(typeof(RoleDto), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> AssignRoleToUser(AssignUserRoleRequest request)
         {

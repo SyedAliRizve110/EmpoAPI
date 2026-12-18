@@ -1,5 +1,4 @@
 using Empo.EmloyeeService.Api.Authorization;
-using Empo.EmployeeService.Application.AuthService.Permission.CreatePermission;
 using Empo.EmployeeService.Application.AuthService.Permission.PermissionList;
 using Empo.EmployeeService.Application.Models;
 using MediatR;
@@ -20,19 +19,9 @@ public class PermissionController : Controller
         _mediator = mediator;
     }
 
-    [Route("")]
-    [HttpPost]
-    [HasPermission(Permissions.PermissionCreate)]
-    [ProducesResponseType(typeof(PermissionDto), (int)HttpStatusCode.Created)]
-    public async Task<IActionResult> CreatePermission([FromBody] CreatePermissionRequest request)
-    {
-        var dto = await _mediator.Send(CreatePermissionCommand.Create(request));
-        return Ok(dto);
-    }
-
     [Route("list")]
     [HttpPost]
-    [HasPermission(Permissions.PermissionList)]
+    [HasPermission(Permissions.RoleManage)]
     [ProducesResponseType(typeof(PermissionListResponse), (int)HttpStatusCode.OK)]
     public async Task<IActionResult> PermissionListAsync([FromBody] PermissionListRequest request)
     {
