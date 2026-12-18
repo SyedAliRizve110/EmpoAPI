@@ -367,4 +367,4 @@ FodyWeavers.xsd
 
 # Internal security/blocker notes (local only)
 Architecture/critical.txt
-Architecture/multi-tenet.md
+Architecture/PhasePlan.md
