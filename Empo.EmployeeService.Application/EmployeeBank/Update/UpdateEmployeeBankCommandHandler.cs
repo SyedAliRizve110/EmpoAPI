@@ -21,7 +21,7 @@ public class UpdateEmployeeBankCommandHandler : ICommandHandler<UpdateEmployeeBa
     public async Task<EmployeeBankDto> Handle(UpdateEmployeeBankCommand command, CancellationToken cancellationToken)
     {
         var request = command._request;
-        OwnershipGuard.EnsureSelfOrPermission(_userContext, request.EmployeeId, EmployeePermissions.EmployeeBankManageAny);
+        OwnershipGuard.EnsureSelfOrPermission(_userContext, request.EmployeeId, EmployeePermissions.EmployeeManage);
 
         var bank = await this._service.GetEmployeeBank(request.EmployeeId);
         if (bank == null || bank.Id != request.Id)

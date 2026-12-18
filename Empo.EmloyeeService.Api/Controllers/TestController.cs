@@ -22,7 +22,7 @@ public class TestController : ControllerBase
     }
 
     [HttpDelete("user/{userId:guid}")]
-    [HasPermission(Permissions.UserDelete)]
+    [HasPermission(Permissions.UserManage)]
     [ProducesResponseType(typeof(bool), (int)HttpStatusCode.OK)]
     public async Task<IActionResult> DeleteUser([FromRoute] Guid userId)
     {

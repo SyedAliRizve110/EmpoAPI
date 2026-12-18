@@ -18,7 +18,7 @@ namespace Empo.EmployeeService.Application.EmployeeWorkHistory.GetEmployeeWorkHi
 
         public async Task<List<EmployeeWorkHistoryModel>> Handle(GetEmployeeWorkHistoryQuery request, CancellationToken cancellationToken)
         {
-            OwnershipGuard.EnsureSelfOrPermission(_userContext, request._employeeId, EmployeePermissions.EmployeeWorkHistoryManageAny);
+            OwnershipGuard.EnsureSelfOrPermission(_userContext, request._employeeId, EmployeePermissions.EmployeeManage);
 
             var workHistory = await _service.GetEmployeeWorkHistoryList(request._employeeId);
             return workHistory;

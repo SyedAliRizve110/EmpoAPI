@@ -25,7 +25,7 @@ public class CreateEmployeeWorkHistoryCommandHandler : ICommandHandler<CreateEmp
             throw new BadRequestException("At least one work history record is required.");
 
         foreach (var item in request.WorkHistory)
-            OwnershipGuard.EnsureSelfOrPermission(_userContext, item.EmployeeId, EmployeePermissions.EmployeeWorkHistoryManageAny);
+            OwnershipGuard.EnsureSelfOrPermission(_userContext, item.EmployeeId, EmployeePermissions.EmployeeManage);
 
         var workHistory = await _service.AddEmployeeWorkHistory(request);
         return new EmployeeWorkHistoryDto { Id = workHistory };

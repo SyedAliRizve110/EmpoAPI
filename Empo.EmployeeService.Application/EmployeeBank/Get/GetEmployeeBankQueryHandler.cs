@@ -19,7 +19,7 @@ public class GetEmployeeBankQueryHandler : IQueryHandler<GetEmployeeBankQuery, E
 
     public async Task<EmployeeBankModel> Handle(GetEmployeeBankQuery request, CancellationToken cancellationToken)
     {
-        OwnershipGuard.EnsureSelfOrPermission(_userContext, request._employeeId, EmployeePermissions.EmployeeBankManageAny);
+        OwnershipGuard.EnsureSelfOrPermission(_userContext, request._employeeId, EmployeePermissions.EmployeeManage);
 
         var bank = await _service.GetEmployeeBank(request._employeeId);
         if (bank == null)

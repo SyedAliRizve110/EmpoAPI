@@ -25,7 +25,7 @@ public class GetTeamAttendanceQueryHandler : IQueryHandler<GetTeamAttendanceQuer
         if (request.ManagerId == Guid.Empty)
             throw new BadRequestException("ManagerId is required.");
 
-        OwnershipGuard.EnsureSelfOrPermission(_userContext, request.ManagerId, EmployeePermissions.AttendanceManageAny);
+        OwnershipGuard.EnsureSelfOrPermission(_userContext, request.ManagerId, EmployeePermissions.AttendanceManage);
 
         return _service.GetTeamAttendanceAsync(request.ManagerId, request.Date);
     }

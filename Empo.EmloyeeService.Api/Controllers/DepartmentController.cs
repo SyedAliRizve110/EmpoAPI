@@ -31,7 +31,7 @@ public class DepartmentController : Controller
 
     [Route("")]
     [HttpPost]
-    [HasPermission(Permissions.DepartmentCreate)]
+    [HasPermission(Permissions.OrganizationManage)]
     [ProducesResponseType(typeof(DepartmentDto), (int)HttpStatusCode.Created)]
     public async Task<IActionResult> CreateDepartment([FromBody] CreateDepartmentRequest request)
     {
@@ -41,7 +41,7 @@ public class DepartmentController : Controller
 
     [Route("")]
     [HttpPut]
-    [HasPermission(Permissions.DepartmentUpdate)]
+    [HasPermission(Permissions.OrganizationManage)]
     [ProducesResponseType(typeof(DepartmentDto), (int)HttpStatusCode.Created)]
     public async Task<IActionResult> UpdateDepartment([FromBody] UpdateDepartmentRequestModel request)
     {
@@ -51,7 +51,7 @@ public class DepartmentController : Controller
 
     [Route("{departmentId}")]
     [HttpGet]
-    [HasPermission(Permissions.DepartmentGet)]
+    [HasPermission(Permissions.OrganizationView, Permissions.OrganizationManage)]
     [ProducesResponseType(typeof(DepartmentDto), (int)HttpStatusCode.OK)]
     public async Task<IActionResult> GetDepartmentDetailsAsync([FromRoute] Guid departmentId)
     {
@@ -61,7 +61,7 @@ public class DepartmentController : Controller
 
     [Route("list")]
     [HttpPost]
-    [HasPermission(Permissions.DepartmentList)]
+    [HasPermission(Permissions.OrganizationView, Permissions.OrganizationManage)]
     [ProducesResponseType(typeof(GetDepartmentListResponse), (int)HttpStatusCode.OK)]
 
     public async Task<IActionResult> GetDepartmentListAsync([FromBody] GetDepartmentListRequest request)
@@ -72,7 +72,7 @@ public class DepartmentController : Controller
 
     [Route("department-employee-list")]
     [HttpPost]
-    [HasPermission(Permissions.DepartmentEmployeeList)]
+    [HasPermission(Permissions.OrganizationView, Permissions.OrganizationManage)]
     [ProducesResponseType(typeof(DepartmentEmployeeListResponse), (int)HttpStatusCode.OK)]
     public async Task<IActionResult> GetDepartmentEmployeeListAsync([FromBody] DepartmentEmployeeListRequest request)
     {
@@ -83,7 +83,7 @@ public class DepartmentController : Controller
 
     [Route("assign-employee")]
     [HttpPost]
-    [HasPermission(Permissions.DepartmentAssignEmoloyee)]
+    [HasPermission(Permissions.OrganizationManage)]
     [ProducesResponseType(typeof(DepartmentDto), (int)HttpStatusCode.Created)]
     public async Task<IActionResult> AddDepartmentEmployee([FromBody] AddDepartmentEmployeeRequest request)
     {
@@ -93,7 +93,7 @@ public class DepartmentController : Controller
 
     [Route("assign-manager")]
     [HttpPost]
-    [HasPermission(Permissions.DepartmentAssignManager)]
+    [HasPermission(Permissions.OrganizationManage)]
     [ProducesResponseType(typeof(DepartmentDto), (int)HttpStatusCode.Created)]
     public async Task<IActionResult> AssignManager([FromBody] AssignManagerRequest request)
     {

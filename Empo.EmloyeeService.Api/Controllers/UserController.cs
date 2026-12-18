@@ -22,7 +22,7 @@ public class UserController : ControllerBase
 
     [Route("list")]
     [HttpPost]
-    [HasPermission(Permissions.UserList)]
+    [HasPermission(Permissions.UserManage)]
     [ProducesResponseType(typeof(UserListResponse), (int)HttpStatusCode.OK)]
     public async Task<IActionResult> GetUserListAsync([FromBody] UserListRequest request)
     {
@@ -32,7 +32,7 @@ public class UserController : ControllerBase
 
     [Route("{userId:guid}/status")]
     [HttpPatch]
-    [HasPermission(Permissions.UserStatus)]
+    [HasPermission(Permissions.UserManage)]
     [ProducesResponseType((int)HttpStatusCode.NoContent)]
     public async Task<IActionResult> UpdateUserStatusAsync([FromRoute] Guid userId, [FromBody] UpdateUserStatusRequest request)
     {

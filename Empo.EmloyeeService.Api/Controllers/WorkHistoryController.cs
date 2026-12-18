@@ -1,4 +1,4 @@
-﻿using Empo.EmloyeeService.Api.Authorization;
+using Empo.EmloyeeService.Api.Authorization;
 using Empo.EmployeeService.Application.EmployeeWorkHistory;
 using Empo.EmployeeService.Application.EmployeeWorkHistory.CreateEmployeeWorkHistory;
 using Empo.EmployeeService.Application.EmployeeWorkHistory.GetEmployeeWorkHistory;
@@ -25,7 +25,7 @@ public class EmployeeWorkHistoryController : Controller
 
     [Route("")]
     [HttpPost]
-    [HasPermission(Permissions.WorkHistoryCreate)]
+    [HasPermission(Permissions.EmployeeManage)]
     [ProducesResponseType(typeof(EmployeeWorkHistoryDto), (int)HttpStatusCode.Created)]
     public async Task<IActionResult> CreateEmployeeWorkHistory([FromBody] CreateEmployeWorkHistoryRequest request)
     {
@@ -35,7 +35,7 @@ public class EmployeeWorkHistoryController : Controller
 
     [Route("")]
     [HttpPut]
-    [HasPermission(Permissions.WorkHistoryUpdate)]
+    [HasPermission(Permissions.EmployeeManage)]
     [ProducesResponseType(typeof(EmployeeWorkHistoryDto), (int)HttpStatusCode.Created)]
     public async Task<IActionResult> UpdateEmployeeWorkHistory([FromBody] UpdateEmployeeWorkHistoryRequest request)
     {
@@ -45,7 +45,7 @@ public class EmployeeWorkHistoryController : Controller
 
     [Route("{employeeId}")]
     [HttpGet]
-    [HasPermission(Permissions.WorkHistoryGet)]
+    [HasPermission(Permissions.EmployeeSelf, Permissions.EmployeeManage)]
     [ProducesResponseType(typeof(List<EmployeeWorkHistoryModel>), (int)HttpStatusCode.OK)]
     public async Task<IActionResult> GetEmployeeWorkHistoryAsync([FromRoute] Guid employeeId)
     {

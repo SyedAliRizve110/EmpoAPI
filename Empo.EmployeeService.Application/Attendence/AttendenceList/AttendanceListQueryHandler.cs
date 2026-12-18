@@ -21,7 +21,7 @@ public class AttendanceListQueryHandler : IQueryHandler<AttendanceListQuery, Att
     {
         var request = query.request ?? new AttendanceListRequest();
 
-        if (!_userContext.HasPermission(EmployeePermissions.AttendanceManageAny))
+        if (!_userContext.HasPermission(EmployeePermissions.AttendanceManage))
         {
             var currentEmployeeId = _userContext.GetEmployeeId();
             if (!currentEmployeeId.HasValue)

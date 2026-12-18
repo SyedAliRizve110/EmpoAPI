@@ -28,7 +28,7 @@ public class UpdateEmployeeWorkHistoryCommandHandler : ICommandHandler<UpdateEmp
         }
         else
         {
-            OwnershipGuard.EnsureSelfOrPermission(_userContext, existing.EmployeeId, EmployeePermissions.EmployeeWorkHistoryManageAny);
+            OwnershipGuard.EnsureSelfOrPermission(_userContext, existing.EmployeeId, EmployeePermissions.EmployeeManage);
             var updated = await _service.UpdateEmployeeWorkHistory(request);
             return new EmployeeWorkHistoryDto { Id = updated };
         }

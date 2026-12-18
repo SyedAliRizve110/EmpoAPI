@@ -28,7 +28,7 @@ public class LeaveTypeController : ControllerBase
 
     [Route("")]
     [HttpPost]
-    [HasPermission(Permissions.LeaveTypeManage)]
+    [HasPermission(Permissions.LeaveManage)]
     [ProducesResponseType(typeof(LeaveTypeDto), (int)HttpStatusCode.Created)]
     public async Task<IActionResult> CreateLeaveType([FromBody] CreateLeaveTypeRequest request)
     {
@@ -38,7 +38,7 @@ public class LeaveTypeController : ControllerBase
 
     [Route("")]
     [HttpPut]
-    [HasPermission(Permissions.LeaveTypeManage)]
+    [HasPermission(Permissions.LeaveManage)]
     [ProducesResponseType(typeof(LeaveTypeDto), (int)HttpStatusCode.OK)]
     public async Task<IActionResult> UpdateLeaveType([FromBody] LeaveTypeRequestModel request)
     {
@@ -48,7 +48,7 @@ public class LeaveTypeController : ControllerBase
 
     [Route("active")]
     [HttpGet]
-    [HasPermission(Permissions.LeaveTypeGet)]
+    [HasPermission(Permissions.LeaveSelf, Permissions.LeaveManage)]
     [ProducesResponseType(typeof(List<LeaveTypeRequestModel>), (int)HttpStatusCode.OK)]
     public async Task<IActionResult> GetActiveLeaveTypes()
     {
@@ -58,7 +58,7 @@ public class LeaveTypeController : ControllerBase
 
     [Route("{id:guid}")]
     [HttpGet]
-    [HasPermission(Permissions.LeaveTypeGet)]
+    [HasPermission(Permissions.LeaveSelf, Permissions.LeaveManage)]
     [ProducesResponseType(typeof(LeaveTypeRequestModel), (int)HttpStatusCode.OK)]
     public async Task<IActionResult> GetLeaveType([FromRoute] Guid id)
     {
@@ -68,7 +68,7 @@ public class LeaveTypeController : ControllerBase
 
     [Route("{id:guid}/status")]
     [HttpPatch]
-    [HasPermission(Permissions.LeaveTypeManage)]
+    [HasPermission(Permissions.LeaveManage)]
     [ProducesResponseType(typeof(LeaveTypeDto), (int)HttpStatusCode.OK)]
     public async Task<IActionResult> UpdateLeaveTypeStatus([FromRoute] Guid id, [FromBody] UpdateLeaveTypeStatusRequest request)
     {
@@ -78,7 +78,7 @@ public class LeaveTypeController : ControllerBase
 
     [Route("list")]
     [HttpPost]
-    [HasPermission(Permissions.LeaveTypeGet)]
+    [HasPermission(Permissions.LeaveSelf, Permissions.LeaveManage)]
     [ProducesResponseType(typeof(GetLeaveTypeListResponse), (int)HttpStatusCode.OK)]
     public async Task<IActionResult> GetLeaveTypeList([FromBody] GetLeaveTypeListRequest request)
     {

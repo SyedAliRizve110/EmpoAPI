@@ -37,8 +37,8 @@
 - [x] **Option A on `POST /api/role/list`:** Allow `Role.Manage`, `User.Manage`, or `Employee.Manage` (read-only role dropdown for onboarding employees), while keeping `GET /api/role/{id}`, `POST/PUT /api/role`, and `PUT /api/role/*/permissions` locked to `Role.Manage`.
 
 ### 1C. Controllers, Handlers & `JustFlowWeb` Parity
-- [ ] Update all `EmployeeService` & `MediaService` controllers, `OwnershipGuard`, and handlers to the 19 new permissions (keeping `WorkHistory` create/update restricted to `Employee.Manage`).
-- [ ] Update `JustFlowWeb` (`permissions.js`, `ownership.js`, `navigation.js`, `router.jsx`, `MobileBottomNav.jsx`, `TopBar.jsx`, `AppShell.jsx`, `LoginPage.jsx`, and all feature components).
+- [x] Update all `EmployeeService` & `MediaService` controllers, `OwnershipGuard`, and handlers to the 19 new permissions (keeping `WorkHistory` create/update restricted to `Employee.Manage`).
+- [x] Update `JustFlowWeb` (`permissions.js`, `ownership.js`, `navigation.js`, `router.jsx`, `MobileBottomNav.jsx`, `TopBar.jsx`, `AppShell.jsx`, `LoginPage.jsx`, and all feature components).
 
 ---
 

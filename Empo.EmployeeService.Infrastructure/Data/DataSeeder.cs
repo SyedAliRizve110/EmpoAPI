@@ -29,27 +29,26 @@ public static class DataSeeder
         var existing = context.Permission.ToList();
         var definedNames = new HashSet<string>(definedPermissions.Keys, StringComparer.OrdinalIgnoreCase);
 
-        // Prune obsolete permissions and their role mappings so only code-seeded capabilities exist.
-        var obsolete = existing.Where(p => !definedNames.Contains(p.Name)).ToList();
-        if (obsolete.Count > 0)
-        {
-            var obsoleteIds = obsolete.Select(p => p.Id).ToList();
-            var obsoleteMappings = context.Role_Permission
-                .IgnoreQueryFilters()
-                .Where(rp => obsoleteIds.Contains(rp.PermissionId))
-                .ToList();
+        var removedAny = RemoveUnusedPermissions(context, existing, definedNames);
+        var (permissionIds, savedAny) = SavePermissions(context, existing, definedNames, definedPermissions);
 
-            if (obsoleteMappings.Count > 0)
-                context.Role_Permission.RemoveRange(obsoleteMappings);
+        if (removedAny || savedAny)
+            context.SaveChanges();
 
-            context.Permission.RemoveRange(obsolete);
-        }
+        return permissionIds;
+    }
 
+    private static (List<Guid> PermissionIds, bool HasChanges) SavePermissions(
+        EmployeeContext context,
+        IReadOnlyCollection<PermissionEntity> existing,
+        IReadOnlySet<string> definedNames,
+        IReadOnlyDictionary<string, string> definedPermissions)
+    {
         var existingByName = existing
             .Where(p => definedNames.Contains(p.Name))
             .ToDictionary(p => p.Name, p => p, StringComparer.OrdinalIgnoreCase);
 
-        var hasChanges = obsolete.Count > 0;
+        var hasChanges = false;
         var permissionIds = new List<Guid>(definedPermissions.Count);
 
         foreach (var (name, description) in definedPermissions)
@@ -78,10 +77,29 @@ public static class DataSeeder
             hasChanges = true;
         }
 
-        if (hasChanges)
-            context.SaveChanges();
+        return (permissionIds, hasChanges);
+    }
 
-        return permissionIds;
+    private static bool RemoveUnusedPermissions(
+        EmployeeContext context,
+        IReadOnlyCollection<PermissionEntity> existing,
+        IReadOnlySet<string> definedNames)
+    {
+        var obsolete = existing.Where(p => !definedNames.Contains(p.Name)).ToList();
+        if (obsolete.Count == 0)
+            return false;
+
+        var obsoleteIds = obsolete.Select(p => p.Id).ToList();
+        var obsoleteMappings = context.Role_Permission
+            .IgnoreQueryFilters()
+            .Where(rp => obsoleteIds.Contains(rp.PermissionId))
+            .ToList();
+
+        if (obsoleteMappings.Count > 0)
+            context.Role_Permission.RemoveRange(obsoleteMappings);
+
+        context.Permission.RemoveRange(obsolete);
+        return true;
     }
 
     private static void SyncAdminRolePermissions(EmployeeContext context, IReadOnlyCollection<Guid> permissionIds)
@@ -89,13 +107,27 @@ public static class DataSeeder
         var adminRoles = context.Role
             .IgnoreQueryFilters()
             .AsNoTracking()
-            .Where(r => r.Name == "Admin")
-            .Select(r => new { r.Id, r.TenantId })
+            .Where(r => r.Name == "Admin"
+                || context.User.IgnoreQueryFilters().Any(u => u.IsTenantOwner && u.RoleId == r.Id))
+            .Select(r => new AdminRoleTarget(r.Id, r.TenantId))
             .ToList();
 
         if (adminRoles.Count == 0)
             return;
 
+        var newMappings = BuildMissingAdminMappings(context, adminRoles, permissionIds);
+        if (newMappings.Count == 0)
+            return;
+
+        context.Role_Permission.AddRange(newMappings);
+        context.SaveChanges();
+    }
+
+    private static List<Role_PermissionEntity> BuildMissingAdminMappings(
+        EmployeeContext context,
+        IReadOnlyCollection<AdminRoleTarget> adminRoles,
+        IReadOnlyCollection<Guid> permissionIds)
+    {
         var adminRoleIds = adminRoles.Select(r => r.Id).ToList();
         var existingMappings = context.Role_Permission
             .IgnoreQueryFilters()
@@ -104,7 +136,7 @@ public static class DataSeeder
             .Select(rp => new { rp.RoleId, rp.PermissionId })
             .ToHashSet();
 
-        var newMappings = (
+        return (
             from adminRole in adminRoles
             from permissionId in permissionIds
             where !existingMappings.Contains(new { RoleId = adminRole.Id, PermissionId = permissionId })
@@ -115,11 +147,7 @@ public static class DataSeeder
                 RoleId = adminRole.Id,
                 PermissionId = permissionId
             }).ToList();
-
-        if (newMappings.Count == 0)
-            return;
-
-        context.Role_Permission.AddRange(newMappings);
-        context.SaveChanges();
     }
+
+    private readonly record struct AdminRoleTarget(Guid Id, Guid TenantId);
 }

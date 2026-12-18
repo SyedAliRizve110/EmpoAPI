@@ -27,7 +27,7 @@ public class UpdateEmployeeCommandHandler : ICommandHandler<UpdateEmployeeComman
             throw new BadRequestException("Employee Id is required.");
         }
 
-        OwnershipGuard.EnsureSelfOrPermission(_userContext, request.Id, EmployeePermissions.EmployeeManageAny);
+        OwnershipGuard.EnsureSelfOrPermission(_userContext, request.Id, EmployeePermissions.EmployeeManage);
 
         var emp = await this._service.GetEmployeeDetails(request.Id);
         if (emp == null)

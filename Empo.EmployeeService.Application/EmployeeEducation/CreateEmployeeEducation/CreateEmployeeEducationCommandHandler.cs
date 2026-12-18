@@ -25,7 +25,7 @@ public class CreateEmployeeEducationCommandHandler : ICommandHandler<CreateEmplo
             throw new BadRequestException("At least one education record is required.");
 
         foreach (var item in request.Education)
-            OwnershipGuard.EnsureSelfOrPermission(_userContext, item.EmployeeId, EmployeePermissions.EmployeeEducationManageAny);
+            OwnershipGuard.EnsureSelfOrPermission(_userContext, item.EmployeeId, EmployeePermissions.EmployeeManage);
 
         var education = await _service.AddEmployeeEducation(request);
         return new EmployeeEducationDto { Id = education };

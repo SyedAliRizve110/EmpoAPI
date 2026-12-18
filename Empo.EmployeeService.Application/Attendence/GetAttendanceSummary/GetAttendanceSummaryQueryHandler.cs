@@ -35,7 +35,7 @@ public class GetAttendanceSummaryQueryHandler : IQueryHandler<GetAttendanceSumma
         if (request.Year < 2000 || request.Year > 2100)
             throw new BadRequestException("Year must be between 2000 and 2100.");
 
-        OwnershipGuard.EnsureSelfOrPermission(_userContext, request.EmployeeId, EmployeePermissions.AttendanceManageAny);
+        OwnershipGuard.EnsureSelfOrPermission(_userContext, request.EmployeeId, EmployeePermissions.AttendanceManage);
 
         if (!await _empService.IsEmployeeExist(request.EmployeeId))
             throw new NotFoundException("Employee", request.EmployeeId);

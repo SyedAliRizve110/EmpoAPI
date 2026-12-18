@@ -18,7 +18,7 @@ public class GetEmployeeEducationQueryHandler : IQueryHandler<GetEmployeeEducati
 
     public async Task<List<EmployeeEducationModel>> Handle(GetEmployeeEducationQuery request, CancellationToken cancellationToken)
     {
-        OwnershipGuard.EnsureSelfOrPermission(_userContext, request._employeeId, EmployeePermissions.EmployeeEducationManageAny);
+        OwnershipGuard.EnsureSelfOrPermission(_userContext, request._employeeId, EmployeePermissions.EmployeeManage);
 
         var education = await _service.GetEmployeeEducationList(request._employeeId);
         return education;

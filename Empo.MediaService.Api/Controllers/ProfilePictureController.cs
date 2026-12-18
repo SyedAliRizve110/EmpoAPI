@@ -38,12 +38,12 @@ public class ProfilePictureController : Controller
 
     private bool CanAccessEmployee(Guid employeeId) =>
         (OwnEmployeeId.HasValue && employeeId == OwnEmployeeId.Value) ||
-        User.Claims.Any(c => c.Type == "permission" && c.Value == MediaPermissions.EmployeeDocumentManageAny);
+        User.Claims.Any(c => c.Type == "permission" && c.Value == EmployeePermissions.EmployeeManage);
 
     [Route("")]
     [HttpPost]
     [Consumes("multipart/form-data")]
-    [HasPermission(MediaPermissions.ProfilePictureUpload)]
+    [HasPermission(EmployeePermissions.EmployeeSelf, EmployeePermissions.EmployeeManage)]
     [ProducesResponseType(typeof(ProfilePictureResponse), (int)HttpStatusCode.OK)]
     public async Task<IActionResult> UploadProfilePicture([FromRoute] Guid employeeId, [FromForm] UploadProfilePictureRequest request)
     {
@@ -69,7 +69,7 @@ public class ProfilePictureController : Controller
 
     [Route("")]
     [HttpDelete]
-    [HasPermission(MediaPermissions.ProfilePictureUpload)]
+    [HasPermission(EmployeePermissions.EmployeeSelf, EmployeePermissions.EmployeeManage)]
     [ProducesResponseType((int)HttpStatusCode.NoContent)]
     public async Task<IActionResult> DeleteProfilePicture([FromRoute] Guid employeeId)
     {

@@ -39,11 +39,11 @@ public class EmployeeDocumentController : Controller
 
     private bool CanAccessEmployee(Guid employeeId) =>
         (OwnEmployeeId.HasValue && employeeId == OwnEmployeeId.Value) ||
-        User.Claims.Any(c => c.Type == "permission" && c.Value == MediaPermissions.EmployeeDocumentManageAny);
+        User.Claims.Any(c => c.Type == "permission" && c.Value == MediaPermissions.DocumentManage);
 
     [Route("")]
     [HttpPost]
-    [HasPermission(MediaPermissions.EmployeeDocumentUpload)]
+    [HasPermission(MediaPermissions.DocumentSelf, MediaPermissions.DocumentManage)]
     public async Task<IActionResult> Upload([FromRoute] Guid employeeId, [FromForm] UploadEmployeeDocumentRequest request)
     {
         if (!CanAccessEmployee(employeeId))
@@ -55,7 +55,7 @@ public class EmployeeDocumentController : Controller
 
     [Route("")]
     [HttpGet]
-    [HasPermission(MediaPermissions.EmployeeDocumentGet)]
+    [HasPermission(MediaPermissions.DocumentSelf, MediaPermissions.DocumentManage)]
     public async Task<IActionResult> List([FromRoute] Guid employeeId)
     {
         if (!CanAccessEmployee(employeeId))
@@ -67,7 +67,7 @@ public class EmployeeDocumentController : Controller
 
     [Route("{documentId}/download")]
     [HttpGet]
-    [HasPermission(MediaPermissions.EmployeeDocumentGet)]
+    [HasPermission(MediaPermissions.DocumentSelf, MediaPermissions.DocumentManage)]
     public async Task<IActionResult> Download([FromRoute] Guid employeeId, [FromRoute] Guid documentId)
     {
         if (!CanAccessEmployee(employeeId))
@@ -79,20 +79,16 @@ public class EmployeeDocumentController : Controller
 
     [Route("{documentId}")]
     [HttpDelete]
+    [HasPermission(MediaPermissions.DocumentManage)]
     public async Task<IActionResult> Delete([FromRoute] Guid employeeId, [FromRoute] Guid documentId)
     {
-        var canDelete = User.Claims.Any(c => c.Type == "permission"
-            && (c.Value == MediaPermissions.EmployeeDocumentManageAny));
-        if (!canDelete)
-            return Forbid();
-
         await _mediator.Send(DeleteEmployeeDocumentCommand.Create(employeeId, documentId));
         return NoContent();
     }
 
     [Route("{documentId}/verify")]
     [HttpPost]
-    [HasPermission(MediaPermissions.EmployeeDocumentManageAny)]
+    [HasPermission(MediaPermissions.DocumentManage)]
     public async Task<IActionResult> Verify([FromRoute] Guid employeeId, [FromRoute] Guid documentId)
     {
         var dto = await _mediator.Send(VerifyEmployeeDocumentCommand.Create(employeeId, documentId, CurrentUserId));

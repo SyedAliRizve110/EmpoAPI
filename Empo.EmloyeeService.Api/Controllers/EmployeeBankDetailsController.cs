@@ -1,4 +1,4 @@
-﻿using Empo.EmloyeeService.Api.Authorization;
+using Empo.EmloyeeService.Api.Authorization;
 using Empo.EmployeeService.Application.EmployeeBank;
 using Empo.EmployeeService.Application.EmployeeBank.Create;
 using Empo.EmployeeService.Application.EmployeeBank.Get;
@@ -25,7 +25,7 @@ public class EmployeeBankController : Controller
 
     [Route("")]
     [HttpPost]
-    [HasPermission(Permissions.EmployeeBankCreate)]
+    [HasPermission(Permissions.EmployeeSelf, Permissions.EmployeeManage)]
     [ProducesResponseType(typeof(EmployeeBankDto), (int)HttpStatusCode.Created)]
     public async Task<IActionResult> CreateEmployeeBank([FromBody] CreateEmployeeBankRequest request)
     {
@@ -35,7 +35,7 @@ public class EmployeeBankController : Controller
 
     [Route("")]
     [HttpPut]
-    [HasPermission(Permissions.EmployeeBankUpdate)]
+    [HasPermission(Permissions.EmployeeSelf, Permissions.EmployeeManage)]
     [ProducesResponseType(typeof(EmployeeBankDto), (int)HttpStatusCode.Created)]
     public async Task<IActionResult> UpdateEmployeeBank([FromBody] EmployeeBankModel request)
     {
@@ -45,7 +45,7 @@ public class EmployeeBankController : Controller
 
     [Route("{employeeId}")]
     [HttpGet]
-    [HasPermission(Permissions.EmployeeBankGet)]
+    [HasPermission(Permissions.EmployeeSelf, Permissions.EmployeeManage)]
     [ProducesResponseType(typeof(EmployeeBankModel), (int)HttpStatusCode.OK)]
     public async Task<IActionResult> GetEmployeeBankAsync([FromRoute] Guid employeeId)
     {

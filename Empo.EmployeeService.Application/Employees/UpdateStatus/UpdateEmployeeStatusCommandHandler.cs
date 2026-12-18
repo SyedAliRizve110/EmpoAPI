@@ -19,7 +19,7 @@ public class UpdateEmployeeStatusCommandHandler : ICommandHandler<UpdateEmployee
 
     public async Task<bool> Handle(UpdateEmployeeStatusCommand request, CancellationToken cancellationToken)
     {
-        if (!_userContext.HasPermission(EmployeePermissions.EmployeeManageAny))
+        if (!_userContext.HasPermission(EmployeePermissions.EmployeeManage))
             throw new ForbiddenException("You do not have permission to update employee status.");
 
         if (request.EmployeeId == Guid.Empty)

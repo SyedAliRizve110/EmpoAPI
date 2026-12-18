@@ -32,7 +32,7 @@ public class LeaveRequestController : ControllerBase
 
     [Route("{employeeId}/apply")]
     [HttpPost]
-    [HasPermission(Permissions.LeaveRequestApply)]
+    [HasPermission(Permissions.LeaveSelf, Permissions.LeaveManage)]
     [ProducesResponseType(typeof(LeaveRequestDto), (int)HttpStatusCode.Created)]
     public async Task<IActionResult> ApplyLeaveRequestAsync([FromRoute] Guid employeeId, [FromBody] ApplyLeaveRequestRequest request)
     {
@@ -42,7 +42,7 @@ public class LeaveRequestController : ControllerBase
 
     [Route("calculate-days")]
     [HttpGet]
-    [HasPermission(Permissions.LeaveRequestApply)]
+    [HasPermission(Permissions.LeaveSelf, Permissions.LeaveManage)]
     [ProducesResponseType(typeof(LeaveDaysCalculationModel), (int)HttpStatusCode.OK)]
     public async Task<IActionResult> CalculateLeaveDaysAsync(
         [FromQuery] Guid employeeId,
@@ -56,7 +56,7 @@ public class LeaveRequestController : ControllerBase
 
     [Route("{employeeId}/upcoming")]
     [HttpGet]
-    [HasPermission(Permissions.LeaveRequestGet)]
+    [HasPermission(Permissions.LeaveSelf, Permissions.LeaveManage)]
     [ProducesResponseType(typeof(List<LeaveRequestModel>), (int)HttpStatusCode.OK)]
     public async Task<IActionResult> GetUpcomingLeaveRequestsAsync([FromRoute] Guid employeeId)
     {
@@ -66,7 +66,7 @@ public class LeaveRequestController : ControllerBase
 
     [Route("{employeeId}/history")]
     [HttpGet]
-    [HasPermission(Permissions.LeaveRequestHistory)]
+    [HasPermission(Permissions.LeaveSelf, Permissions.LeaveManage)]
     [ProducesResponseType(typeof(List<LeaveRequestModel>), (int)HttpStatusCode.OK)]
     public async Task<IActionResult> GetLeaveRequestHistoryAsync([FromRoute] Guid employeeId, [FromQuery] int? year)
     {
@@ -76,7 +76,7 @@ public class LeaveRequestController : ControllerBase
 
     [Route("manager/{managerId}")]
     [HttpGet]
-    [HasPermission(Permissions.LeaveRequestManager)]
+    [HasPermission(Permissions.TeamManage, Permissions.LeaveManage)]
     [ProducesResponseType(typeof(List<LeaveRequestModel>), (int)HttpStatusCode.OK)]
     public async Task<IActionResult> GetManagerLeaveRequestsAsync([FromRoute] Guid managerId)
     {
@@ -86,7 +86,7 @@ public class LeaveRequestController : ControllerBase
 
     [Route("list")]
     [HttpPost]
-    [HasPermission(Permissions.LeaveRequestList)]
+    [HasPermission(Permissions.LeaveManage)]
     [ProducesResponseType(typeof(LeaveRequestListResponse), (int)HttpStatusCode.OK)]
     public async Task<IActionResult> GetLeaveRequestListAsync([FromBody] LeaveRequestListRequest request)
     {
@@ -96,7 +96,7 @@ public class LeaveRequestController : ControllerBase
 
     [Route("{leaveId}/approve")]
     [HttpPatch]
-    [HasPermission(Permissions.LeaveRequestApprove)]
+    [HasPermission(Permissions.TeamManage, Permissions.LeaveManage)]
     [ProducesResponseType(typeof(LeaveRequestDto), (int)HttpStatusCode.OK)]
     public async Task<IActionResult> ApproveLeaveRequestAsync([FromRoute] Guid leaveId)
     {
@@ -106,7 +106,7 @@ public class LeaveRequestController : ControllerBase
 
     [Route("{leaveId}/reject")]
     [HttpPatch]
-    [HasPermission(Permissions.LeaveRequestReject)]
+    [HasPermission(Permissions.TeamManage, Permissions.LeaveManage)]
     [ProducesResponseType(typeof(LeaveRequestDto), (int)HttpStatusCode.OK)]
     public async Task<IActionResult> RejectLeaveRequestAsync([FromRoute] Guid leaveId, [FromBody] RejectLeaveRequestRequest? request)
     {
@@ -116,7 +116,7 @@ public class LeaveRequestController : ControllerBase
 
     [Route("{leaveId}/cancel")]
     [HttpPatch]
-    [HasPermission(Permissions.LeaveRequestCancel)]
+    [HasPermission(Permissions.LeaveSelf, Permissions.LeaveManage)]
     [ProducesResponseType(typeof(LeaveRequestDto), (int)HttpStatusCode.OK)]
     public async Task<IActionResult> CancelLeaveRequestAsync([FromRoute] Guid leaveId)
     {

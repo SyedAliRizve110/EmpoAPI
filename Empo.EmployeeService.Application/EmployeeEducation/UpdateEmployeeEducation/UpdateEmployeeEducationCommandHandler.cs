@@ -28,7 +28,7 @@ namespace Empo.EmployeeService.Application.EmployeeEducation.UpdateEmployeeEduca
             }
             else
             {
-                OwnershipGuard.EnsureSelfOrPermission(_userContext, existing.EmployeeId, EmployeePermissions.EmployeeEducationManageAny);
+                OwnershipGuard.EnsureSelfOrPermission(_userContext, existing.EmployeeId, EmployeePermissions.EmployeeManage);
                 var updated = await _service.UpdateEmployeeEducation(request);
                 return new EmployeeEducationDto { Id = updated };
             }

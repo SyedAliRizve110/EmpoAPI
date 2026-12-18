@@ -41,7 +41,7 @@ public class MediaController : Controller
     [Route("")]
     [HttpPost]
     [Consumes("multipart/form-data")]
-    [HasPermission(MediaPermissions.PostCreate)]
+    [HasPermission(MediaPermissions.PostPost)]
     [ProducesResponseType(typeof(PostMediaModel), (int)HttpStatusCode.Created)]
     public async Task<IActionResult> CreatePost([FromForm] CreatePostRequest request)
     {
@@ -51,7 +51,7 @@ public class MediaController : Controller
 
     [Route("feed")]
     [HttpGet]
-    [HasPermission(MediaPermissions.PostView)]
+    [HasPermission(MediaPermissions.PostPost, MediaPermissions.PostModerate)]
     [ProducesResponseType(typeof(GetFeedResponse), (int)HttpStatusCode.OK)]
     public async Task<IActionResult> GetFeed([FromQuery] GetFeedRequest request)
     {
@@ -61,7 +61,7 @@ public class MediaController : Controller
 
     [Route("{postId}/like")]
     [HttpPost]
-    [HasPermission(MediaPermissions.PostLike)]
+    [HasPermission(MediaPermissions.PostPost)]
     public async Task<IActionResult> ToggleLike([FromRoute] Guid postId)
     {
         var liked = await _mediator.Send(LikeCommand.Create(postId, CurrentUserId));
@@ -70,7 +70,7 @@ public class MediaController : Controller
 
     [Route("{postId}/comment")]
     [HttpPost]
-    [HasPermission(MediaPermissions.PostComment)]
+    [HasPermission(MediaPermissions.PostPost)]
     [ProducesResponseType(typeof(CommentModel), (int)HttpStatusCode.Created)]
     public async Task<IActionResult> AddComment([FromRoute] Guid postId, [FromBody] CreateCommentRequest request)
     {
@@ -80,7 +80,7 @@ public class MediaController : Controller
 
     [Route("{postId}/comments")]
     [HttpGet]
-    [HasPermission(MediaPermissions.PostView)]
+    [HasPermission(MediaPermissions.PostPost, MediaPermissions.PostModerate)]
     [ProducesResponseType(typeof(List<CommentModel>), (int)HttpStatusCode.OK)]
     public async Task<IActionResult> GetComments([FromRoute] Guid postId)
     {
@@ -90,7 +90,7 @@ public class MediaController : Controller
 
     [Route("{postId}")]
     [HttpPut]
-    [HasPermission(MediaPermissions.PostCreate)]
+    [HasPermission(MediaPermissions.PostPost)]
     [ProducesResponseType(typeof(PostModel), (int)HttpStatusCode.OK)]
     public async Task<IActionResult> UpdatePost([FromRoute] Guid postId, [FromBody] UpdatePostRequest request)
     {
@@ -100,11 +100,9 @@ public class MediaController : Controller
 
     [Route("{postId}/comment/{commentId}")]
     [HttpDelete]
+    [HasPermission(MediaPermissions.PostPost, MediaPermissions.PostModerate)]
     public async Task<IActionResult> DeleteComment([FromRoute] Guid postId, [FromRoute] Guid commentId)
     {
-        if (!HasPermission(MediaPermissions.PostComment) && !IsModerator)
-            return Forbid();
-
         await _mediator.Send(DeleteCommentCommand.Create(postId, commentId, CurrentUserId, IsModerator));
         return NoContent();
     }
@@ -120,7 +118,7 @@ public class MediaController : Controller
 
     [Route("{postId}")]
     [HttpDelete]
-    [HasPermission(MediaPermissions.PostDelete)]
+    [HasPermission(MediaPermissions.PostPost, MediaPermissions.PostModerate)]
     public async Task<IActionResult> DeletePost([FromRoute] Guid postId)
     {
         await _mediator.Send(DeletePostCommand.Create(postId, CurrentUserId, IsModerator));

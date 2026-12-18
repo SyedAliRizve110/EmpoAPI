@@ -21,7 +21,7 @@ public class CreateEmployeeBankCommandHandler : ICommandHandler<CreateEmployeeBa
     public async Task<EmployeeBankDto> Handle(CreateEmployeeBankCommand command, CancellationToken cancellationToken)
     {
         var request = command._request;
-        OwnershipGuard.EnsureSelfOrPermission(_userContext, request.EmployeeId, EmployeePermissions.EmployeeBankManageAny);
+        OwnershipGuard.EnsureSelfOrPermission(_userContext, request.EmployeeId, EmployeePermissions.EmployeeManage);
 
         var isExist = await this._service.IsAccountNumberExistsAsync(request.AccountNumber);
         if (!isExist)

@@ -22,7 +22,7 @@ public class GetLeaveRequestHistoryQueryHandler : IQueryHandler<GetLeaveRequestH
 
     public async Task<List<LeaveRequestModel>> Handle(GetLeaveRequestHistoryQuery query, CancellationToken cancellationToken)
     {
-        OwnershipGuard.EnsureSelfOrPermission(_userContext, query.EmployeeId, EmployeePermissions.LeaveRequestManageAny);
+        OwnershipGuard.EnsureSelfOrPermission(_userContext, query.EmployeeId, EmployeePermissions.LeaveManage);
 
         if (!await _empService.IsEmployeeExist(query.EmployeeId))
         {

@@ -28,7 +28,7 @@ public class DesignationController : Controller
 
     [Route("")]
     [HttpPost]
-    [HasPermission(Permissions.DesignationCreate)]
+    [HasPermission(Permissions.OrganizationManage)]
     [ProducesResponseType(typeof(DesignationDto), (int)HttpStatusCode.Created)]
     public async Task<IActionResult> CreateDesignation([FromBody] CreateDesignationRequest request)
     {
@@ -38,7 +38,7 @@ public class DesignationController : Controller
 
     [Route("")]
     [HttpPut]
-    [HasPermission(Permissions.DesignationUpdate)]
+    [HasPermission(Permissions.OrganizationManage)]
     [ProducesResponseType(typeof(DesignationDto), (int)HttpStatusCode.Created)]
     public async Task<IActionResult> UpdateDesignation([FromBody] DesignationModel request)
     {
@@ -48,7 +48,7 @@ public class DesignationController : Controller
 
     [Route("{designationId}")]
     [HttpGet]
-    [HasPermission(Permissions.DesignationGet)]
+    [HasPermission(Permissions.OrganizationView, Permissions.OrganizationManage)]
     [ProducesResponseType(typeof(DesignationModel), (int)HttpStatusCode.OK)]
     public async Task<IActionResult> GetDesignationDetailsAsync([FromRoute] Guid designationId)
     {
@@ -58,7 +58,7 @@ public class DesignationController : Controller
 
     [Route("list")]
     [HttpPost]
-    [HasPermission(Permissions.DesignationList)]
+    [HasPermission(Permissions.OrganizationView, Permissions.OrganizationManage)]
     [ProducesResponseType(typeof(DesignationListResponse), (int)HttpStatusCode.OK)]
 
     public async Task<IActionResult> GetDesignationListAsync([FromBody] DesignationListRequest request)
@@ -69,7 +69,7 @@ public class DesignationController : Controller
 
     [Route("employee-list")]
     [HttpPost]
-    [HasPermission(Permissions.DesignationEmployeeList)]
+    [HasPermission(Permissions.OrganizationView, Permissions.OrganizationManage)]
     [ProducesResponseType(typeof(DesignationListResponse), (int)HttpStatusCode.OK)]
 
     public async Task<IActionResult> GetDesignationEmployeeListAsync([FromBody] DesignationEmployeeListRequest request)
@@ -81,7 +81,7 @@ public class DesignationController : Controller
 
     [Route("assign-designation")]
     [HttpPost]
-    [HasPermission(Permissions.DesignationAssignDesignation)]
+    [HasPermission(Permissions.OrganizationManage)]
     [ProducesResponseType(typeof(DesignationDto), (int)HttpStatusCode.Created)]
     public async Task<IActionResult> AssignDesignation([FromBody] AssignDesignationRequest request)
     {

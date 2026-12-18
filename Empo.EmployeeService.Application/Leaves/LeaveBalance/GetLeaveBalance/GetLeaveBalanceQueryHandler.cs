@@ -22,7 +22,7 @@ public class GetLeaveBalanceQueryHandler : IQueryHandler<GetLeaveBalanceQuery, L
 
     public async Task<List<LeaveBalanceModel>> Handle(GetLeaveBalanceQuery query, CancellationToken cancellationToken)
     {
-        OwnershipGuard.EnsureSelfOrPermission(_userContext, query.EmployeeId, EmployeePermissions.LeaveBalanceManageAny);
+        OwnershipGuard.EnsureSelfOrPermission(_userContext, query.EmployeeId, EmployeePermissions.LeaveManage);
 
         var employee = await _empService.GetEmployeeDetails(query.EmployeeId);
         if (employee == null)

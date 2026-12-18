@@ -39,7 +39,7 @@ public static class OwnershipGuard
         if (currentEmployeeId.HasValue && details.EmployeeId == currentEmployeeId.Value)
             throw new ForbiddenException("You cannot approve or reject your own leave request.");
 
-        if (userContext.HasPermission(EmployeePermissions.LeaveRequestManageAny))
+        if (userContext.HasPermission(EmployeePermissions.LeaveManage))
             return;
 
         var isManager = currentEmployeeId.HasValue &&

@@ -27,7 +27,7 @@ public class BranchController : ControllerBase
     }
     [Route("")]
     [HttpPost]
-    [HasPermission(Permissions.BranchCreate)]
+    [HasPermission(Permissions.OrganizationManage)]
     [ProducesResponseType(typeof(BranchDto), (int)HttpStatusCode.Created)]
     public async Task<IActionResult> CreateBranch([FromBody] CreateBranchRequest request)
     {
@@ -37,7 +37,7 @@ public class BranchController : ControllerBase
 
     [Route("")]
     [HttpPut]
-    [HasPermission(Permissions.BranchUpdate)]
+    [HasPermission(Permissions.OrganizationManage)]
     [ProducesResponseType(typeof(BranchDto), (int)HttpStatusCode.Created)]
     public async Task<IActionResult> UpdateBranch([FromBody] BranchModel request)
     {
@@ -47,7 +47,7 @@ public class BranchController : ControllerBase
 
     [Route("{branchId}")]
     [HttpGet]
-    [HasPermission(Permissions.BranchGet)]
+    [HasPermission(Permissions.OrganizationView, Permissions.OrganizationManage)]
     [ProducesResponseType(typeof(BranchModel), (int)HttpStatusCode.OK)]
     public async Task<IActionResult> GetBranchDetailsAsync([FromRoute] Guid branchId)
     {
@@ -57,7 +57,7 @@ public class BranchController : ControllerBase
 
     [Route("list")]
     [HttpPost]
-    [HasPermission(Permissions.BranchList)]
+    [HasPermission(Permissions.OrganizationView, Permissions.OrganizationManage)]
     [ProducesResponseType(typeof(BranchListResponse), (int)HttpStatusCode.OK)]
 
     public async Task<IActionResult> BranchListAsync([FromBody] BranchListRequest request)
@@ -68,7 +68,7 @@ public class BranchController : ControllerBase
 
     [Route("employee-list")]
     [HttpPost]
-    [HasPermission(Permissions.BranchEmployeeList)]
+    [HasPermission(Permissions.OrganizationView, Permissions.OrganizationManage)]
     [ProducesResponseType(typeof(BranchEmployeeListResponse), (int)HttpStatusCode.OK)]
 
     public async Task<IActionResult> BranchEmployeeListAsync([FromBody] BranchEmployeeListRequest request)
@@ -80,7 +80,7 @@ public class BranchController : ControllerBase
 
     [Route("assign-employee")]
     [HttpPost]
-    [HasPermission(Permissions.BranchAssignEmoloyee)]
+    [HasPermission(Permissions.OrganizationManage)]
     [ProducesResponseType(typeof(BranchDto), (int)HttpStatusCode.Created)]
     public async Task<IActionResult> AssignBranchEmployee([FromBody] AssignBranchEmployeeRequest request)
     {
@@ -90,7 +90,7 @@ public class BranchController : ControllerBase
 
     [Route("assign-manager")]
     [HttpPost]
-    [HasPermission(Permissions.BranchAssignManager)]
+    [HasPermission(Permissions.OrganizationManage)]
     [ProducesResponseType(typeof(BranchDto), (int)HttpStatusCode.Created)]
     public async Task<IActionResult> AssignBrnchManager([FromBody] AssignBranchManagerRequest request)
     {

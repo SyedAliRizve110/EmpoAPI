@@ -26,7 +26,7 @@ public class HolidayController : ControllerBase
 
     [Route("")]
     [HttpPost]
-    [HasPermission(Permissions.HolidayCreate)]
+    [HasPermission(Permissions.HolidayManage)]
     [ProducesResponseType(typeof(List<HolidayDto>), (int)HttpStatusCode.Created)]
     public async Task<IActionResult> CreateHolidaysAsync([FromBody] CreateHolidayRequest request)
     {
@@ -36,7 +36,7 @@ public class HolidayController : ControllerBase
 
     [Route("")]
     [HttpPut]
-    [HasPermission(Permissions.HolidayUpdate)]
+    [HasPermission(Permissions.HolidayManage)]
     [ProducesResponseType(typeof(HolidayDto), (int)HttpStatusCode.OK)]
     public async Task<IActionResult> UpdateHolidayAsync([FromBody] UpdateHolidayRequest request)
     {
@@ -46,7 +46,7 @@ public class HolidayController : ControllerBase
 
     [Route("{id:guid}")]
     [HttpDelete]
-    [HasPermission(Permissions.HolidayDelete)]
+    [HasPermission(Permissions.HolidayManage)]
     [ProducesResponseType(typeof(bool), (int)HttpStatusCode.OK)]
     public async Task<IActionResult> DeleteHolidayAsync([FromRoute] Guid id)
     {
@@ -56,7 +56,7 @@ public class HolidayController : ControllerBase
 
     [Route("list")]
     [HttpPost]
-    [HasPermission(Permissions.HolidayList)]
+    [HasPermission(Permissions.HolidayView, Permissions.HolidayManage)]
     [ProducesResponseType(typeof(HolidayListResponse), (int)HttpStatusCode.OK)]
     public async Task<IActionResult> GetHolidayListAsync([FromBody] HolidayListRequest request)
     {
@@ -65,7 +65,7 @@ public class HolidayController : ControllerBase
     }
     [Route("initialize")]
     [HttpPost]
-    [HasPermission(Permissions.HolidayCreate)]
+    [HasPermission(Permissions.HolidayManage)]
     [ProducesResponseType(typeof(InitializeHolidaysResponse), (int)HttpStatusCode.OK)]
     public async Task<IActionResult> InitializeHolidaysAsync([FromBody] InitializeHolidaysRequest? request)
     {

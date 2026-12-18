@@ -31,7 +31,7 @@ public class GetTodayAttendanceQueryHandler : IQueryHandler<GetTodayAttendanceQu
             throw new BadRequestException("EmployeeId is required.");
         }
 
-        OwnershipGuard.EnsureSelfOrPermission(_userContext, query.EmployeeId, EmployeePermissions.AttendanceManageAny);
+        OwnershipGuard.EnsureSelfOrPermission(_userContext, query.EmployeeId, EmployeePermissions.AttendanceManage);
 
         if (!await _empService.IsEmployeeExist(query.EmployeeId))
         {

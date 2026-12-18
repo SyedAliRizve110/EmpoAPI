@@ -21,7 +21,7 @@ public class GetEmployeeDetailsQueryHandler : IQueryHandler<GetEmployeeDetailsQu
 
     public async Task<EmployeeListModel> Handle(GetEmployeeDetailsQuery request, CancellationToken cancellationToken)
     {
-        OwnershipGuard.EnsureSelfOrPermission(_userContext, request._employeeId, EmployeePermissions.EmployeeManageAny);
+        OwnershipGuard.EnsureSelfOrPermission(_userContext, request._employeeId, EmployeePermissions.EmployeeManage);
 
         var employee = await _service.GetEmployeeDetails(request._employeeId);
         if (employee == null)

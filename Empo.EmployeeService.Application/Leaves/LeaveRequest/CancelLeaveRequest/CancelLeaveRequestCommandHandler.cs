@@ -27,7 +27,7 @@ public class CancelLeaveRequestCommandHandler : ICommandHandler<CancelLeaveReque
             throw new NotFoundException("LeaveRequest", command.LeaveId);
         }
 
-        OwnershipGuard.EnsureSelfOrPermission(_userContext, details.EmployeeId, EmployeePermissions.LeaveRequestManageAny);
+        OwnershipGuard.EnsureSelfOrPermission(_userContext, details.EmployeeId, EmployeePermissions.LeaveManage);
 
         if (details.Status == LeaveRequestStatus.Cancelled || details.Status == LeaveRequestStatus.Rejected)
         {
@@ -36,7 +36,7 @@ public class CancelLeaveRequestCommandHandler : ICommandHandler<CancelLeaveReque
 
         if (details.Status == LeaveRequestStatus.Approved &&
             details.StartDate.Date < DateTime.UtcNow.Date &&
-            !_userContext.HasPermission(EmployeePermissions.LeaveRequestManageAny))
+            !_userContext.HasPermission(EmployeePermissions.LeaveManage))
         {
             throw new BadRequestException("Cannot cancel an approved leave that has already started.");
         }

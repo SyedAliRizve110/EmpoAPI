@@ -30,7 +30,7 @@ public class AttendenceController : Controller
 
     [Route("clockIn")]
     [HttpPost]
-    [HasPermission(Permissions.AttendenceClockIn)]
+    [HasPermission(Permissions.AttendanceSelf, Permissions.AttendanceManage)]
     [ProducesResponseType(typeof(EmployeeDto), (int)HttpStatusCode.OK)]
     public async Task<IActionResult> ClockIn([FromBody] ClockInRequest request)
     {
@@ -40,7 +40,7 @@ public class AttendenceController : Controller
 
     [Route("clockOut")]
     [HttpPost]
-    [HasPermission(Permissions.AttendenceClockOut)]
+    [HasPermission(Permissions.AttendanceSelf, Permissions.AttendanceManage)]
     [ProducesResponseType(typeof(EmployeeDto), (int)HttpStatusCode.OK)]
     public async Task<IActionResult> ClockOut([FromBody] ClockOutRequest request)
     {
@@ -50,7 +50,7 @@ public class AttendenceController : Controller
 
     [Route("{employeeId:guid}/today")]
     [HttpGet]
-    [HasPermission(Permissions.AttendenceClockIn)]
+    [HasPermission(Permissions.AttendanceSelf, Permissions.AttendanceManage)]
     [ProducesResponseType(typeof(List<EmployeeAttendanceModel>), (int)HttpStatusCode.OK)]
     public async Task<IActionResult> GetTodayAttendanceAsync([FromRoute] Guid employeeId)
     {
@@ -60,7 +60,7 @@ public class AttendenceController : Controller
 
     [Route("list")]
     [HttpPost]
-    [HasPermission(Permissions.AttendenceList)]
+    [HasPermission(Permissions.AttendanceSelf, Permissions.AttendanceManage)]
     [ProducesResponseType(typeof(AttendanceListResponse), (int)HttpStatusCode.OK)]
 
     public async Task<IActionResult> GetAttendanceListAsync([FromBody] AttendanceListRequest request)
@@ -72,7 +72,7 @@ public class AttendenceController : Controller
 
     [Route("active-employee")]
     [HttpPost]
-    [HasPermission(Permissions.AttendenceActive)]
+    [HasPermission(Permissions.AttendanceManage)]
     [ProducesResponseType(typeof(ActiveEmployeeListResponse), (int)HttpStatusCode.OK)]
 
     public async Task<IActionResult> ActiveEmployeeListAsync([FromBody] ActiveEmployeeListRequest request)
@@ -83,28 +83,20 @@ public class AttendenceController : Controller
 
     [Route("{employeeId:guid}/summary")]
     [HttpGet]
+    [HasPermission(Permissions.AttendanceSelf, Permissions.AttendanceManage)]
     [ProducesResponseType(typeof(AttendanceSummaryModel), (int)HttpStatusCode.OK)]
     public async Task<IActionResult> GetSummaryAsync([FromRoute] Guid employeeId, [FromQuery] int? year, [FromQuery] int? month)
     {
-        var hasPerm = User.Claims.Any(c => c.Type == "permission"
-            && (c.Value == Permissions.AttendenceList || c.Value == Permissions.AttendenceClockIn));
-        if (!hasPerm)
-            return Forbid();
-
         var summary = await _mediator.Send(GetAttendanceSummaryQuery.Create(employeeId, year, month));
         return Ok(summary);
     }
 
     [Route("team/{managerId:guid}")]
     [HttpGet]
+    [HasPermission(Permissions.TeamManage, Permissions.AttendanceManage)]
     [ProducesResponseType(typeof(List<TeamAttendanceMemberModel>), (int)HttpStatusCode.OK)]
     public async Task<IActionResult> GetTeamAttendanceAsync([FromRoute] Guid managerId, [FromQuery] DateOnly? date)
     {
-        var hasPerm = User.Claims.Any(c => c.Type == "permission"
-            && (c.Value == Permissions.LeaveRequestManager || c.Value == Permissions.AttendenceList));
-        if (!hasPerm)
-            return Forbid();
-
         var team = await _mediator.Send(GetTeamAttendanceQuery.Create(managerId, date));
         return Ok(team);
     }

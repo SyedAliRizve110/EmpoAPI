@@ -24,7 +24,7 @@ public class GetEmployeesByManagerQueryHandler : IQueryHandler<GetEmployeesByMan
         if (request.ManagerId == Guid.Empty)
             throw new BadRequestException("ManagerId is required.");
 
-        OwnershipGuard.EnsureSelfOrPermission(_userContext, request.ManagerId, EmployeePermissions.EmployeeManageAny);
+        OwnershipGuard.EnsureSelfOrPermission(_userContext, request.ManagerId, EmployeePermissions.EmployeeManage);
 
         return _employeeService.GetByManagerIdAsync(request.ManagerId);
     }

@@ -27,7 +27,7 @@ public class LeaveBalanceController : ControllerBase
 
     [Route("{employeeId}")]
     [HttpGet]
-    [HasPermission(Permissions.LeaveBalanceGet)]
+    [HasPermission(Permissions.LeaveSelf, Permissions.LeaveManage)]
     [ProducesResponseType(typeof(List<LeaveBalanceModel>), (int)HttpStatusCode.OK)]
     public async Task<IActionResult> GetLeaveBalancesAsync([FromRoute] Guid employeeId, [FromQuery] int? year)
     {
@@ -37,7 +37,7 @@ public class LeaveBalanceController : ControllerBase
 
     [Route("")]
     [HttpPost]
-    [HasPermission(Permissions.LeaveBalancAdd)]
+    [HasPermission(Permissions.LeaveManage)]
     [ProducesResponseType(typeof(bool), (int)HttpStatusCode.OK)]
     public async Task<IActionResult> AddLeaveBalanceAsync([FromBody] AddLeaveBalanceRequest request)
     {
@@ -47,7 +47,7 @@ public class LeaveBalanceController : ControllerBase
 
     [Route("adjust")]
     [HttpPut]
-    [HasPermission(Permissions.LeaveBalanceAdjust)]
+    [HasPermission(Permissions.LeaveManage)]
     [ProducesResponseType(typeof(LeaveBalanceDto), (int)HttpStatusCode.OK)]
     public async Task<IActionResult> AdjustLeaveBalanceAsync([FromBody] AdjustLeaveBalanceRequest request)
     {
@@ -57,7 +57,7 @@ public class LeaveBalanceController : ControllerBase
 
     [Route("initialize")]
     [HttpPost]
-    [HasPermission(Permissions.LeaveBalanceInitialize)]
+    [HasPermission(Permissions.LeaveManage)]
     [ProducesResponseType(typeof(InitializeLeaveBalanceResponse), (int)HttpStatusCode.OK)]
     public async Task<IActionResult> InitializeLeaveBalanceAsync([FromBody] InitializeLeaveBalanceRequest request)
     {
@@ -67,7 +67,7 @@ public class LeaveBalanceController : ControllerBase
 
     [Route("list")]
     [HttpPost]
-    [HasPermission(Permissions.LeaveBalanceList)]
+    [HasPermission(Permissions.LeaveManage)]
     [ProducesResponseType(typeof(LeaveBalanceListResponse), (int)HttpStatusCode.OK)]
     public async Task<IActionResult> GetLeaveBalanceListAsync([FromBody] LeaveBalanceListRequest request)
     {

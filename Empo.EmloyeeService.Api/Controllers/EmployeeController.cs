@@ -31,7 +31,7 @@ public class EmployeeController : Controller
 
     [Route("")]
     [HttpPost]
-    [HasPermission(Permissions.EmployeeCreate)] //any autheticated user with Employee.Create (eg. admin)
+    [HasPermission(Permissions.EmployeeManage)] //any autheticated user with Employee.Manage (eg. admin/HR)
     [ProducesResponseType(typeof(EmployeeDto), (int)HttpStatusCode.Created)]
     public async Task<IActionResult> CreateEmployee([FromBody] CreateEmployeeRequestModel request)
     {
@@ -41,7 +41,7 @@ public class EmployeeController : Controller
 
     [Route("")]
     [HttpPut]
-    [HasPermission(Permissions.EmployeeUpdate)] //anyone with Employee.Update
+    [HasPermission(Permissions.EmployeeSelf, Permissions.EmployeeManage)] //self or HR/admin
     [ProducesResponseType(typeof(EmployeeDto), (int)HttpStatusCode.Created)]
     public async Task<IActionResult> UpdateEmployee([FromBody] EmployeeModel request)
     {
@@ -51,7 +51,7 @@ public class EmployeeController : Controller
 
     [Route("{employeeId}")]
     [HttpGet]
-    [HasPermission(Permissions.EmployeeGet)] // anyone with Employee.Get
+    [HasPermission(Permissions.EmployeeSelf, Permissions.EmployeeManage)] //self or HR/admin
     [ProducesResponseType(typeof(EmployeeListModel), (int)HttpStatusCode.OK)]
     public async Task<IActionResult> GetEmployeeDetailsAsync([FromRoute] Guid employeeId)
     {
@@ -61,7 +61,7 @@ public class EmployeeController : Controller
 
     [Route("list")]
     [HttpPost]
-    [HasPermission(Permissions.EmployeeList)] //anyone with Employee.List
+    [HasPermission(Permissions.EmployeeDirectory, Permissions.EmployeeManage)] //anyone with Employee.List
     [ProducesResponseType(typeof(GetEmployeeListResponse), (int)HttpStatusCode.OK)]
 
     public async Task<IActionResult> GetEmployeeListAsync([FromBody] GetEmployeeListRequest request)
@@ -81,7 +81,7 @@ public class EmployeeController : Controller
 
     [Route("{employeeId:guid}/status")]
     [HttpPatch]
-    [HasPermission(Permissions.EmployeeManageAny)]
+    [HasPermission(Permissions.EmployeeManage)]
     [ProducesResponseType((int)HttpStatusCode.NoContent)]
     public async Task<IActionResult> UpdateEmployeeStatusAsync([FromRoute] Guid employeeId, [FromBody] UpdateEmployeeStatusRequest request)
     {
@@ -91,7 +91,7 @@ public class EmployeeController : Controller
 
     [Route("manager/{managerId:guid}")]
     [HttpGet]
-    [HasPermission(Permissions.EmployeeList)]
+    [HasPermission(Permissions.EmployeeDirectory, Permissions.EmployeeManage)]
     [ProducesResponseType(typeof(List<EmployeeListModel>), (int)HttpStatusCode.OK)]
     public async Task<IActionResult> GetEmployeesByManagerAsync([FromRoute] Guid managerId)
     {

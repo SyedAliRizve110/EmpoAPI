@@ -40,7 +40,7 @@ public class ApplyLeaveRequestCommandHandler : ICommandHandler<ApplyLeaveRequest
             throw new BadRequestException("EmployeeId is required.");
         }
 
-        OwnershipGuard.EnsureSelfOrPermission(_userContext, command.EmployeeId, EmployeePermissions.LeaveRequestManageAny);
+        OwnershipGuard.EnsureSelfOrPermission(_userContext, command.EmployeeId, EmployeePermissions.LeaveManage);
 
         if (request.LeaveTypeId == Guid.Empty)
         {

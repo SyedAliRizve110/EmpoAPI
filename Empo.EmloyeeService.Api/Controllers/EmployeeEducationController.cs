@@ -1,4 +1,4 @@
-﻿using Empo.EmloyeeService.Api.Authorization;
+using Empo.EmloyeeService.Api.Authorization;
 using Empo.EmployeeService.Application.EmployeeEducation;
 using Empo.EmployeeService.Application.EmployeeEducation.CreateEmployeeEducation;
 using Empo.EmployeeService.Application.EmployeeEducation.GetEmployeeEducation;
@@ -25,7 +25,7 @@ public class EmployeeEducationController : Controller
 
     [Route("")]
     [HttpPost]
-    [HasPermission(Permissions.EmployeeEducationCreate)]
+    [HasPermission(Permissions.EmployeeSelf, Permissions.EmployeeManage)]
     [ProducesResponseType(typeof(EmployeeEducationDto), (int)HttpStatusCode.Created)]
     public async Task<IActionResult> CreateEmployeeEducation([FromBody] CreateEducationRequestModel request)
     {
@@ -35,7 +35,7 @@ public class EmployeeEducationController : Controller
 
     [Route("")]
     [HttpPut]
-    [HasPermission(Permissions.EmployeeEducationUpdate)]
+    [HasPermission(Permissions.EmployeeSelf, Permissions.EmployeeManage)]
     [ProducesResponseType(typeof(EmployeeEducationDto), (int)HttpStatusCode.Created)]
     public async Task<IActionResult> UpdateEmployeeEducation([FromBody] EmployeeEducationModel request)
     {
@@ -45,7 +45,7 @@ public class EmployeeEducationController : Controller
 
     [Route("{employeeId}")]
     [HttpGet]
-    [HasPermission(Permissions.EmployeeEducationGet)]
+    [HasPermission(Permissions.EmployeeSelf, Permissions.EmployeeManage)]
     [ProducesResponseType(typeof(List<EmployeeEducationModel>), (int)HttpStatusCode.OK)]
     public async Task<IActionResult> GetEmployeeEducationAsync([FromRoute] Guid employeeId)
     {
