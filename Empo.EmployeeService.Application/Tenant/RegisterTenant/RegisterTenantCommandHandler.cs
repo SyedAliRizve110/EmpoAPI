@@ -20,17 +20,20 @@ public class RegisterTenantCommandHandler : ICommandHandler<RegisterTenantComman
     private readonly IPasswordHasherService _passwordHasher;
     private readonly IJwtService _jwtService;
     private readonly INotificationService _notificationService;
+    private readonly IEmailTemplateService _emailTemplateService;
 
     public RegisterTenantCommandHandler(
         ITenantService tenantService,
         IPasswordHasherService passwordHasher,
         IJwtService jwtService,
-        INotificationService notificationService)
+        INotificationService notificationService,
+        IEmailTemplateService emailTemplateService)
     {
         _tenantService = tenantService;
         _passwordHasher = passwordHasher;
         _jwtService = jwtService;
         _notificationService = notificationService;
+        _emailTemplateService = emailTemplateService;
     }
 
     public async Task<LoginResponse> Handle(RegisterTenantCommand command, CancellationToken cancellationToken)
@@ -135,11 +138,17 @@ public class RegisterTenantCommandHandler : ICommandHandler<RegisterTenantComman
     {
         try
         {
+            var emailBody = await _emailTemplateService.BuildTenantWorkspaceWelcomeEmailAsync(
+                firstName,
+                companyName,
+                email,
+                cancellationToken);
+
             await _notificationService.SendEmailAsync(new EmailMessageModel
             {
                 To = email,
                 Subject = $"Welcome to {companyName} on JustFlow",
-                Content = $"<p>Hi {firstName},</p><p>Your company workspace <strong>{companyName}</strong> has been created.</p>"
+                Content = emailBody
             }, cancellationToken);
         }
         catch

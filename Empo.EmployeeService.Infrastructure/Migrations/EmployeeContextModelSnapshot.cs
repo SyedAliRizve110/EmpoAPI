@@ -60,6 +60,9 @@ namespace Empo.EmployeeService.Infrastructure.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
                     b.HasIndex("AddressId");
@@ -110,6 +113,9 @@ namespace Empo.EmployeeService.Infrastructure.Migrations
                         .HasMaxLength(60)
                         .HasColumnType("character varying(60)");
 
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("ZipCode")
                         .IsRequired()
                         .HasMaxLength(6)
@@ -118,22 +124,6 @@ namespace Empo.EmployeeService.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Address", "employee");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = new Guid("0f45a845-485c-41c6-a2e8-ede512c2cba5"),
-                            Address1 = "22k/5b",
-                            Address2 = "Kareli",
-                            City = "Prayagraj",
-                            Country = "India",
-                            CreatedBy = new Guid("c0138cd8-98c8-44c1-aa79-ac489e57d1b5"),
-                            DateCreated = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            DateModifieed = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            ModifiedBy = new Guid("00000000-0000-0000-0000-000000000000"),
-                            State = "UP",
-                            ZipCode = "211016"
-                        });
                 });
 
             modelBuilder.Entity("Empo.EmployeeService.Infrastructure.Data.Entities.Department.DepartmentEntity", b =>
@@ -169,6 +159,9 @@ namespace Empo.EmployeeService.Infrastructure.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
                     b.ToTable("Department", "employee");
@@ -203,6 +196,9 @@ namespace Empo.EmployeeService.Infrastructure.Migrations
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
 
                     b.HasKey("Id");
 
@@ -254,6 +250,9 @@ namespace Empo.EmployeeService.Infrastructure.Migrations
                     b.Property<int>("StartYear")
                         .HasColumnType("integer");
 
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
                     b.HasIndex("EmployeeId");
@@ -261,29 +260,14 @@ namespace Empo.EmployeeService.Infrastructure.Migrations
                     b.ToTable("Education", "employee");
                 });
 
-            modelBuilder.Entity("Empo.EmployeeService.Infrastructure.Data.Entities.Employee.EmployeeAttendanceEntity", b =>
+            modelBuilder.Entity("Empo.EmployeeService.Infrastructure.Data.Entities.Employee.AttendanceRegularizationEntity", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<string>("ClockInDevice")
-                        .HasColumnType("text");
-
-                    b.Property<string>("ClockInIP")
-                        .HasColumnType("text");
-
-                    b.Property<TimeOnly>("ClockInTime")
-                        .HasColumnType("time without time zone");
-
-                    b.Property<string>("ClockOutDevice")
-                        .HasColumnType("text");
-
-                    b.Property<string>("ClockOutIP")
-                        .HasColumnType("text");
-
-                    b.Property<TimeOnly>("ClockOutTime")
-                        .HasColumnType("time without time zone");
+                    b.Property<Guid?>("AttendanceId")
+                        .HasColumnType("uuid");
 
                     b.Property<Guid>("CreatedBy")
                         .HasColumnType("uuid");
@@ -303,8 +287,112 @@ namespace Empo.EmployeeService.Infrastructure.Migrations
                     b.Property<Guid>("ModifiedBy")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("RejectionReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<TimeOnly>("RequestedClockInTime")
+                        .HasColumnType("time without time zone");
+
+                    b.Property<TimeOnly>("RequestedClockOutTime")
+                        .HasColumnType("time without time zone");
+
+                    b.Property<DateTime?>("ReviewedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("ReviewedByUserId")
+                        .HasColumnType("uuid");
+
                     b.Property<int>("Status")
                         .HasColumnType("integer");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AttendanceId");
+
+                    b.HasIndex("EmployeeId");
+
+                    b.HasIndex("TenantId", "EmployeeId", "Date");
+
+                    b.ToTable("AttendanceRegularization", "employee");
+                });
+
+            modelBuilder.Entity("Empo.EmployeeService.Infrastructure.Data.Entities.Employee.EmployeeAttendanceEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("AutoClockedOutAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ClockInDevice")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ClockInIP")
+                        .HasColumnType("text");
+
+                    b.Property<double?>("ClockInLatitude")
+                        .HasColumnType("double precision");
+
+                    b.Property<double?>("ClockInLongitude")
+                        .HasColumnType("double precision");
+
+                    b.Property<TimeOnly>("ClockInTime")
+                        .HasColumnType("time without time zone");
+
+                    b.Property<string>("ClockOutDevice")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ClockOutIP")
+                        .HasColumnType("text");
+
+                    b.Property<double?>("ClockOutLatitude")
+                        .HasColumnType("double precision");
+
+                    b.Property<double?>("ClockOutLongitude")
+                        .HasColumnType("double precision");
+
+                    b.Property<TimeOnly>("ClockOutTime")
+                        .HasColumnType("time without time zone");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<DateTime>("DateCreated")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("DateModifieed")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("EmployeeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsAutoClockedOut")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsRegularized")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("ModifiedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
 
                     b.Property<double>("WorkedHours")
                         .HasColumnType("double precision");
@@ -362,6 +450,9 @@ namespace Empo.EmployeeService.Infrastructure.Migrations
                     b.Property<Guid>("ModifiedBy")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
                     b.HasIndex("EmployeeId")
@@ -376,7 +467,7 @@ namespace Empo.EmployeeService.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("AddressId")
+                    b.Property<Guid?>("AddressId")
                         .HasColumnType("uuid");
 
                     b.Property<Guid?>("BranchId")
@@ -394,6 +485,9 @@ namespace Empo.EmployeeService.Infrastructure.Migrations
                     b.Property<DateOnly>("DateOfBirth")
                         .HasColumnType("date");
 
+                    b.Property<DateOnly?>("DateOfJoining")
+                        .HasColumnType("date");
+
                     b.Property<Guid?>("DepartmentId")
                         .HasColumnType("uuid");
 
@@ -404,9 +498,6 @@ namespace Empo.EmployeeService.Infrastructure.Migrations
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
-
-                    b.Property<int>("EmployeeRole")
-                        .HasColumnType("integer");
 
                     b.Property<string>("FirstName")
                         .IsRequired()
@@ -424,6 +515,9 @@ namespace Empo.EmployeeService.Infrastructure.Migrations
                     b.Property<Guid>("ModifiedBy")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
                     b.HasIndex("AddressId");
@@ -435,23 +529,6 @@ namespace Empo.EmployeeService.Infrastructure.Migrations
                     b.HasIndex("DesignationId");
 
                     b.ToTable("Employee", "employee");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = new Guid("31f29e8c-1ccb-400b-99f8-9d03194ebc23"),
-                            AddressId = new Guid("0f45a845-485c-41c6-a2e8-ede512c2cba5"),
-                            CreatedBy = new Guid("c0138cd8-98c8-44c1-aa79-ac489e57d1b5"),
-                            DateCreated = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            DateModifieed = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            DateOfBirth = new DateOnly(2000, 2, 1),
-                            Email = "alirizvi9721@gmail.com",
-                            EmployeeRole = 1,
-                            FirstName = "Mohd",
-                            IsActive = true,
-                            LastName = "Ali Rizvi",
-                            ModifiedBy = new Guid("00000000-0000-0000-0000-000000000000")
-                        });
                 });
 
             modelBuilder.Entity("Empo.EmployeeService.Infrastructure.Data.Entities.Employee.EmployeePhoneEntity", b =>
@@ -485,25 +562,15 @@ namespace Empo.EmployeeService.Infrastructure.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
 
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
                     b.HasIndex("EmployeeId")
                         .IsUnique();
 
                     b.ToTable("Phone", "employee");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = new Guid("22191c8f-6ba1-477a-bfd7-43daac6fa2bc"),
-                            CountryCode = "+91",
-                            CreatedBy = new Guid("c0138cd8-98c8-44c1-aa79-ac489e57d1b5"),
-                            DateCreated = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            DateModifieed = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            EmployeeId = new Guid("31f29e8c-1ccb-400b-99f8-9d03194ebc23"),
-                            ModifiedBy = new Guid("00000000-0000-0000-0000-000000000000"),
-                            Number = "9721974817"
-                        });
                 });
 
             modelBuilder.Entity("Empo.EmployeeService.Infrastructure.Data.Entities.Leave.EmployeeLeaveBalanceEntity", b =>
@@ -528,6 +595,9 @@ namespace Empo.EmployeeService.Infrastructure.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<Guid>("ModifiedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TenantId")
                         .HasColumnType("uuid");
 
                     b.Property<decimal>("TotalAllocated")
@@ -580,6 +650,9 @@ namespace Empo.EmployeeService.Infrastructure.Migrations
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
 
                     b.Property<int>("Type")
                         .HasColumnType("integer");
@@ -640,6 +713,9 @@ namespace Empo.EmployeeService.Infrastructure.Migrations
                     b.Property<int>("Status")
                         .HasColumnType("integer");
 
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
                     b.HasIndex("EmployeeId");
@@ -680,9 +756,102 @@ namespace Empo.EmployeeService.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
                     b.ToTable("LeaveType", "employee");
+                });
+
+            modelBuilder.Entity("Empo.EmployeeService.Infrastructure.Data.Entities.Tenant.TenantEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("DateCreated")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("DateModifieed")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Industry")
+                        .HasColumnType("text");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsSetupCompleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("ModifiedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("TimeZoneId")
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Slug")
+                        .IsUnique();
+
+                    b.ToTable("Tenant", "employee");
+                });
+
+            modelBuilder.Entity("Empo.EmployeeService.Infrastructure.Data.Entities.User.EmailVerificationOtpEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("AttemptCount")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("DateCreated")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("DateModifieed")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsUsed")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("ModifiedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("OtpHash")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Email");
+
+                    b.ToTable("EmailVerificationOtp", "employee");
                 });
 
             modelBuilder.Entity("Empo.EmployeeService.Infrastructure.Data.Entities.User.PasswordResetOtpEntity", b =>
@@ -764,52 +933,6 @@ namespace Empo.EmployeeService.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Permission", "employee");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = new Guid("e01e7324-2d10-45ed-b8b7-a15ced9320c5"),
-                            CreatedBy = new Guid("c0138cd8-98c8-44c1-aa79-ac489e57d1b5"),
-                            DateCreated = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            DateModifieed = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            Description = "Employee Permission",
-                            IsActive = true,
-                            ModifiedBy = new Guid("00000000-0000-0000-0000-000000000000"),
-                            Name = "Employee.Create"
-                        },
-                        new
-                        {
-                            Id = new Guid("7845a4bc-aebb-4627-b307-558342fab6b5"),
-                            CreatedBy = new Guid("c0138cd8-98c8-44c1-aa79-ac489e57d1b5"),
-                            DateCreated = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            DateModifieed = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            Description = "Employee Permission",
-                            IsActive = true,
-                            ModifiedBy = new Guid("00000000-0000-0000-0000-000000000000"),
-                            Name = "Employee.Get"
-                        },
-                        new
-                        {
-                            Id = new Guid("8be3f794-30f4-485d-907a-78f389884cda"),
-                            CreatedBy = new Guid("c0138cd8-98c8-44c1-aa79-ac489e57d1b5"),
-                            DateCreated = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            DateModifieed = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            Description = "Employee Permission",
-                            IsActive = true,
-                            ModifiedBy = new Guid("00000000-0000-0000-0000-000000000000"),
-                            Name = "Employee.Update"
-                        },
-                        new
-                        {
-                            Id = new Guid("f5079067-b225-4a2f-a876-ce01cc41f6cf"),
-                            CreatedBy = new Guid("c0138cd8-98c8-44c1-aa79-ac489e57d1b5"),
-                            DateCreated = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            DateModifieed = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            Description = "Employee Permission",
-                            IsActive = true,
-                            ModifiedBy = new Guid("00000000-0000-0000-0000-000000000000"),
-                            Name = "Employee.List"
-                        });
                 });
 
             modelBuilder.Entity("Empo.EmployeeService.Infrastructure.Data.Entities.User.RefreshTokenEntity", b =>
@@ -831,6 +954,9 @@ namespace Empo.EmployeeService.Infrastructure.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid>("ModifiedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TenantId")
                         .HasColumnType("uuid");
 
                     b.Property<string>("Token")
@@ -877,55 +1003,12 @@ namespace Empo.EmployeeService.Infrastructure.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
                     b.ToTable("Role", "employee");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = new Guid("e4b49093-ab55-47a2-91ef-1681372c7e6c"),
-                            CreatedBy = new Guid("c0138cd8-98c8-44c1-aa79-ac489e57d1b5"),
-                            DateCreated = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            DateModifieed = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            Description = "Full access",
-                            IsActive = true,
-                            ModifiedBy = new Guid("00000000-0000-0000-0000-000000000000"),
-                            Name = "Admin"
-                        },
-                        new
-                        {
-                            Id = new Guid("eaaf0947-b11c-4c4c-ad36-66facc063803"),
-                            CreatedBy = new Guid("c0138cd8-98c8-44c1-aa79-ac489e57d1b5"),
-                            DateCreated = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            DateModifieed = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            Description = "Partial access",
-                            IsActive = true,
-                            ModifiedBy = new Guid("00000000-0000-0000-0000-000000000000"),
-                            Name = "HR"
-                        },
-                        new
-                        {
-                            Id = new Guid("30f6262e-0b43-481a-a284-3f060c924525"),
-                            CreatedBy = new Guid("c0138cd8-98c8-44c1-aa79-ac489e57d1b5"),
-                            DateCreated = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            DateModifieed = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            Description = "Department based access",
-                            IsActive = true,
-                            ModifiedBy = new Guid("00000000-0000-0000-0000-000000000000"),
-                            Name = "Manager"
-                        },
-                        new
-                        {
-                            Id = new Guid("364b4583-c5cf-468e-a269-fbef8e683738"),
-                            CreatedBy = new Guid("c0138cd8-98c8-44c1-aa79-ac489e57d1b5"),
-                            DateCreated = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            DateModifieed = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            Description = "self service access",
-                            IsActive = true,
-                            ModifiedBy = new Guid("00000000-0000-0000-0000-000000000000"),
-                            Name = "Employee"
-                        });
                 });
 
             modelBuilder.Entity("Empo.EmployeeService.Infrastructure.Data.Entities.User.Role_PermissionEntity", b =>
@@ -952,6 +1035,9 @@ namespace Empo.EmployeeService.Infrastructure.Migrations
                     b.Property<Guid>("RoleId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
                     b.HasIndex("PermissionId");
@@ -959,48 +1045,6 @@ namespace Empo.EmployeeService.Infrastructure.Migrations
                     b.HasIndex("RoleId");
 
                     b.ToTable("Role_Permission", "employee");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = new Guid("812a175a-4342-44cb-95c4-11914d3038eb"),
-                            CreatedBy = new Guid("c0138cd8-98c8-44c1-aa79-ac489e57d1b5"),
-                            DateCreated = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            DateModifieed = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            ModifiedBy = new Guid("00000000-0000-0000-0000-000000000000"),
-                            PermissionId = new Guid("e01e7324-2d10-45ed-b8b7-a15ced9320c5"),
-                            RoleId = new Guid("e4b49093-ab55-47a2-91ef-1681372c7e6c")
-                        },
-                        new
-                        {
-                            Id = new Guid("0a396c94-6ded-4a69-a472-8c8968a957b1"),
-                            CreatedBy = new Guid("c0138cd8-98c8-44c1-aa79-ac489e57d1b5"),
-                            DateCreated = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            DateModifieed = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            ModifiedBy = new Guid("00000000-0000-0000-0000-000000000000"),
-                            PermissionId = new Guid("7845a4bc-aebb-4627-b307-558342fab6b5"),
-                            RoleId = new Guid("e4b49093-ab55-47a2-91ef-1681372c7e6c")
-                        },
-                        new
-                        {
-                            Id = new Guid("a127cfbf-7643-4905-b5b1-0a2cb6766cd1"),
-                            CreatedBy = new Guid("c0138cd8-98c8-44c1-aa79-ac489e57d1b5"),
-                            DateCreated = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            DateModifieed = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            ModifiedBy = new Guid("00000000-0000-0000-0000-000000000000"),
-                            PermissionId = new Guid("8be3f794-30f4-485d-907a-78f389884cda"),
-                            RoleId = new Guid("e4b49093-ab55-47a2-91ef-1681372c7e6c")
-                        },
-                        new
-                        {
-                            Id = new Guid("b759aee7-aeb8-429c-ac1a-31e203c38c96"),
-                            CreatedBy = new Guid("c0138cd8-98c8-44c1-aa79-ac489e57d1b5"),
-                            DateCreated = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            DateModifieed = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            ModifiedBy = new Guid("00000000-0000-0000-0000-000000000000"),
-                            PermissionId = new Guid("f5079067-b225-4a2f-a876-ce01cc41f6cf"),
-                            RoleId = new Guid("e4b49093-ab55-47a2-91ef-1681372c7e6c")
-                        });
                 });
 
             modelBuilder.Entity("Empo.EmployeeService.Infrastructure.Data.Entities.User.UserEntity", b =>
@@ -1032,6 +1076,9 @@ namespace Empo.EmployeeService.Infrastructure.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
+                    b.Property<bool>("IsTenantOwner")
+                        .HasColumnType("boolean");
+
                     b.Property<DateTime?>("LastLoginAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -1053,6 +1100,9 @@ namespace Empo.EmployeeService.Infrastructure.Migrations
                     b.Property<Guid?>("RoleId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("UserName")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -1060,31 +1110,16 @@ namespace Empo.EmployeeService.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Email")
+                        .IsUnique();
+
                     b.HasIndex("EmployeeId");
 
                     b.HasIndex("RoleId");
 
-                    b.ToTable("User", "employee");
+                    b.HasIndex("TenantId");
 
-                    b.HasData(
-                        new
-                        {
-                            Id = new Guid("c0138cd8-98c8-44c1-aa79-ac489e57d1b5"),
-                            CreatedBy = new Guid("c0138cd8-98c8-44c1-aa79-ac489e57d1b5"),
-                            DateCreated = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            DateModifieed = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            Email = "admin@empo.com",
-                            EmailConfirmed = true,
-                            EmployeeId = new Guid("31f29e8c-1ccb-400b-99f8-9d03194ebc23"),
-                            IsActive = true,
-                            LastLoginAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            ModifiedBy = new Guid("00000000-0000-0000-0000-000000000000"),
-                            PasswordHash = "$2a$12$GHDrilbduUGPyqdyNMuueOz2ervhawUXCCkF32Ve2.Ezpq2M2yuga",
-                            PhoneNumber = "9721974817",
-                            PhoneNumberConfirmed = true,
-                            RoleId = new Guid("e4b49093-ab55-47a2-91ef-1681372c7e6c"),
-                            UserName = "admin1"
-                        });
+                    b.ToTable("User", "employee");
                 });
 
             modelBuilder.Entity("Empo.EmployeeService.Infrastructure.Data.Entities.WorkHistory.EmployeeWorkHistoryEntity", b =>
@@ -1128,6 +1163,9 @@ namespace Empo.EmployeeService.Infrastructure.Migrations
                     b.Property<DateOnly>("StartDate")
                         .HasColumnType("date");
 
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
                     b.HasIndex("BranchId");
@@ -1163,6 +1201,24 @@ namespace Empo.EmployeeService.Infrastructure.Migrations
                     b.Navigation("Employee");
                 });
 
+            modelBuilder.Entity("Empo.EmployeeService.Infrastructure.Data.Entities.Employee.AttendanceRegularizationEntity", b =>
+                {
+                    b.HasOne("Empo.EmployeeService.Infrastructure.Data.Entities.Employee.EmployeeAttendanceEntity", "Attendance")
+                        .WithMany()
+                        .HasForeignKey("AttendanceId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Empo.EmployeeService.Infrastructure.Data.Entities.Employee.EmployeeEntity", "Employee")
+                        .WithMany()
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Attendance");
+
+                    b.Navigation("Employee");
+                });
+
             modelBuilder.Entity("Empo.EmployeeService.Infrastructure.Data.Entities.Employee.EmployeeAttendanceEntity", b =>
                 {
                     b.HasOne("Empo.EmployeeService.Infrastructure.Data.Entities.Employee.EmployeeEntity", "Employee")
@@ -1189,9 +1245,7 @@ namespace Empo.EmployeeService.Infrastructure.Migrations
                 {
                     b.HasOne("Empo.EmployeeService.Infrastructure.Data.Entities.CommonEntity.AddressEntity", "Address")
                         .WithMany()
-                        .HasForeignKey("AddressId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("AddressId");
 
                     b.HasOne("Empo.EmployeeService.Infrastructure.Data.Entities.Branch.BranchEntity", "Branch")
                         .WithMany("BranchEmployee")
@@ -1314,9 +1368,17 @@ namespace Empo.EmployeeService.Infrastructure.Migrations
                         .WithMany("User")
                         .HasForeignKey("RoleId");
 
+                    b.HasOne("Empo.EmployeeService.Infrastructure.Data.Entities.Tenant.TenantEntity", "Tenant")
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.Navigation("Employee");
 
                     b.Navigation("Role");
+
+                    b.Navigation("Tenant");
                 });
 
             modelBuilder.Entity("Empo.EmployeeService.Infrastructure.Data.Entities.WorkHistory.EmployeeWorkHistoryEntity", b =>

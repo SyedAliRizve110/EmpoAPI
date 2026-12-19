@@ -86,11 +86,11 @@
 **Goal:** Align **My Attendance Logs** to real calendar days, add browser GPS capture + Google Maps links/preview, and wire Employee regularization + Manager/HR approval flows.
 
 ### Deliverables
-- [ ] **Geolocation & API Wiring (`attendance.api.js`, `useAttendanceActions.js`):**
+- [x] **Geolocation & API Wiring (`attendance.api.js`, `useAttendanceActions.js`):**
   - Capture optional browser GPS coordinates via `navigator.geolocation.getCurrentPosition(...)` on Clock-In & Clock-Out (gracefully falling back to `null` if denied/unavailable so employees are never blocked from clocking in/out).
   - Send `latitude` and `longitude` inside `clockInApi` and `clockOutApi`.
   - Add `submitRegularizationApi`, `getPendingRegularizationsApi`, `approveRegularizationApi`, `rejectRegularizationApi` in `attendance.api.js` and `queryKeys.attendance.regularizationPending` in `queryKeys.js`.
-- [ ] **Calendar-Aligned Attendance History & Google Maps Location (`AttendancePage.jsx`, `AttendanceVisualLogs.jsx`, `AttendanceLogsTable.jsx`):**
+- [x] **Calendar-Aligned Attendance History & Google Maps Location (`AttendancePage.jsx`, `AttendanceVisualLogs.jsx`, `AttendanceLogsTable.jsx`):**
   - Fetch `getLeaveRequestHistoryApi` (gated on `Leave.Self` / `Leave.Manage`) and `getHolidayListApi` (gated on `Holiday.View` / `Holiday.Manage`) alongside `getAttendanceListApi`.
   - In session Details / expanded view, render **Clock-In & Clock-Out IP** plus **"View on Google Maps"** pin links (`https://www.google.com/maps?q=lat,lng`) and an inline Google Maps preview iframe (`output=embed`, zero API key billing required) whenever coordinates exist.
   - Render every day in `Last 30 Days` / `This Month` / chosen date cleanly:
@@ -100,7 +100,7 @@
     - **Weekend (`Sat`/`Sun`):** Soft muted row + `Weekend` badge.
     - **Past Weekday with no record:** Blank timeline + `No Record` + 1-click **Regularize** button.
   - Add `RegularizeAttendanceModal.jsx` + **"Request Regularization"** button on `AttendancePage.jsx`.
-- [ ] **Manager / HR Approvals (`MyTeamPage.jsx`, `TeamRegularizationApprovalsList.jsx`):**
+- [x] **Manager / HR Approvals (`MyTeamPage.jsx`, `TeamRegularizationApprovalsList.jsx`):**
   - Add **Attendance Approvals** tab (gated on `Team.Manage`, `Attendance.Manage`, or `Leave.Manage`) with **Approve** and **Reject (with reason)** actions.
 
 ---
@@ -109,9 +109,9 @@
 
 **Goal:** Generate/apply schema migrations and clear old single-tenant dev rows so the 19 permissions, multi-tenancy, and new attendance columns start clean.
 
-- [ ] **Reset Local Dev Data (one-time) & Apply `EmployeeContext` Migration:**
+- [x] **Reset Local Dev Data (one-time) & Apply `EmployeeContext` Migration:**
   - Clear old single-tenant data / recreate dev database, then generate & apply migration covering Multi-Tenancy (`Tenant`, `EmailVerificationOtp`, `TenantId`, `User.IsTenantOwner`, nullable `Employee.AddressId`, dropped `EmployeeRole`), Auto Clock-Out (`IsAutoClockedOut`, `AutoClockedOutAtUtc`), Clock-In/Out GPS (`ClockInLatitude`, `ClockInLongitude`, `ClockOutLatitude`, `ClockOutLongitude`), and Regularization (`AttendanceRegularization` table + `EmployeeAttendance.IsRegularized`).
-- [ ] **Apply `MediaContext` Migration:**
+- [x] **Apply `MediaContext` Migration:**
   - Includes Multi-Tenancy (`TenantId` on `Post`, `PostMedia`, `PostLike`, `PostComment`, `EmployeeDocument`, `ProfilePicture`) + `Post.PostType` & `Post.IsPinned`.
 
 ---
@@ -119,18 +119,41 @@
 ## Phase 6 — Full End-to-End, Permissions & Cross-Tenant Testing (`EmpoAPI` + `JustFlowWeb`)
 
 ### 6A. User-Driven Permissions Verification
-- [ ] Verify `Permission` table contains only the **19** seeded permissions with clear descriptions (`POST /api/permission` removed), `"Admin"` receives all **19**, and `"Employee"` receives the **8** self-service defaults.
-- [ ] Verify **HR Onboarding (`Employee.Manage` without `Role.Manage`):** HR can add an employee (`POST /api/role/list` dropdown works) while `GET /api/role/{id}` and `PUT /api/role/*/permissions` remain `403 Forbidden`.
-- [ ] Verify **Employee vs Manager:** Default Employee can browse Directory, view Org/Holidays, engage on Feed, Clock In/Out, Apply Leave, edit own Profile/Bank/Education/Documents (cannot delete docs or deactivate users); Manager (`+ Team.Manage`) can view My Team board and approve/reject direct reportees' Leaves & Regularizations (cannot self-approve).
+- [x] Verify `Permission` table contains only the **19** seeded permissions with clear descriptions (`POST /api/permission` removed), `"Admin"` receives all **19**, and `"Employee"` receives the **8** self-service defaults.
+- [x] Verify **HR Onboarding (`Employee.Manage` without `Role.Manage`):** HR can add an employee (`POST /api/role/list` dropdown works) while `GET /api/role/{id}` and `PUT /api/role/*/permissions` remain `403 Forbidden`.
+- [x] Verify **Employee vs Manager:** Default Employee can browse Directory, view Org/Holidays, engage on Feed, Clock In/Out, Apply Leave, edit own Profile/Bank/Education/Documents (cannot delete docs or deactivate users); Manager (`+ Team.Manage`) can view My Team board and approve/reject direct reportees' Leaves & Regularizations (cannot self-approve).
 
 ### 6B. Multi-Tenant Cross-Tenant Isolation Verification
-- [ ] **Company Onboarding & Wizard:** Register **Tenant A** and **Tenant B** via `/register-company` (OTP flow + auto timezone), complete `/setup`, verify `TopBar` branding & `/company-settings`.
-- [ ] **CRUD Isolation:** Confirm Tenant A's JWT receives `404`/`403` when requesting Tenant B's `employeeId`, `leaveRequestId`, `attendance`, `regularizationRequestId`, `postId`, `documentId`, `profile-picture`, `roleId`, or `userId`.
-- [ ] **Org & Leave Name Isolation:** Confirm Company A and Company B can both create Branch `"HQ"` (`001`), Leave Type `"Annual"`, and Holiday `"2026-12-25"` without collision.
-- [ ] **Owner & Feed Cache Isolation:** Verify `UsersTable` protects each company's `isTenantOwner`, `MediaService` feed and `InProcessEmployeeDirectoryClient` (`user-summary:{tenantId}:{userId}`) only return same-tenant authors, and Cloudinary uploads land in `{tenantId}/...`.
+- [x] **Company Onboarding & Wizard:** Register **Tenant A** and **Tenant B** via `/register-company` (OTP flow + auto timezone), complete `/setup`, verify `TopBar` branding & `/company-settings`.
+- [x] **CRUD Isolation:** Confirm Tenant A's JWT receives `404`/`403` when requesting Tenant B's `employeeId`, `leaveRequestId`, `attendance`, `regularizationRequestId`, `postId`, `documentId`, `profile-picture`, `roleId`, or `userId`.
+- [x] **Org & Leave Name Isolation:** Confirm Company A and Company B can both create Branch `"HQ"` (`001`), Leave Type `"Annual"`, and Holiday `"2026-12-25"` without collision.
+- [x] **Owner & Feed Cache Isolation:** Verify `UsersTable` protects each company's `isTenantOwner`, `MediaService` feed and `InProcessEmployeeDirectoryClient` (`user-summary:{tenantId}:{userId}`) only return same-tenant authors, and Cloudinary uploads land in `{tenantId}/...`.
 
 ### 6C. Attendance, Auto Clock-Out, IP, GPS Location, Regularization & Feed Verification
 - [ ] **Clock-In / Clock-Out IP & GPS Location:** Clock in and out with browser location allowed -> verify 4 GPS coords + IP save without Clock-Out overwriting Clock-In, and Google Maps link/preview works. Test with location blocked -> Clock-In still succeeds (`null` lat/lng, valid IP saved).
 - [ ] **Nightly Auto Clock-Out:** Backdate an `Active` row across two tenants with different `TimeZoneId`s -> boot `Empo.ApiGateway` -> confirm startup catch-up closes stale rows (`IsAutoClockedOut = true`, `WorkedHours = 0`, `ClockOutDevice = "System (Auto)"`, `MISSED OUT = 1`).
 - [ ] **Calendar View & Regularization Lifecycle:** Verify `Weekend`, `Holiday`, `On Leave`, and blank past weekdays render properly; submit regularization (blocked on weekends & full-day leaves, max 1 `Pending` per day) -> reject with reason -> re-apply -> approve -> confirm `WorkedHours` updates, `IsRegularized = true`, `IsAutoClockedOut` stays `true` in DB, and `MISSED OUT` drops to `0`.
 - [ ] **Media Feed:** Create `General`, `Announcement` (`📢`), and `Celebration` (`🎉`) posts; verify `Post.Moderate` can Pin/Unpin (`PATCH /api/post/{postId}/pin`) and pinned post stays on top of Page 1 while regular users (`Post.Post`) don't see Pin.
+
+---
+
+## Phase 7 — Portfolio Hardening, Automated Tests & Recruiter Polish (`EmpoAPI` + `JustFlowWeb`)
+
+**Goal:** Push the project from a strong feature build (~7/10 mid-level, ~8/10 junior) to an interview-ready **8.5–9/10** portfolio project by adding targeted automated tests, fixing backend consistency/hygiene gaps, and polishing presentation.
+
+### 7A. Automated Tests (`Empo.Tests` — xUnit)
+- [ ] Add an xUnit test project covering the highest-value business & security rules (15–20 focused tests):
+  - **Cross-Tenant Isolation:** Verify `EmployeeContext` & `MediaContext` global query filters never leak Tenant B rows under Tenant A's context.
+  - **`OwnershipGuard`:** Self-only enforcement, blocking self-approval (even for Admin), `Team.Manage` scoped to managed Department/Branch only, and `Attendance.Manage`/`Leave.Manage` tenant-wide review.
+  - **Attendance Regularization (`SubmitRegularizationCommandHandler`):** Weekend block, future-date block, pre-joining-date block (`DateOfJoining ?? DateCreated`), approved full-day leave block (half-day allowed), duplicate `Pending` conflict (`409`), re-apply after `Rejected`, and UTC time validation.
+  - **Nightly Auto Clock-Out (`AutoClockOutJobService`):** Closes stale `Active` sessions per tenant timezone with `IsAutoClockedOut = true`, `WorkedHours = 0`, `ClockOutDevice = "System (Auto)"`, leaving current-day sessions open.
+
+### 7B. Backend Hygiene, Consistency & Security Hardening
+- [ ] **Tenant-Local Today in `ClockIn` / `ClockOut`:** Replace `DateTime.Today` in `ClockInCommandHandler` & `ClockOutCommandHandler` with `AutoClockOutJobService.ResolveTenantLocalDate(...)` so live clock-in/out matches `Regularization` & `AutoClockOut`.
+- [ ] **Security & Build Warnings:** Upgrade/resolve `NU1902`/`NU1903` vulnerable package warnings (`Microsoft.Bcl.Cryptography`, `Microsoft.Extensions.Identity.Core`, `Microsoft.AspNetCore.Mvc.Core`) and trim avoidable nullable/obsolete compiler warnings.
+- [ ] **Rate Limiting:** Add ASP.NET Core rate limiting on anonymous OTP/login endpoints (`/api/tenant/register/request-otp`, `/api/tenant/register`, login, forgot-password).
+- [ ] **CI Workflow (GitHub Actions):** Add `.github/workflows/ci.yml` running `dotnet build`, `dotnet test`, and `npm run build` (`JustFlowWeb`) on push/PR.
+
+### 7C. Recruiter-Ready Presentation
+- [ ] **Polish `README.md`:** Add a 2-line pitch, architecture diagram (modular monolith + multi-tenancy), key engineering highlights, 3–4 UI screenshots/GIFs, live demo URL, and safe read-only/demo login instructions.
+- [ ] **Cleanup Check:** Remove unused legacy single-service `Startup.cs` artifacts if no longer deployed separately (and document any kept route names like `/api/attendence` for backwards compatibility).

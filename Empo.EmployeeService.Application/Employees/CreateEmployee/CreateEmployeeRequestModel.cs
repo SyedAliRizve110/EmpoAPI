@@ -19,6 +19,8 @@ public class CreateEmployeeRequestModel
     [Required(ErrorMessage = "DOB is required")]
     public DateOnly DateOfBirth { get; set; }
 
+    public DateOnly? DateOfJoining { get; set; }
+
     [Required(ErrorMessage = "Role is required")]
     public Guid RoleId { get; set; }
     public CreateEmployeeAddressModel? Address { get; set; }

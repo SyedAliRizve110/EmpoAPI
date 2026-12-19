@@ -23,14 +23,19 @@ public class RegularizationRepository : IRegularizationService
         DateOnly date,
         CancellationToken cancellationToken = default)
     {
-        var employeeTenantId = await GetEmployeeTenantIdAsync(employeeId, cancellationToken);
-        if (!employeeTenantId.HasValue)
+        var employeeInfo = await GetEmployeeStartInfoAsync(employeeId, cancellationToken);
+        if (employeeInfo == null)
             return new RegularizationValidationContext { EmployeeExists = false };
+
+        var timeZoneId = await GetTenantTimeZoneIdAsync(employeeInfo.Value.TenantId, cancellationToken);
+        var employeeStartDate = employeeInfo.Value.DateOfJoining
+            ?? AutoClockOutJobService.ResolveTenantLocalDate(employeeInfo.Value.DateCreated, timeZoneId);
 
         return new RegularizationValidationContext
         {
             EmployeeExists = true,
-            TenantToday = await GetTenantLocalTodayAsync(employeeTenantId.Value, cancellationToken),
+            TenantToday = AutoClockOutJobService.ResolveTenantLocalDate(DateTime.UtcNow, timeZoneId),
+            EmployeeStartDate = employeeStartDate,
             TargetAttendance = await GetTargetAttendanceSnapshotAsync(attendanceId, cancellationToken),
             HasApprovedFullDayLeaveOnDate = await HasApprovedFullDayLeaveOnDateAsync(employeeId, date, cancellationToken),
             HasPendingRegularizationOnDate = await HasPendingRegularizationOnDateAsync(employeeId, date, cancellationToken)
@@ -203,24 +208,26 @@ public class RegularizationRepository : IRegularizationService
         return item;
     }
 
-    private Task<Guid?> GetEmployeeTenantIdAsync(Guid employeeId, CancellationToken cancellationToken)
+    private async Task<(Guid TenantId, DateOnly? DateOfJoining, DateTime DateCreated)?> GetEmployeeStartInfoAsync(
+        Guid employeeId,
+        CancellationToken cancellationToken)
     {
-        return _dbContext.Employee
+        var info = await _dbContext.Employee
             .AsNoTracking()
             .Where(e => e.Id == employeeId)
-            .Select(e => (Guid?)e.TenantId)
+            .Select(e => new { e.TenantId, e.DateOfJoining, e.DateCreated })
             .FirstOrDefaultAsync(cancellationToken);
+
+        return info == null ? null : (info.TenantId, info.DateOfJoining, info.DateCreated);
     }
 
-    private async Task<DateOnly> GetTenantLocalTodayAsync(Guid tenantId, CancellationToken cancellationToken)
+    private Task<string?> GetTenantTimeZoneIdAsync(Guid tenantId, CancellationToken cancellationToken)
     {
-        var timeZoneId = await _dbContext.Tenant
+        return _dbContext.Tenant
             .AsNoTracking()
             .Where(t => t.Id == tenantId)
             .Select(t => t.TimeZoneId)
             .FirstOrDefaultAsync(cancellationToken);
-
-        return AutoClockOutJobService.ResolveTenantLocalDate(DateTime.UtcNow, timeZoneId);
     }
 
     private Task<RegularizationAttendanceSnapshot?> GetTargetAttendanceSnapshotAsync(

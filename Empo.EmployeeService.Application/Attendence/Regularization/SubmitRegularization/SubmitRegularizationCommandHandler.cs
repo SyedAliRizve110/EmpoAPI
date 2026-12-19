@@ -65,6 +65,9 @@ public class SubmitRegularizationCommandHandler : ICommandHandler<SubmitRegulari
         if (request.Date > validation.TenantToday)
             throw new BadRequestException("Cannot regularize attendance for a future date.");
 
+        if (validation.EmployeeStartDate.HasValue && request.Date < validation.EmployeeStartDate.Value)
+            throw new BadRequestException("Cannot regularize attendance before your joining date.");
+
         if (validation.HasApprovedFullDayLeaveOnDate)
             throw new BadRequestException("Cannot regularize attendance on an approved full-day leave date.");
 

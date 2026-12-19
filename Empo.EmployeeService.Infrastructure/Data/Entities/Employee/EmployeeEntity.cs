@@ -23,6 +23,7 @@ public class EmployeeEntity : TenantEntityBase
     public string Email { get; set; }
 
     public DateOnly DateOfBirth { get; set; }
+    public DateOnly? DateOfJoining { get; set; }
     public bool IsActive { get; set; }
     public Guid? AddressId { get; set; }
     [ForeignKey(nameof(AddressId))]

@@ -20,4 +20,10 @@ public interface IEmailTemplateService
         string otp,
         int expiryMinutes,
         CancellationToken cancellationToken = default);
+
+    Task<string> BuildTenantWorkspaceWelcomeEmailAsync(
+        string userName,
+        string companyName,
+        string email,
+        CancellationToken cancellationToken = default);
 }

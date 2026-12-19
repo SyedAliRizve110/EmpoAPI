@@ -16,6 +16,8 @@ public class EmployeeModel
     public string Email { get; set; }
 
     public DateOnly DateOfBirth { get; set; }
+    public DateOnly? DateOfJoining { get; set; }
+    public DateTime DateCreated { get; set; }
     public bool IsActive { get; set; }
     public Guid? AddressId { get; set; }
     public AddressModel? Address { get; set; }

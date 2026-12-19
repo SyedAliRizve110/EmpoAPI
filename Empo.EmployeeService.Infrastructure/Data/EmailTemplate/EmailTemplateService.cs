@@ -23,6 +23,12 @@ public sealed class EmailTemplateService : IEmailTemplateService
         "EmailTemplate",
         "TenantRegistrationOtpEmail.html");
 
+    private static readonly string TenantWorkspaceWelcomeTemplatePath = Path.Combine(
+        AppContext.BaseDirectory,
+        "Data",
+        "EmailTemplate",
+        "TenantWorkspaceWelcomeEmail.html");
+
     public async Task<string> BuildWelcomeCredentialsEmailAsync(
         string userName,
         string email,
@@ -67,6 +73,21 @@ public sealed class EmailTemplateService : IEmailTemplateService
             .Replace("{{CompanyName}}", WebUtility.HtmlEncode(companyName), StringComparison.Ordinal)
             .Replace("{{Otp}}", WebUtility.HtmlEncode(otp), StringComparison.Ordinal)
             .Replace("{{ExpiryMinutes}}", expiryMinutes.ToString(), StringComparison.Ordinal)
+            .Replace("{{Year}}", DateTime.UtcNow.Year.ToString(), StringComparison.Ordinal);
+    }
+
+    public async Task<string> BuildTenantWorkspaceWelcomeEmailAsync(
+        string userName,
+        string companyName,
+        string email,
+        CancellationToken cancellationToken = default)
+    {
+        var template = await File.ReadAllTextAsync(TenantWorkspaceWelcomeTemplatePath, cancellationToken);
+
+        return template
+            .Replace("{{UserName}}", WebUtility.HtmlEncode(userName), StringComparison.Ordinal)
+            .Replace("{{CompanyName}}", WebUtility.HtmlEncode(companyName), StringComparison.Ordinal)
+            .Replace("{{Email}}", WebUtility.HtmlEncode(email), StringComparison.Ordinal)
             .Replace("{{Year}}", DateTime.UtcNow.Year.ToString(), StringComparison.Ordinal);
     }
 }

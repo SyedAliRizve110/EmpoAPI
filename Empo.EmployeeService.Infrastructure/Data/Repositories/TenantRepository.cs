@@ -163,6 +163,7 @@ public class TenantRepository : ITenantService
             FirstName = workspace.AdminFirstName,
             LastName = workspace.AdminLastName,
             Email = workspace.Email,
+            DateOfJoining = Services.AutoClockOutJobService.ResolveTenantLocalDate(DateTime.UtcNow, workspace.TimeZoneId),
             IsActive = true,
             AddressId = null
         };

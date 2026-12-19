@@ -38,6 +38,7 @@ public class RegularizationValidationContext
 {
     public bool EmployeeExists { get; set; }
     public DateOnly TenantToday { get; set; }
+    public DateOnly? EmployeeStartDate { get; set; }
     public RegularizationAttendanceSnapshot? TargetAttendance { get; set; }
     public bool HasApprovedFullDayLeaveOnDate { get; set; }
     public bool HasPendingRegularizationOnDate { get; set; }

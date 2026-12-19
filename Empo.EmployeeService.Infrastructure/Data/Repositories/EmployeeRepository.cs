@@ -34,6 +34,7 @@ public class EmployeeRepository : IEmployeeService
     {
         var employeeEntity = _mapper.Map<EmployeeEntity>(request);
         employeeEntity.IsActive = true;
+        employeeEntity.DateOfJoining ??= DateOnly.FromDateTime(DateTime.UtcNow);
         await _dbSet.AddAsync(employeeEntity);
         await _dbContext.SaveChangesAsync();
         return employeeEntity.Id;
@@ -120,6 +121,8 @@ public class EmployeeRepository : IEmployeeService
                 LastName = v.LastName,
                 Email = v.Email,
                 DateOfBirth = v.DateOfBirth,
+                DateOfJoining = v.DateOfJoining,
+                DateCreated = v.DateCreated,
                 IsActive = v.IsActive,
                 AddressId = v.AddressId,
                 DepartmentId = v.DepartmentId,
@@ -195,6 +198,8 @@ public class EmployeeRepository : IEmployeeService
                 LastName = v.LastName,
                 Email = v.Email,
                 DateOfBirth = v.DateOfBirth,
+                DateOfJoining = v.DateOfJoining,
+                DateCreated = v.DateCreated,
                 IsActive = v.IsActive,
                 AddressId = v.AddressId,
                 DepartmentId = v.DepartmentId,
@@ -304,6 +309,8 @@ public class EmployeeRepository : IEmployeeService
                 LastName = v.LastName,
                 Email = v.Email,
                 DateOfBirth = v.DateOfBirth,
+                DateOfJoining = v.DateOfJoining,
+                DateCreated = v.DateCreated,
                 IsActive = v.IsActive,
                 AddressId = v.AddressId,
                 DepartmentId = v.DepartmentId,
