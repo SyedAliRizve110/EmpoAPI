@@ -25,5 +25,5 @@ RUN dotnet publish "./Empo.ApiGateway.csproj" -c $BUILD_CONFIGURATION -o /app/pu
 
 FROM base AS final
 WORKDIR /app
-COPY --from=publish /app/publish .
+COPY --from=build /app/publish .
 ENTRYPOINT ["sh", "-c", "dotnet Empo.ApiGateway.dll --urls http://0.0.0.0:${PORT:-8080}"]
