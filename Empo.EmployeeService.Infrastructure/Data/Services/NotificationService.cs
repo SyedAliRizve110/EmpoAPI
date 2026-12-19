@@ -28,11 +28,19 @@ public sealed class NotificationService(
     public async Task SendEmailAsync(EmailMessageModel email, CancellationToken cancellationToken = default)
     {
         var brevo = _settings.Brevo;
+        if (string.IsNullOrWhiteSpace(brevo.FromEmail))
+            throw new InvalidOperationException("Brevo FromEmail setting is not configured.");
+
+        if (!string.IsNullOrWhiteSpace(brevo.ApiKey))
+        {
+            await SendEmailViaBrevoApiAsync(brevo, email, cancellationToken);
+            return;
+        }
+
         if (string.IsNullOrWhiteSpace(brevo.SmtpHost) ||
             string.IsNullOrWhiteSpace(brevo.SmtpUser) ||
-            string.IsNullOrWhiteSpace(brevo.FromEmail) ||
             string.IsNullOrWhiteSpace(brevo.SmtpKey))
-            throw new InvalidOperationException("Brevo SMTP settings are not configured.");
+            throw new InvalidOperationException("Brevo API key or SMTP settings are not configured.");
 
         var message = new MimeMessage();
         message.From.Add(new MailboxAddress(brevo.FromName, brevo.FromEmail));
@@ -73,6 +81,49 @@ public sealed class NotificationService(
         catch (Exception ex)
         {
             logger.LogError(ex, "Failed to send email notification to {Recipients} via {SmtpHost}:{SmtpPort}", email.To, brevo.SmtpHost, brevo.SmtpPort);
+            throw;
+        }
+    }
+
+    private async Task SendEmailViaBrevoApiAsync(BrevoSettings brevo, EmailMessageModel email, CancellationToken cancellationToken)
+    {
+        var toList = SplitAddresses(email.To).Select(address => new { email = address }).ToArray();
+        var ccList = string.IsNullOrWhiteSpace(email.CC)
+            ? null
+            : SplitAddresses(email.CC).Select(address => new { email = address }).ToArray();
+
+        var payload = new Dictionary<string, object?>
+        {
+            ["sender"] = new { name = brevo.FromName, email = brevo.FromEmail },
+            ["to"] = toList,
+            ["subject"] = email.Subject,
+            ["htmlContent"] = email.Content
+        };
+
+        if (ccList is { Length: > 0 })
+            payload["cc"] = ccList;
+
+        using var request = new HttpRequestMessage(HttpMethod.Post, "https://api.brevo.com/v3/smtp/email")
+        {
+            Content = JsonContent.Create(payload)
+        };
+        request.Headers.Add("api-key", brevo.ApiKey);
+
+        try
+        {
+            using var response = await httpClient.SendAsync(request, cancellationToken);
+            if (!response.IsSuccessStatusCode)
+            {
+                var errorBody = await response.Content.ReadAsStringAsync(cancellationToken);
+                logger.LogError("Brevo API email failed with status {StatusCode}: {Body}", response.StatusCode, errorBody);
+                throw new HttpRequestException($"Brevo API returned {(int)response.StatusCode}: {errorBody}");
+            }
+
+            logger.LogInformation("Email notification sent via Brevo API to {Recipients} with subject {Subject}", email.To, email.Subject);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Failed to send email notification to {Recipients} via Brevo HTTP API", email.To);
             throw;
         }
     }
