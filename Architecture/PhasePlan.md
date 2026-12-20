@@ -155,5 +155,9 @@
 - [ ] **CI Workflow (GitHub Actions):** Add `.github/workflows/ci.yml` running `dotnet build`, `dotnet test`, and `npm run build` (`JustFlowWeb`) on push/PR.
 
 ### 7C. Recruiter-Ready Presentation
-- [ ] **Polish `README.md`:** Add a 2-line pitch, architecture diagram (modular monolith + multi-tenancy), key engineering highlights, 3–4 UI screenshots/GIFs, live demo URL, and safe read-only/demo login instructions.
+- [x] **Create `README.md` (`EmpoAPI` & `JustFlowWeb`):** Architecture diagram (modular monolith + multi-tenancy), 19-permission RBAC summary, setup/deploy instructions, live URLs, and PWA notes.
+- [ ] **Populate Demo Data & Add README Screenshots** *(blur/mask personal email & exact home GPS coordinates before committing!)*:
+  - **`JustFlowWeb/docs/screenshots/`:** `desktop-home.png` (feed + pinned post + right rail), `desktop-attendance.png` (calendar logs + expanded IP & Google Maps preview), `desktop-setup.png` (Wizard Step 3 or Step 4 Roles & Permissions), `mobile-home.png` (installed PWA home screen).
+  - **`EmpoAPI/docs/screenshots/`:** `swagger.png` (grouped Swagger endpoints), `roles-matrix.png` (optional 19-permission matrix drawer).
+  - Uncomment screenshot blocks in both `README.md` files once added, and add safe demo login instructions if desired.
 - [ ] **Cleanup Check:** Remove unused legacy single-service `Startup.cs` artifacts if no longer deployed separately (and document any kept route names like `/api/attendence` for backwards compatibility).

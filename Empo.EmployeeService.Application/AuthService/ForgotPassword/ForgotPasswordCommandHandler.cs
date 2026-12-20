@@ -33,8 +33,8 @@ public class ForgotPasswordCommandHandler : ICommandHandler<ForgotPasswordComman
         if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(otp) || string.IsNullOrWhiteSpace(newPassword))
             throw new BadRequestException("Email, OTP, and new password are required.");
 
-        if (newPassword.Length < 8)
-            throw new BadRequestException("New password must be at least 8 characters long.");
+        if (newPassword.Length < 6)
+            throw new BadRequestException("New password must be at least 6 characters long.");
 
         var otpRecord = await _otpService.GetLatestActiveByEmailAsync(email);
         if (otpRecord == null || otpRecord.IsUsed || otpRecord.ExpiresAt <= DateTime.UtcNow || otpRecord.AttemptCount >= MaxAttempts)
