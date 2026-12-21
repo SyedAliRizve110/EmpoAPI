@@ -27,18 +27,21 @@ public class PasswordHasherService : IPasswordHasherService
 
     public async Task<string> HashPassword(string emailId, string password)
     {
+        var normalizedEmail = (emailId ?? string.Empty).Trim().ToLower();
         var userEntity = await _dbContext.User
-    .Include(x => x.Employee)
-    .Include(x => x.Role)
-    .AsNoTracking()
-    .FirstOrDefaultAsync(x => x.Email == emailId);
-        return _hasher.HashPassword(userEntity, password);
+            .IgnoreQueryFilters()
+            .AsNoTracking()
+            .FirstOrDefaultAsync(x => x.Email.ToLower() == normalizedEmail);
+        return _hasher.HashPassword(userEntity!, password);
     }
 
     public async Task<bool> VerifyPassword(UserModel _user, string password, string passwordHash)
     {
-        var user = await _dbContext.User.FirstOrDefaultAsync(u => u.Id == _user.Id);
-        var result = _hasher.VerifyHashedPassword(user, passwordHash, password);
+        var user = await _dbContext.User
+            .IgnoreQueryFilters()
+            .AsNoTracking()
+            .FirstOrDefaultAsync(u => u.Id == _user.Id);
+        var result = _hasher.VerifyHashedPassword(user!, passwordHash, password);
         return result == PasswordVerificationResult.Success ||
           result == PasswordVerificationResult.SuccessRehashNeeded;
     }

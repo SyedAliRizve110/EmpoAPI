@@ -45,8 +45,8 @@ public class ChangePasswordCommandHandler : ICommandHandler<ChangePasswordComman
         if (!user.IsActive)
             throw new UnauthorizedAccessException("User account is inactive.");
 
-        var verifyResult = _passwordHasher.VerifyPassword(user, request.CurrentPassword, user.PasswordHash);
-        if (!verifyResult.Result)
+        var isCurrentPasswordValid = await _passwordHasher.VerifyPassword(user, request.CurrentPassword, user.PasswordHash);
+        if (!isCurrentPasswordValid)
             throw new BadRequestException("Current password is incorrect.");
 
         var hashedPassword = await _passwordHasher.HashPassword(email, request.NewPassword);

@@ -157,12 +157,15 @@ public class UserRepository : IUserService
 
     public async Task<bool> UpdatePasswordAsync(string email, string HashedPassword)
     {
+        var normalizedEmail = (email ?? string.Empty).Trim().ToLower();
         var user = await _dbContext.User
             .IgnoreQueryFilters()
-            .AsNoTracking()
-            .FirstOrDefaultAsync(x => x.Email == email);
+            .FirstOrDefaultAsync(x => x.Email.ToLower() == normalizedEmail);
+
+        if (user == null)
+            return false;
+
         user.PasswordHash = HashedPassword;
-        _dbContext.Update(user);
         await _dbContext.SaveChangesAsync();
         return true;
     }
