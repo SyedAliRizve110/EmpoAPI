@@ -156,8 +156,7 @@
 
 ### 7C. Recruiter-Ready Presentation
 - [x] **Create `README.md` (`EmpoAPI` & `JustFlowWeb`):** Architecture diagram (modular monolith + multi-tenancy), 19-permission RBAC summary, setup/deploy instructions, live URLs, and PWA notes.
-- [ ] **Populate Demo Data & Add README Screenshots** *(blur/mask personal email & exact home GPS coordinates before committing!)*:
-  - **`JustFlowWeb/docs/screenshots/`:** `desktop-home.png` (feed + pinned post + right rail), `desktop-attendance.png` (calendar logs + expanded IP & Google Maps preview), `desktop-setup.png` (Wizard Step 3 or Step 4 Roles & Permissions), `mobile-home.png` (installed PWA home screen).
-  - **`EmpoAPI/docs/screenshots/`:** `swagger.png` (grouped Swagger endpoints), `roles-matrix.png` (optional 19-permission matrix drawer).
-  - Uncomment screenshot blocks in both `README.md` files once added, and add safe demo login instructions if desired.
+- [x] **Populate Demo Data & Add README Screenshots** *(masked email/IP/map labels)*:
+  - **`JustFlowWeb/docs/screenshots/`:** `desktop-home.png`, `desktop-attendance.png`, `desktop-leave-admin.png`, `roles-matrix.png`, `mobile-home.jpg` — wired into `JustFlowWeb/README.md`.
+  - **`EmpoAPI/docs/screenshots/`:** `roles-matrix.png` — wired into `EmpoAPI/README.md` (`swagger.png` optional later).
 - [ ] **Cleanup Check:** Remove unused legacy single-service `Startup.cs` artifacts if no longer deployed separately (and document any kept route names like `/api/attendence` for backwards compatibility).

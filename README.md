@@ -211,12 +211,10 @@ Required environment variables (use `__` instead of `:` on Linux hosts):
 
 ## Screenshots
 
-<!-- Add 2-3 images under docs/screenshots/ and uncomment below:
-![Swagger API Groups](docs/screenshots/swagger.png)
-![Multi-Tenant Workspace Setup](docs/screenshots/setup-wizard.png)
--->
+### User-Driven RBAC (19 Code-Seeded Permissions)
+![Roles & Permissions Matrix](docs/screenshots/roles-matrix.png)
 
-*Screenshots coming soon — check out the live app at [just-flow-pink.vercel.app](https://just-flow-pink.vercel.app).*
+*Check out the full UI screenshots in [JustFlowWeb](https://github.com/SyedAliRizve110/JustFlowWeb#screenshots) or try the live API docs at [empo-api.onrender.com/swagger](https://empo-api.onrender.com/swagger).*
 
 ---
 

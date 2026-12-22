@@ -93,5 +93,76 @@ The `"Welcome to {CompanyName} on JustFlow"` email is sent as plain two-line tex
 ### Proposed Fix
 - Create/reuse the shared branded JustFlow HTML email template (header, card layout, primary CTA button to sign in / complete setup, next-steps checklist, footer) for tenant registration welcome email.
 
+---
+
+## ENH-003 — Full Employee Attendance Page / Tab for Managers & HR
+- **Status:** Open
+- **Area:** `EmpoAPI` (`AttendanceListQueryHandler`, `GetAttendanceSummaryQueryHandler`, `AttendenceController`) + `JustFlowWeb` (`EmployeeProfilePage.jsx` or dedicated `/attendance/:employeeId` page, `TeamTodayBoard.jsx`, `MyTeamPage.jsx`)
+
+### Requirement
+Managers (`Team.Manage` — direct reportees only) and Admin/HR (`Attendance.Manage` — tenant-wide) need a full page showing an employee's complete attendance details (same view the employee sees: monthly summary bar, calendar-aligned logs, worked hours, IP addresses, Google Maps pin link + inline map toggle, and regularization status/reason).
+
+### Proposed Fix
+1. **Backend (`EmpoAPI`):** Allow `Team.Manage` on `POST /api/attendence/list` and `GET /api/attendence/{employeeId}/summary` strictly for direct reportees in managed Department/Branch (keep `Attendance.Manage` tenant-wide).
+2. **Frontend (`JustFlowWeb`):** Add a full employee attendance view (dedicated page `/team/attendance/:employeeId` or `Attendance` tab on `EmployeeProfilePage.jsx`) reusing `AttendanceSummaryBar` + `AttendanceVisualLogs` (read-only), linked from **My Team → Today's Status** and **Team Roster**.
+
+---
+
+## ENH-004 — Read-Only Coworker Public Profile API & Page
+- **Status:** Open
+- **Area:** `EmpoAPI` (`EmployeeController`, `EmployeeRepository`) + `JustFlowWeb` (`EmployeeProfilePage.jsx`, `DirectoryPage.jsx`)
+
+### Requirement
+Employees with `Employee.Directory` should be able to view a coworker's non-sensitive profile details:
+- **Included:** Photo, Name, Email, Date of Birth, Education, Work History, Designation, Department, Branch.
+- **Excluded (stays private):** Bank details, home address, phone number, documents.
+
+### Proposed Fix
+1. **Backend (`EmpoAPI`):** Add `GET /api/employee/{id}/public` (`[HasPermission(Permissions.EmployeeDirectory, Permissions.EmployeeManage)]`) returning only the safe fields above.
+2. **Frontend (`JustFlowWeb`):** When a user without `Employee.Manage` opens `/employees/:id` (or clicks a coworker in Directory / Search), render the read-only public profile view.
+
+---
+
+## BUG-003 — Case-Sensitive Search Across All List Endpoints (PostgreSQL `LIKE` vs `ILIKE`)
+- **Status:** Open
+- **Area:** `EmpoAPI` (all repositories using `EF.Functions.Like`)
+- **Severity:** Medium
+
+### Symptom
+Searching `"ali"` does not return `"Ali"` because PostgreSQL's `LIKE` (`EF.Functions.Like`) is **case-sensitive** (unlike SQL Server).
+
+### Affected Files (40 occurrences across 12 repositories)
+`AttendanceRepository`, `BranchRepository`, `DepartmentRepository`, `DesignationRepository`, `EmployeeRepository`, `PermissionRepository`, `RoleRepository`, `UserRepository`, `HolidayRepository`, `LeaveBalanceRepository`, `LeaveRequestRepository`, `LeaveTypeRepository`.
+
+### Proposed Fix
+Replace `EF.Functions.Like(...)` with **`EF.Functions.ILike(...)`** (PostgreSQL case-insensitive search) in every affected repository.
+
+---
+
+## ENH-005 — Display & Assign Department, Branch, Designation on Employee Profile (`Employee.Manage`)
+- **Status:** Open
+- **Area:** `EmpoAPI` (`EmployeeModel`, `UpdateEmployeeCommandHandler`, `EmployeeRepository.UpdateEmployee`) + `JustFlowWeb` (`OverviewTab.jsx`)
+
+### Requirement
+- Show **Designation**, **Department**, and **Branch** on every employee's profile details (read-only for employees).
+- Allow **HR / Admin (`Employee.Manage`)** to assign/update **Designation**, **Department**, and **Branch** directly from the employee profile (`OverviewTab`).
+
+### Proposed Fix
+1. **Backend (`EmpoAPI`):** Add optional `DepartmentId`, `BranchId`, `DesignationId` to `EmployeeModel` and update them in `EmployeeRepository.UpdateEmployee` **only** when caller holds `Employee.Manage` (ignore if self-editing without `Employee.Manage`).
+2. **Frontend (`JustFlowWeb`):** Display `Department`, `Branch`, and `Designation` in `OverviewTab.jsx` for all viewers; render dropdown selectors when editing with `Employee.Manage`.
+
+---
+
+## ENH-006 — Show Live In / Out Presence Status (Don't Confuse with Account Active)
+- **Status:** Open
+- **Area:** `EmpoAPI` (`EmployeeListModel`, `EmployeeRepository`) + `JustFlowWeb` (`DirectoryPage.jsx`, `ProfileHeaderCard.jsx`)
+
+### Requirement
+The current **`Active` / `Inactive`** badge means account enabled/disabled, which looks like "online / clocked in". Show employees' actual **today's presence** (`In` / `Out` / `On Leave` — without exposing private IP/GPS/hours) in **Directory** and **Employee Profile**, and make the account status label unmistakable when shown (e.g. `Deactivated` only when disabled, or `Account Active`).
+
+
+
+
+
 
 
