@@ -211,10 +211,19 @@ Required environment variables (use `__` instead of `:` on Linux hosts):
 
 ## Screenshots
 
+### Swagger API Documentation (Employee & Media Services)
+![Swagger API Groups](docs/screenshots/swagger.png)
+
 ### User-Driven RBAC (19 Code-Seeded Permissions)
 ![Roles & Permissions Matrix](docs/screenshots/roles-matrix.png)
 
-*Check out the full UI screenshots in [JustFlowWeb](https://github.com/SyedAliRizve110/JustFlowWeb#screenshots) or try the live API docs at [empo-api.onrender.com/swagger](https://empo-api.onrender.com/swagger).*
+### Attendance Tracking (Server IP, GPS Coordinates & Regularization)
+![Attendance Logs & Google Maps](docs/screenshots/desktop-attendance.png)
+
+### Home Feed & Live Session Timer
+![Home Feed](docs/screenshots/desktop-home.png)
+
+*See all desktop & mobile PWA screenshots in [JustFlowWeb](https://github.com/SyedAliRizve110/JustFlowWeb#screenshots) or try the live API docs at [empo-api.onrender.com/swagger](https://empo-api.onrender.com/swagger).*
 
 ---
 
